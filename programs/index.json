@@ -1,26 +1,19 @@
 {
   "programs": [
     {
-      "id": "densita-12w",
-      "file": "programs/densita-12w.json",
-      "title": "Funzionale · Densità & Ricomposizione",
-      "subtitle": "12 Settimane · 4 Giorni / Settimana (Forza, Metabolico & Cardio)",
-      "weeks": 12,
-      "sessionsPerWeek": 4,
-      "tags": ["Funzionale", "Full Body", "Metabolico", "Cardio"]
-    },
-    {
-      "id": "home-kb-trx-2d",
-      "file": "programs/home-kb-trx-2d.json",
-      "title": "Home Gym Running · KB & TRX",
-      "subtitle": "2 Giorni / Settimana · Forza, Pliometria & Stabilità Runner",
-      "weeks": 12,
+      "id": "marathon-strength-8w",
+      "file": "programs/marathon-strength-8w.json",
+      "category": "running",
+      "title": "Forza Pre-Maratona · Evidenza Scientifica",
+      "subtitle": "8 Settimane · 2 Giorni / Settimana · Running Economy, Tendini & Taper",
+      "weeks": 8,
       "sessionsPerWeek": 2,
-      "tags": ["Running", "Home Gym", "Kettlebell", "TRX"]
+      "tags": ["Maratona", "Running", "Forza Max", "Pliometria"]
     },
     {
       "id": "gym-running-3d",
       "file": "programs/gym-running-3d.json",
+      "category": "running",
       "title": "Gym Split Runner · 3 Giorni",
       "subtitle": "Lower + Push · Lower + Pull · Upper Hypertrophy",
       "weeks": 12,
@@ -28,17 +21,29 @@
       "tags": ["Running", "Palestra", "3 Giorni", "Upper"]
     },
     {
-      "id": "armor-building-8w",
-      "file": "programs/armor-building-8w.json",
-      "title": "Armor Building Formula (ABF)",
-      "subtitle": "8 Settimane · 3 Giorni / Settimana · Metodo Dan John (2 KB)",
-      "weeks": 8,
-      "sessionsPerWeek": 3,
-      "tags": ["Dan John", "Kettlebell", "EMOM", "Ipertrofia"]
+      "id": "home-kb-trx-2d",
+      "file": "programs/home-kb-trx-2d.json",
+      "category": "running",
+      "title": "Home Gym Running · KB & TRX",
+      "subtitle": "2 Giorni / Settimana · Forza, Pliometria & Stabilità Runner",
+      "weeks": 12,
+      "sessionsPerWeek": 2,
+      "tags": ["Running", "Home Gym", "Kettlebell", "TRX"]
+    },
+    {
+      "id": "densita-12w",
+      "file": "programs/densita-12w.json",
+      "category": "gym",
+      "title": "Funzionale · Densità & Ricomposizione",
+      "subtitle": "12 Settimane · 4 Giorni / Settimana (Forza, Metabolico & Cardio)",
+      "weeks": 12,
+      "sessionsPerWeek": 4,
+      "tags": ["Funzionale", "Full Body", "Metabolico", "Cardio"]
     },
     {
       "id": "easy-strength-8w",
       "file": "programs/easy-strength-8w.json",
+      "category": "gym",
       "title": "Easy Strength · 40-Workout",
       "subtitle": "8 Settimane · 5 Giorni / Settimana · Forza Neurale (Regola del 10)",
       "weeks": 8,
@@ -46,22 +51,24 @@
       "tags": ["Dan John", "Forza", "5 Giorni", "Neurale"]
     },
     {
+      "id": "armor-building-8w",
+      "file": "programs/armor-building-8w.json",
+      "category": "home",
+      "title": "Armor Building Formula (ABF)",
+      "subtitle": "8 Settimane · 3 Giorni / Settimana · Metodo Dan John (2 KB)",
+      "weeks": 8,
+      "sessionsPerWeek": 3,
+      "tags": ["Dan John", "Kettlebell", "EMOM", "Ipertrofia"]
+    },
+    {
       "id": "simple-sinister-8w",
       "file": "programs/simple-sinister-8w.json",
+      "category": "home",
       "title": "Simple & Sinister (S&S)",
       "subtitle": "8 Settimane · 5 Giorni / Settimana · Pavel Tsatsouline (1 KB: 100 Swing + 10 TGU)",
       "weeks": 8,
       "sessionsPerWeek": 5,
       "tags": ["Pavel", "Kettlebell", "Runner-Friendly", "25 min"]
-    },
-    {
-      "id": "marathon-strength-8w",
-      "file": "programs/marathon-strength-8w.json",
-      "title": "Forza Pre-Maratona · Evidenza Scientifica",
-      "subtitle": "8 Settimane · 2 Giorni / Settimana · Running Economy, Tendini & Taper",
-      "weeks": 8,
-      "sessionsPerWeek": 2,
-      "tags": ["Maratona", "Running", "Forza Max", "Pliometria"]
     }
   ]
 }

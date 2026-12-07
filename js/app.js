@@ -17,6 +17,7 @@ let programCache = {};
 let allData = loadAllData();
 let currentProgram = null;
 let currentView = "workout"; // "workout" | "library" | "progress" | "settings"
+let libraryFilter = "all";   // "all" | "running" | "gym" | "home" | "custom"
 let weekStripOpen = false;
 let pendingCycleProgramId = null;
 let timer = null;
@@ -651,6 +652,55 @@ function renderGuideView(prog) {
 }
 
 // ------------------------------------------------------------------ Library View
+const LIB_CATEGORIES = [
+  { id: "running", label: "Running" },
+  { id: "gym", label: "Palestra & Ipertrofia" },
+  { id: "home", label: "Casa & Kettlebell" },
+  { id: "custom", label: "Personalizzati" }
+];
+
+function renderProgCard(meta) {
+  const pState = allData.programs[meta.id];
+  const isActive = currentProgram && currentProgram.id === meta.id;
+  const nWeeks = pState?.cycleWeeks || meta.weeks || 12;
+  let completed = 0;
+  const total = nWeeks * (meta.sessionsPerWeek || 4);
+  if (pState && pState.weeks) {
+    for (let w = 1; w <= nWeeks; w++) {
+      const wk = pState.weeks[w];
+      if (!wk) continue;
+      for (const sObj of Object.values(wk.sessions || {})) {
+        if (sObj.completed) completed++;
+      }
+    }
+  }
+  const pct = total ? Math.round((completed / total) * 100) : 0;
+  const curW = pState?.currentWeek || 1;
+
+  return `
+    <article class="prog-card">
+      <div class="prog-card-head">
+        <div>
+          <h2 class="prog-card-title">${esc(meta.title)}</h2>
+          <p class="prog-card-sub">${esc(meta.subtitle || "")}</p>
+        </div>
+        <span class="mono" style="font-size:11px;color:${isActive ? "var(--accent-fg)" : "var(--text-secondary)"}">${isActive ? "ATTIVO" : `${nWeeks} sett.`}</span>
+      </div>
+      <div class="prog-bar"><div class="prog-bar-fill" style="width:${pct}%"></div></div>
+      <div class="prog-card-foot">
+        <div class="prog-stats">
+          <span>Sedute <strong>${completed}/${total}</strong></span>
+          <span>S<strong>${curW}</strong>/${nWeeks}</span>
+        </div>
+        <button type="button" class="btn ${isActive ? "" : "btn-primary"}" data-setup-cycle="${esc(meta.id)}">
+          <span>${isActive ? "Modifica ciclo" : "Scegli e avvia"}</span>
+          ${ICONS.chevronRight}
+        </button>
+      </div>
+    </article>
+  `;
+}
+
 function renderLibraryView() {
   if (!catalog.length) {
     return `<div class="surface"><p class="hint">Nessun programma disponibile.</p></div>`;
@@ -686,45 +736,31 @@ function renderLibraryView() {
     `;
   }
 
-  const cards = catalog.map(meta => {
-    const pState = allData.programs[meta.id];
-    const isActive = currentProgram && currentProgram.id === meta.id;
-    const nWeeks = pState?.cycleWeeks || meta.weeks || 12;
-    let completed = 0;
-    const total = nWeeks * (meta.sessionsPerWeek || 4);
-    if (pState && pState.weeks) {
-      for (let w = 1; w <= nWeeks; w++) {
-        const wk = pState.weeks[w];
-        if (!wk) continue;
-        for (const sObj of Object.values(wk.sessions || {})) {
-          if (sObj.completed) completed++;
-        }
-      }
-    }
-    const pct = total ? Math.round((completed / total) * 100) : 0;
-    const curW = pState?.currentWeek || 1;
+  const catOf = (m) => m.category || (m.custom ? "custom" : "gym");
+  const availableCats = LIB_CATEGORIES.filter(c => catalog.some(m => catOf(m) === c.id));
 
+  const filterPills = `
+    <div class="pills" style="margin-bottom:4px">
+      <button type="button" class="pill ${libraryFilter === "all" ? "active" : ""}" data-lib-cat="all">Tutti (${catalog.length})</button>
+      ${availableCats.map(c => {
+        const cnt = catalog.filter(m => catOf(m) === c.id).length;
+        return `<button type="button" class="pill ${libraryFilter === c.id ? "active" : ""}" data-lib-cat="${c.id}">${esc(c.label)} (${cnt})</button>`;
+      }).join("")}
+    </div>
+  `;
+
+  const groupsToShow = libraryFilter === "all"
+    ? availableCats
+    : availableCats.filter(c => c.id === libraryFilter);
+
+  const sectionsHtml = groupsToShow.map(c => {
+    const items = catalog.filter(m => catOf(m) === c.id);
+    if (!items.length) return "";
     return `
-      <article class="prog-card">
-        <div class="prog-card-head">
-          <div>
-            <h2 class="prog-card-title">${esc(meta.title)}</h2>
-            <p class="prog-card-sub">${esc(meta.subtitle || "")}</p>
-          </div>
-          <span class="mono" style="font-size:11px;color:${isActive ? "var(--accent-fg)" : "var(--text-secondary)"}">${isActive ? "ATTIVO" : `${nWeeks} sett.`}</span>
-        </div>
-        <div class="prog-bar"><div class="prog-bar-fill" style="width:${pct}%"></div></div>
-        <div class="prog-card-foot">
-          <div class="prog-stats">
-            <span>Sedute <strong>${completed}/${total}</strong></span>
-            <span>S<strong>${curW}</strong>/${nWeeks}</span>
-          </div>
-          <button type="button" class="btn ${isActive ? "" : "btn-primary"}" data-setup-cycle="${esc(meta.id)}">
-            <span>${isActive ? "Modifica ciclo" : "Scegli e avvia"}</span>
-            ${ICONS.chevronRight}
-          </button>
-        </div>
-      </article>
+      <section>
+        <div class="section-label"><span>${esc(c.label)}</span><span class="mono">${items.length}</span></div>
+        <div class="lib-grid">${items.map(renderProgCard).join("")}</div>
+      </section>
     `;
   }).join("");
 
@@ -734,10 +770,8 @@ function renderLibraryView() {
       <p class="page-sub">Scegli il programma e la durata del ciclo: Allenamento e Progressi tracceranno il ciclo attivo.</p>
     </section>
     ${activeCardHtml}
-    <section>
-      <div class="section-label"><span>Tutte le schede (${catalog.length})</span></div>
-      <div class="lib-grid">${cards}</div>
-    </section>
+    ${filterPills}
+    ${sectionsHtml}
   `;
 }
 
@@ -1095,6 +1129,13 @@ function bindEvents() {
     const openProgBtn = e.target.closest("[data-open-program]");
     if (openProgBtn) {
       await selectProgram(openProgBtn.dataset.openProgram, true);
+      return;
+    }
+
+    const libCatBtn = e.target.closest("[data-lib-cat]");
+    if (libCatBtn) {
+      libraryFilter = libCatBtn.dataset.libCat || "all";
+      render();
       return;
     }
 

@@ -1,0 +1,13 @@
+{
+  "programs": [
+    {
+      "id": "densita-12w",
+      "file": "programs/densita-12w.json",
+      "title": "Densità & Ricomposizione",
+      "subtitle": "12 Settimane · 4 Giorni / Settimana",
+      "weeks": 12,
+      "sessionsPerWeek": 4,
+      "tags": ["Full Body", "Forza", "Metabolico", "Cardio"]
+    }
+  ]
+}

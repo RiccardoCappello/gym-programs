@@ -1,0 +1,17 @@
+{
+  "name": "GymPrograms · Libreria & Tracker",
+  "short_name": "GymPrograms",
+  "description": "Libreria personale di schede palestra con tracker serie, timer recupero/EMOM, progressi e backup.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0B0B0D",
+  "theme_color": "#0B0B0D",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,331 @@
+{
+  "id": "densita-12w",
+  "title": "Densità & Ricomposizione",
+  "subtitle": "12 Settimane · 4 Giorni / Settimana",
+  "weeks": 12,
+  "hasSteps": true,
+  "phases": [
+    { "id": 1, "name": "Fase 1 · Fondamenta & Tempo", "weeks": [1, 2, 3, 4], "rir": "2–3", "rest": "60–75\"", "steps": 7500, "mode": "base" },
+    { "id": 2, "name": "Fase 2 · Densità & Varianti", "weeks": [5, 6, 7, 8], "rir": "2", "rest": "45–60\"", "steps": 9000, "mode": "upgrade" },
+    { "id": 3, "name": "Fase 3 · Intensità & Complessi", "weeks": [9, 10, 11, 12], "rir": "1–2", "rest": "45\"", "steps": 10000, "mode": "upgrade" }
+  ],
+  "timer": {
+    "restPresets": [45, 60, 75, 90],
+    "intervals": [
+      { "id": "emom12", "name": "EMOM 12' (Base)", "meta": "3 giri · 4 stazioni", "rounds": 12, "work": 60, "rest": 0, "stations": ["Min 1: KB Swing", "Min 2: Push-up", "Min 3: Suitcase Carry", "Min 4: Vogatore"] },
+      { "id": "emom16", "name": "EMOM 16' (Upgrade)", "meta": "4 giri · 4 stazioni", "rounds": 16, "work": 60, "rest": 0, "stations": ["Min 1: Complesso KB", "Min 2: Push-up", "Min 3: Farmer's Walk", "Min 4: Vogatore"] },
+      { "id": "dens12", "name": "Densità Base", "meta": "3g · 40\"/20\" + 60\"", "rounds": 9, "work": 40, "rest": 20, "stations": ["Staz 1: SkiErg", "Staz 2: Goblet Squat", "Staz 3: Bear Plank"] },
+      { "id": "dens16", "name": "Densità Upgrade", "meta": "4g · 45\"/15\" + 45\"", "rounds": 12, "work": 45, "rest": 15, "stations": ["Staz 1: SkiErg", "Staz 2: Goblet Squat", "Staz 3: Mountain Climber"] },
+      { "id": "rwBase", "name": "Run / Walk Base", "meta": "6 × (1' / 1')", "rounds": 6, "work": 60, "rest": 60, "stations": ["Corsa leggera"] },
+      { "id": "rwUpg", "name": "Run / Walk Upgrade", "meta": "6 × (1'30\" / 30\")", "rounds": 6, "work": 90, "rest": 30, "stations": ["Corsa sostenuta"] }
+    ]
+  },
+  "sessions": [
+    {
+      "id": "A",
+      "tabLabel": "Seduta A",
+      "type": "strength",
+      "title": "Seduta A · Full Body",
+      "subtitle": "Accosciata, Spinta Orizzontale & Polpacci in piedi",
+      "resetTitle": "Reset & Attivazione (6–7' · 2 giri)",
+      "reset": [
+        { "text": "World's greatest stretch · 4 per lato", "svg": "wgs", "cues": ["Affondo lungo, mano interna a terra accanto al piede.", "Ruota il torace verso il soffitto seguendo la mano con lo sguardo."] },
+        { "text": "Ponte glutei a terra · 12 (tenuta 2\")", "svg": "glute_bridge", "cues": ["Spingi sui talloni e contrai i glutei in alto per 2 secondi.", "Evita di iperestendere la bassa schiena."] },
+        { "text": "Dead bug · 8 per lato (lombare a terra)", "svg": "dead_bug", "cues": ["Mantieni la zona lombare schiacciata a terra per tutta la serie.", "Espira lentamente mentre distendi braccio e gamba opposti."] },
+        { "text": "Wall angels / Aperture scapole a corpo libero · 15", "svg": "wall_angels", "cues": ["Schiena, testa e dorso delle mani a contatto con il muro.", "Scorri verso l'alto senza inarcare la lombare (zero elastici)."] }
+      ],
+      "blocks": [
+        {
+          "id": "A1",
+          "name": "Blocco A1 · Superset (4 giri)",
+          "location": "Panca + Manubri",
+          "exercises": [
+            {
+              "id": "A1a",
+              "sets": 4,
+              "base": { "name": "Goblet squat al box / panca", "target": "4 × 10", "tempo": "3-1-1", "svg": "goblet_base", "cues": ["Manubrio stretto al petto, gomiti bassi.", "Scendi in 3\", sfiora il box senza sederti e risali deciso."] },
+              "upgrade": { "name": "Goblet squat 1¼", "target": "4 × 8", "tempo": "3-1-1", "svg": "goblet_upg", "cues": ["Scendi al parallelo, risali di un quarto, riscendi e poi sali completo.", "Mantieni tensione costante sui quadricipiti senza rimbalzare."] },
+              "planB": "Leg press"
+            },
+            {
+              "id": "A1b",
+              "sets": 4,
+              "base": { "name": "Spinte manubri panca 30°", "target": "4 × 10", "tempo": "3-0-1", "svg": "incline_press", "cues": ["Scapole addotte e depresse sulla panca.", "Gomiti a 45° rispetto al busto, scendi in 3\" controllati."] },
+              "upgrade": { "name": "Spinte manubri 30° fermo 2\" al petto", "target": "4 × 10", "tempo": "3-2-1", "svg": "incline_press_pause", "cues": ["Fermo completo di 2 secondi in basso mantenendo il petto aperto.", "Spingi verso l'alto espirando senza perdere l'assetto scapolare."] },
+              "planB": "Chest press"
+            }
+          ]
+        },
+        {
+          "id": "A2",
+          "name": "Blocco A2 · Triset (3 giri)",
+          "location": "Stessa panca + Manubri",
+          "exercises": [
+            {
+              "id": "A2a",
+              "sets": 3,
+              "base": { "name": "Stacco rumeno (RDL) manubri", "target": "3 × 10", "tempo": "3-0-1", "svg": "rdl_base", "cues": ["Ginocchia morbide, spingi il bacino indietro mantenendo la schiena neutra.", "Manubri sempre radenti alle cosce fino a metà tibia."] },
+              "upgrade": { "name": "RDL Kickstand", "target": "3 × 8/lato", "tempo": "3-0-1", "svg": "rdl_kickstand", "cues": ["Un piede mezzo passo indietro in appoggio solo sulla punta (80% peso davanti).", "Controlla la stabilità del bacino durante i 3\" di discesa."] },
+              "planB": "Leg curl"
+            },
+            {
+              "id": "A2b",
+              "sets": 3,
+              "base": { "name": "Rematore 1 braccio su panca", "target": "3 × 10–12/lato", "tempo": "2-1-1", "svg": "row_1arm", "cues": ["Tira il manubrio verso l'anca (non verso la spalla).", "Tieni il busto parallelo e fermo senza ruotare."] },
+              "upgrade": { "name": "Rematore 1 braccio pausa 2\" in alto", "target": "3 × 10–12/lato", "tempo": "2-2-1", "svg": "row_1arm", "cues": ["Fermo netto di 2 secondi in chiusura stringendo il dorsale.", "Discesa controllata evitando strappi con la schiena."] },
+              "planB": "Pulley basso"
+            },
+            {
+              "id": "A2c",
+              "sets": 3,
+              "base": { "name": "Calf raise in piedi su rialzo (bilaterale)", "target": "3 × 12–15", "tempo": "2-2-1", "svg": "calf_stand_base", "cues": ["Avampiedi sul bordo del rialzo, ginocchia tese (focus gastrocnemio).", "Scendi bene in allungamento, pausa 2\" in basso e 1\" in punta."] },
+              "upgrade": { "name": "Calf raise monopodalico su rialzo", "target": "3 × 10–12/lato", "tempo": "2-2-1", "svg": "calf_stand_upg", "cues": ["Lavora su una gamba tenendo il manubrio dallo stesso lato e l'altra mano in appoggio.", "Escursione completa senza rimbalzare sul tendine d'Achille."] },
+              "planB": "Calf alla Leg press"
+            }
+          ]
+        },
+        {
+          "id": "A3",
+          "name": "Blocco A3 · Triset (3 giri)",
+          "location": "Manubri in piedi + Tappetino",
+          "exercises": [
+            {
+              "id": "A3a",
+              "sets": 3,
+              "base": { "name": "Alzate laterali manubri", "target": "3 × 12–15", "tempo": "2-0-1", "svg": "lat_raise", "cues": ["Gomiti leggermente flessi, porta le braccia fino all'altezza delle spalle.", "Evita di slanciare il busto o alzare i trapezi."] },
+              "upgrade": { "name": "Alzate laterali seduto con pausa 1\"", "target": "3 × 12–15", "tempo": "2-1-1", "svg": "lat_raise", "cues": ["Eseguile seduto su panca per eliminare ogni compenso delle gambe.", "Fermo di 1 secondo in alto a 90°."] },
+              "planB": "Alzate al cavo"
+            },
+            {
+              "id": "A3b",
+              "sets": 3,
+              "base": { "name": "Curl bicipiti a martello", "target": "3 × 10–12", "tempo": "2-0-1", "svg": "curl", "cues": ["Presa neutra (pollici in alto), gomiti fermi ai fianchi.", "Sali in 1\" e controlla la discesa senza dondolare."] },
+              "upgrade": { "name": "Curl alternato eccentrica 3\"", "target": "3 × 10–12", "tempo": "3-0-1", "svg": "curl", "cues": ["Supina il polso in salita e rallenta la discesa per 3 secondi pieni.", "Mantieni le spalle basse e stabili."] },
+              "planB": "Curl al cavo"
+            },
+            {
+              "id": "A3c",
+              "sets": 3,
+              "base": { "name": "Plank", "target": "3 × 40\"", "tempo": "Isom.", "svg": "plank", "cues": ["Corpo in linea retta, glutei e addome attivi.", "Respira in modo fluido senza lasciare cedere la lombare."] },
+              "upgrade": { "name": "Plank tocco spalla / Pallof press al cavo", "target": "3 × 10/lato", "tempo": "2-1-1", "svg": "pallof", "cues": ["Resisti alla rotazione del busto mantenendo il bacino immobile.", "Spingi il cavo avanti in linea con lo sterno con fermo di 1\"."] },
+              "planB": "Dead bug con manubrio"
+            }
+          ]
+        }
+      ],
+      "metabolic": {
+        "title": "Blocco Metabolico · EMOM (RPE 7–8 · Damper Vogatore 4–6)",
+        "baseTitle": "Base: 12' (3 giri × 4 min)",
+        "upgradeTitle": "Upgrade: 16' (4 giri × 4 min)",
+        "stations": [
+          { "label": "Min 1", "base": "KB Swing 16–20 kg × 15", "upgrade": "Complesso 2 KB/manubri (5 stacchi + 5 rematori + 5 goblet)", "baseSvg": "kb_swing", "upgradeSvg": "kb_complex", "baseCues": ["Spinta esplosiva d'anca, non tirare di braccia.", "Schiena sempre neutra in chiusura."], "upgradeCues": ["Esegui 5 RDL + 5 Rematori + 5 Goblet senza posare i pesi.", "Mantieni un ritmo fluido ma tecnico."] },
+          { "label": "Min 2", "base": "Push-up su rialzo × 10–12", "upgrade": "Push-up a terra (2-1-1) × 10–12", "baseSvg": "pushup_elev", "upgradeSvg": "pushup_floor", "baseCues": ["Mani su panca stabile, corpo dritto come un plank.", "Scendi portando il petto verso il bordo."], "upgradeCues": ["Discesa in 2\", fermo 1\" sfiorando terra, spinta decisa.", "Gomiti a 45° senza aprire troppo."] },
+          { "label": "Min 3", "base": "Suitcase carry 20\" dx + 20\" sx", "upgrade": "Farmer's walk pesante 40\"", "baseSvg": "carry", "upgradeSvg": "carry", "baseCues": ["Un solo manubrio pesante: resta perfettamente dritto senza inclinarti.", "Passi brevi e controllati."], "upgradeCues": ["Due manubri pesanti, petto aperto e spalle basse.", "Presa salda e camminata rapida."] },
+          { "label": "Min 4", "base": "Vogatore 40\" (24–26 spm)", "upgrade": "Vogatore 45\" passo sostenuto", "baseSvg": "rower", "upgradeSvg": "rower", "baseCues": ["Damper Concept2 tra 4 e 6. Spingi prima di gambe, poi schiena, poi braccia.", "Cadenza controllata 24–26 colpi/min."], "upgradeCues": ["Mantieni potenza costante per tutti i 45\".", "Ritorno fluido senza piegare troppo presto le ginocchia."] }
+        ],
+        "fields": [
+          { "key": "rounds", "label": "Giri", "placeholder": "3" },
+          { "key": "load", "label": "KB/Man (kg)", "placeholder": "16" },
+          { "key": "rpe", "label": "RPE", "placeholder": "7.5" }
+        ]
+      },
+      "finisher": {
+        "title": "Finisher Cardio · Run / Walk (Tapis roulant pendenza 1–2%)",
+        "baseDesc": "6 × (1' corsa leggera + 1' camminata svelta) = 12'",
+        "upgradeDesc": "6–8 × (1'30\" corsa + 30\" camminata) = 12–16'",
+        "baseSvg": "run_walk",
+        "upgradeSvg": "run_walk",
+        "baseCues": ["Imposta pendenza 1–2% per ridurre l'impatto articolare.", "Corsa leggera a passi corti (RPE 6,5–7), recupera camminando svelto."],
+        "upgradeCues": ["Allunga la frazione di corsa a 1'30\" tenendo la cadenza morbida.", "Usa i 30\" di camminata per regolarizzare subito il respiro."],
+        "fields": [
+          { "key": "duration", "label": "Durata (min)", "placeholder": "12" },
+          { "key": "runSpeed", "label": "Corsa (km/h)", "placeholder": "8.5" },
+          { "key": "walkSpeed", "label": "Camm. (km/h)", "placeholder": "5.2" },
+          { "key": "incline", "label": "Pend. (%)", "placeholder": "1.5" },
+          { "key": "rpe", "label": "RPE", "placeholder": "7" }
+        ]
+      },
+      "cooldownTitle": "Defaticamento (4')",
+      "cooldown": [
+        { "text": "Flessori dell'anca · 40\" per lato", "svg": "stretch_hip", "cues": ["In ginocchio, retroversione del bacino e leggero avanzamento.", "Senti tirare la parte anteriore dell'anca senza inarcare la schiena."] },
+        { "text": "Piccolo pettorale allo stipite · 40\" per lato", "svg": "stretch_pec", "cues": ["Avambraccio in appoggio, ruota dolcemente il busto dal lato opposto.", "Respira profondamente rilassando la spalla."] },
+        { "text": "Respirazione 90/90 · 5 respiri (4\" in / 8\" out)", "svg": "breath_9090", "cues": ["Piedi al muro con ginocchia e anche a 90°.", "Espira lentamente per 8 secondi per abbassare i battiti."] }
+      ]
+    },
+    {
+      "id": "C1",
+      "tabLabel": "Cardio 1",
+      "type": "cardio",
+      "title": "Cardio Puro 1 · Base Aerobica Z2",
+      "subtitle": "Motore aerobico continuo a basso impatto",
+      "baseDesc": "Fase 1: 35–40' continui in Zona 2 (camminata pendenza 8–10% a 5–5,5 km/h, ellittica, bici o mix Vogatore/SkiErg facile).",
+      "upgradeDesc": "Fase 2–3: 45–50' in Zona 2 (oppure 35' Z2 + 10' progressione a RPE 7).",
+      "baseSvg": "cardio_z2",
+      "upgradeSvg": "cardio_z2",
+      "baseCues": ["Ritmo conversazionale: devi riuscire a pronunciare frasi brevi.", "Frequenza cardiaca stabile senza picchi lattacidi."],
+      "upgradeCues": ["Estendi la durata o aggiungi 10' finali in progressione controllata.", "Mantieni tecnica pulita anche negli ultimi minuti."],
+      "fields": [
+        { "key": "modality", "label": "Modalità / Macchina", "placeholder": "Tapis roulant 9%", "type": "text" },
+        { "key": "duration", "label": "Durata (min)", "placeholder": "40", "type": "number" },
+        { "key": "distance", "label": "Distanza / Pendenza", "placeholder": "3.5 km · 9%", "type": "text" },
+        { "key": "hr", "label": "FC Media (bpm)", "placeholder": "128", "type": "number" },
+        { "key": "rpe", "label": "RPE (1–10)", "placeholder": "6", "type": "number" }
+      ]
+    },
+    {
+      "id": "B",
+      "tabLabel": "Seduta B",
+      "type": "strength",
+      "title": "Seduta B · Full Body",
+      "subtitle": "Cerniera, Tirata, Spinta Verticale & Polpacci seduti",
+      "resetTitle": "Reset & Attivazione (6–7' · 2 giri)",
+      "reset": [
+        { "text": "Cat-cow / mobilità toracica · 8 ripetizioni lente", "svg": "cat_cow", "cues": ["Alterna gobba (espirando) ed estensione dolce del dorso.", "Muovi una vertebra alla volta senza forzare il collo."] },
+        { "text": "Affondo statico in mobilità · 8 per lato", "svg": "lunge_mob", "cues": ["Spingi il ginocchio avanti oltre la punta mantenendo il tallone a terra.", "Mobilizza caviglia e flessore dell'anca."] },
+        { "text": "Scapular push-up · 10", "svg": "scap_pushup", "cues": ["Braccia sempre tese, avvicina e allontana le scapole in controllo.", "Ottimo per attivare il dentato anteriore prima delle spinte."] },
+        { "text": "Bird dog · 8 per lato (tenuta 2\")", "svg": "bird_dog", "cues": ["Distendi braccio e gamba opposti senza ruotare il bacino.", "Tieni l'estensione per 2 secondi con addome attivo."] }
+      ],
+      "blocks": [
+        {
+          "id": "B1",
+          "name": "Blocco B1 · Superset (4 giri)",
+          "location": "Zona Manubri / Rack",
+          "exercises": [
+            {
+              "id": "B1a",
+              "sets": 4,
+              "base": { "name": "Stacco rumeno pesante (manubri / Trap Bar)", "target": "4 × 8–10", "tempo": "3-1-1", "svg": "rdl_base", "cues": ["Cerniera d'anca pulita, schiena piatta e petto fiero.", "Discesa in 3\", fermo 1\" in allungamento, risalita potente."] },
+              "upgrade": { "name": "RDL con pausa 2\" al ginocchio", "target": "4 × 8", "tempo": "3-2-1", "svg": "rdl_base", "cues": ["Fermo isometrico di 2 secondi all'altezza del ginocchio in discesa.", "Massima tensione su femorali e glutei, zero slancio."] },
+              "planB": "KB swing pesante"
+            },
+            {
+              "id": "B1b",
+              "sets": 4,
+              "base": { "name": "Lento avanti manubri in mezzo inginocchio", "target": "4 × 10", "tempo": "2-1-1", "svg": "ohp_kneel", "cues": ["Un ginocchio a terra, gluteo contratto per bloccare la lombare.", "Spingi sopra la testa senza inarcare la schiena."] },
+              "upgrade": { "name": "Lento avanti in piedi a 1 braccio", "target": "4 × 8–10/lato", "tempo": "2-1-1", "svg": "ohp_stand_1arm", "cues": ["In piedi, addome blindato per evitare inclinazioni laterali.", "Gomito leggermente avanti sul piano scapolare."] },
+              "planB": "Shoulder press seduto"
+            }
+          ]
+        },
+        {
+          "id": "B2",
+          "name": "Blocco B2 · Triset (3 giri)",
+          "location": "Lat Machine / Cavo Alto",
+          "exercises": [
+            {
+              "id": "B2a",
+              "sets": 3,
+              "base": { "name": "Lat machine presa neutra", "target": "3 × 10", "tempo": "3-0-1", "svg": "lat_pulldown", "cues": ["Deprimi le scapole prima di piegare le braccia.", "Porta la barra al petto alto e risali in 3\" controllati."] },
+              "upgrade": { "name": "Lat machine 4×8 pesante / Trazioni assistite", "target": "4 × 8", "tempo": "3-0-1", "svg": "lat_pulldown", "cues": ["Carico maggiore mantenendo escursione completa in alto.", "Evita di dondolare indietro con il busto."] },
+              "planB": "Pulley alto"
+            },
+            {
+              "id": "B2b",
+              "sets": 3,
+              "base": { "name": "Affondi indietro manubri", "target": "3 × 8–10/gamba", "tempo": "2-1-1", "svg": "lunge_rev", "cues": ["Passo indietro controllato, peso sulla gamba anteriore.", "Busto leggermente inclinato avanti, spingi dal tallone davanti."] },
+              "upgrade": { "name": "Affondi bulgari", "target": "3 × 8/gamba", "tempo": "2-1-1", "svg": "bulgarian", "cues": ["Piede posteriore appoggiato su panca, scendi in verticale.", "Ginocchio anteriore allineato con la punta del piede."] },
+              "planB": "Step-up controllato su box"
+            },
+            {
+              "id": "B2c",
+              "sets": 3,
+              "base": { "name": "Calf raise seduto con manubri sulle ginocchia", "target": "3 × 15", "tempo": "2-2-1", "svg": "calf_seat_base", "cues": ["Ginocchia a 90° (focus soleo), manubri appoggiati sopra le ginocchia.", "Sali al massimo sulle punte e tieni 2\" di fermo in alto."] },
+              "upgrade": { "name": "Calf raise seduto monopodalico", "target": "3 × 12/lato", "tempo": "2-2-1", "svg": "calf_seat_upg", "cues": ["Concentra il carico su una gamba per volta con fermo di 2\" in punta.", "Controlla la discesa fino al completo allungamento."] },
+              "planB": "Seated Calf machine"
+            }
+          ]
+        },
+        {
+          "id": "B3",
+          "name": "Blocco B3 · Triset (3 giri)",
+          "location": "Stesso Cavo Alto",
+          "exercises": [
+            {
+              "id": "B3a",
+              "sets": 3,
+              "base": { "name": "Pushdown tricipiti al cavo", "target": "3 × 12", "tempo": "2-0-1", "svg": "pushdown", "cues": ["Gomiti incollati ai fianchi, estendi completamente l'avambraccio.", "Non piegarti in avanti per aiutarti con il peso del corpo."] },
+              "upgrade": { "name": "Pushdown corda pausa 1\" in estensione", "target": "3 × 12", "tempo": "2-1-1", "svg": "pushdown", "cues": ["Apri la corda in basso e mantieni 1\" di massima contrazione.", "Risalita lenta senza perdere tensione."] },
+              "planB": "French press manubri"
+            },
+            {
+              "id": "B3b",
+              "sets": 3,
+              "base": { "name": "Face pull al cavo", "target": "3 × 15", "tempo": "2-1-1", "svg": "face_pull", "cues": ["Tira la corda verso la fronte aprendo i gomiti verso l'esterno.", "Fermo di 1\" stringendo le scapole e i deltoidi posteriori."] },
+              "upgrade": { "name": "Face pull + extrarotazione / Y-raise prono", "target": "3 × 15", "tempo": "2-2-1", "svg": "face_pull", "cues": ["A fine tirata ruota i polsi indietro portando gli avambracci verticali.", "Pausa di 2\" mantenendo le spalle lontane dalle orecchie."] },
+              "planB": "Alzate a 90° manubri"
+            },
+            {
+              "id": "B3c",
+              "sets": 3,
+              "base": { "name": "Crunch al cavo alto", "target": "3 × 12", "tempo": "2-1-1", "svg": "cable_crunch", "cues": ["Bacino fermo, arrotola la colonna portando le coste verso il bacino.", "Espira completamente durante la chiusura."] },
+              "upgrade": { "name": "Roll-out su fitball / ruota", "target": "3 × 8–10", "tempo": "3-0-1", "svg": "rollout", "cues": ["Glutei contratti e bacino in retroversione prima di partire.", "Estenditi solo finché la lombare resta completamente neutra."] },
+              "planB": "Dead bug con manubrio"
+            }
+          ]
+        }
+      ],
+      "metabolic": {
+        "title": "Blocco Metabolico · Densità SkiErg (Damper 4–6)",
+        "baseTitle": "Base: 12' (3 giri · 40\" lav / 20\" cambio + 60\" pausa)",
+        "upgradeTitle": "Upgrade: 16' (4 giri · 45\" lav / 15\" cambio + 45\" pausa)",
+        "stations": [
+          { "label": "Staz. 1", "base": "SkiErg · 40\" (damper 4–6)", "upgrade": "SkiErg · 45\" ritmo potente continuo", "baseSvg": "skierg", "upgradeSvg": "skierg", "baseCues": ["Usa il peso del corpo e chiudi l'addome a ogni tirata.", "Damper sempre tra 4 e 6."], "upgradeCues": ["Mantieni cadenza regolare e potente per tutti i 45\".", "Non tirare solo di braccia."] },
+          { "label": "Staz. 2", "base": "Goblet squat continuo (peso leggero/medio) · 40\"", "upgrade": "Goblet squat continuo medio · 45\"", "baseSvg": "goblet_base", "upgradeSvg": "goblet_upg", "baseCues": ["Ritmo costante senza pause lunghe in alto.", "Respira a ogni ripetizione."], "upgradeCues": ["Tieni il passo alto con profondità costante per 45\".", "Busto sempre eretto."] },
+          { "label": "Staz. 3", "base": "Bear plank tocco spalla · 40\"", "upgrade": "Mountain climber lenti controllati · 45\"", "baseSvg": "bear_plank", "upgradeSvg": "mountain_climber", "baseCues": ["Ginocchia sollevate a 2 cm da terra, bacino immobile.", "Tocca la spalla opposta senza oscillare."], "upgradeCues": ["Porta il ginocchio verso il petto lentamente controllando il core.", "Spalle sempre sopra i polsi."] }
+        ],
+        "fields": [
+          { "key": "rounds", "label": "Giri", "placeholder": "3" },
+          { "key": "load", "label": "Goblet (kg)", "placeholder": "12" },
+          { "key": "meters", "label": "SkiErg (m)", "placeholder": "650" },
+          { "key": "rpe", "label": "RPE", "placeholder": "8" }
+        ]
+      },
+      "finisher": {
+        "title": "Finisher Cardio · Scale (StairMaster / Gradini)",
+        "baseDesc": "Scale passo costante Z2–Z3 per 12' (busto dritto)",
+        "upgradeDesc": "Intervalli scale: 6 × (1' ritmo sostenuto + 1' passo lento) = 12–15'",
+        "baseSvg": "stairs",
+        "upgradeSvg": "stairs",
+        "baseCues": ["Busto eretto, non scaricare il peso del corpo sui corrimani.", "Appoggia l'intera pianta del piede sul gradino."],
+        "upgradeCues": ["Spingi nel minuto forte (anche 2 gradini se gestibile) a RPE 8.", "Usa il minuto lento per recuperare senza fermarti."],
+        "fields": [
+          { "key": "duration", "label": "Durata (min)", "placeholder": "12" },
+          { "key": "level", "label": "Liv. / Piani", "placeholder": "Liv 7" },
+          { "key": "rpe", "label": "RPE", "placeholder": "7.5" }
+        ]
+      },
+      "cooldownTitle": "Defaticamento (4')",
+      "cooldown": [
+        { "text": "Gluteo figura 4 · 40\" per lato", "svg": "stretch_fig4", "cues": ["Supino, caviglia sul ginocchio opposto e tira dolcemente la coscia al petto.", "Rilassa spalle e collo a terra."] },
+        { "text": "Stretching dorsali in appoggio · 40\" per lato", "svg": "stretch_pec", "cues": ["Mano in appoggio a un supporto, spingi il bacino indietro allungando il fianco.", "Respira profondamente nel costato."] },
+        { "text": "Respirazione 90/90 · 5 respiri (4\" in / 8\" out)", "svg": "breath_9090", "cues": ["Piedi al muro con ginocchia e anche a 90°.", "Rilassa mandibola e trapezi durante l'espirazione lunga."] }
+      ]
+    },
+    {
+      "id": "C2",
+      "tabLabel": "Cardio 2",
+      "type": "cardio",
+      "title": "Cardio Puro 2 · Intervalli / Misto Ergometri",
+      "subtitle": "Lavoro di soglia, Run/Walk lungo, Scale o ergometri",
+      "baseDesc": "Fase 1: 30' — 5' riscaldamento + 10 × (1' RPE 7,5 + 1' RPE 4) su Vogatore, SkiErg, bici, Scale o Run/Walk + 5' defaticamento.",
+      "upgradeDesc": "Fase 2–3: 35–40' — 5' riscaldamento + 4 × (4' RPE 7,5–8 + 2' recupero attivo) o Run/Walk progressivo + 5' defaticamento.",
+      "baseSvg": "cardio_int",
+      "upgradeSvg": "cardio_int",
+      "baseCues": ["Non partire al massimo nei primi 2 intervalli: gestisci il passo.", "Recupero sempre attivo (lento ma continuo)."],
+      "upgradeCues": ["Blocchi da 4' a ritmo di soglia sostenuto ma ripetibile.", "Su Vogatore/SkiErg mantieni Damper tra 4 e 6."],
+      "fields": [
+        { "key": "modality", "label": "Modalità / Macchina", "placeholder": "Vogatore / Run-Walk", "type": "text" },
+        { "key": "duration", "label": "Durata (min)", "placeholder": "30", "type": "number" },
+        { "key": "distance", "label": "Distanza / Split", "placeholder": "5200 m", "type": "text" },
+        { "key": "rpe", "label": "RPE (1–10)", "placeholder": "8", "type": "number" }
+      ]
+    }
+  ],
+  "rules": [
+    { "title": "1. Qualità prima del carico (RIR)", "body": "Mai a cedimento sporco. Lavora con 2–3 ripetizioni di margine in Fase 1, scendendo a RIR 1–2 in Fase 3." },
+    { "title": "2. Tempo sotto tensione (es. 3-1-1)", "body": "3 secondi in discesa controllata, 1 secondo di fermo nel punto basso, 1 secondo di spinta decisa." },
+    { "title": "3. Regola della postazione unica", "body": "Ogni blocco di forza resta su un solo spazio (panca + manubri oppure un cavo singolo) per evitare dispersione in palestra affollata." },
+    { "title": "4. Damper Concept2 (Vogatore & SkiErg)", "body": "Imposta sempre la leva della ventola tra 4 e 6, mai a 10." },
+    { "title": "5. Criterio di progressione (+2,5–5%)", "body": "Aumenta il carico solo quando completi tutte le serie e ripetizioni al RIR previsto con tecnica pulita." }
+  ]
+}

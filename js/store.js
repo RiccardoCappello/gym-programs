@@ -1,0 +1,291 @@
+// Local persistence (localStorage per program) + JSON/CSV Export/Import + GitHub Private Repo Backup
+
+const STORAGE_KEY = "gym_programs_state_v1";
+const CLOUD_KEY = "gym_programs_cloud_v1";
+const GH_API = "https://api.github.com";
+const GH_FILE = "gymprograms.backup.json";
+
+export function loadAllData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { programs: {}, customPrograms: [] };
+    const parsed = JSON.parse(raw);
+    return {
+      programs: parsed.programs || {},
+      customPrograms: Array.isArray(parsed.customPrograms) ? parsed.customPrograms : []
+    };
+  } catch {
+    return { programs: {}, customPrograms: [] };
+  }
+}
+
+export function saveAllData(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+export function getPhaseForWeek(program, weekNum) {
+  const found = (program.phases || []).find(p => (p.weeks || []).includes(weekNum));
+  return found || (program.phases && program.phases[0]) || {
+    id: 1, name: `Settimana ${weekNum}`, rir: "2", rest: "60\"", steps: 8000, mode: "base"
+  };
+}
+
+export function createEmptyWeek(program, weekNum) {
+  const phase = getPhaseForWeek(program, weekNum);
+  const defaultMode = phase.mode || "base";
+  const wk = { sessions: {}, steps: ["", "", "", "", "", "", ""] };
+
+  (program.sessions || []).forEach(sess => {
+    if (sess.type === "strength") {
+      const exercises = {};
+      (sess.blocks || []).forEach(b => {
+        (b.exercises || []).forEach(ex => {
+          exercises[ex.id] = {
+            mode: defaultMode,
+            sets: Array.from({ length: ex.sets || 3 }, () => ({ kg: "", reps: "", rir: "", done: false }))
+          };
+        });
+      });
+      wk.sessions[sess.id] = {
+        completed: false,
+        reset: (sess.reset || []).map(() => false),
+        exercises,
+        metabolic: { mode: defaultMode, done: false, notes: "" },
+        finisher: { mode: defaultMode, done: false },
+        cooldown: (sess.cooldown || []).map(() => false)
+      };
+    } else {
+      wk.sessions[sess.id] = {
+        completed: false,
+        mode: defaultMode,
+        notes: ""
+      };
+    }
+  });
+  return wk;
+}
+
+export function ensureProgramState(allData, program) {
+  if (!allData.programs[program.id]) {
+    allData.programs[program.id] = {
+      currentWeek: 1,
+      activeTab: program.sessions[0]?.id || "GUIDE",
+      selectedChartEx: firstExerciseId(program),
+      weeks: {}
+    };
+  }
+  const ps = allData.programs[program.id];
+  if (!ps.weeks) ps.weeks = {};
+  for (let w = 1; w <= program.weeks; w++) {
+    if (!ps.weeks[w]) {
+      ps.weeks[w] = createEmptyWeek(program, w);
+    } else {
+      // Ensure any newly added sessions/exercises exist
+      const tpl = createEmptyWeek(program, w);
+      ps.weeks[w].sessions = ps.weeks[w].sessions || {};
+      for (const [sid, sObj] of Object.entries(tpl.sessions)) {
+        if (!ps.weeks[w].sessions[sid]) ps.weeks[w].sessions[sid] = sObj;
+      }
+      if (!Array.isArray(ps.weeks[w].steps) || ps.weeks[w].steps.length !== 7) {
+        ps.weeks[w].steps = ["", "", "", "", "", "", ""];
+      }
+    }
+  }
+  return ps;
+}
+
+export function firstExerciseId(program) {
+  for (const s of program.sessions || []) {
+    if (s.type === "strength") {
+      for (const b of s.blocks || []) {
+        if (b.exercises && b.exercises.length) return b.exercises[0].id;
+      }
+    }
+  }
+  return "";
+}
+
+export function allExercisesFlat(program) {
+  const out = [];
+  for (const s of program.sessions || []) {
+    if (s.type === "strength") {
+      for (const b of s.blocks || []) {
+        for (const e of b.exercises || []) {
+          out.push({ ...e, sessionId: s.id });
+        }
+      }
+    }
+  }
+  return out;
+}
+
+export function calcSessionTonnage(wk, sessId) {
+  let total = 0;
+  const exMap = wk.sessions?.[sessId]?.exercises || {};
+  for (const ex of Object.values(exMap)) {
+    for (const s of ex.sets || []) {
+      const kg = parseFloat(s.kg);
+      const reps = parseFloat(s.reps);
+      if (!isNaN(kg) && !isNaN(reps) && kg > 0 && reps > 0) {
+        total += kg * reps;
+      }
+    }
+  }
+  return Math.round(total);
+}
+
+export function calcWeekTonnage(program, wk) {
+  return (program.sessions || [])
+    .filter(s => s.type === "strength")
+    .reduce((sum, s) => sum + calcSessionTonnage(wk, s.id), 0);
+}
+
+export function calcWeekAvgSteps(wk) {
+  const vals = (wk.steps || []).map(v => parseInt(v, 10)).filter(v => !isNaN(v) && v > 0);
+  if (!vals.length) return 0;
+  return Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+}
+
+export function calcProgramProgress(program, pState) {
+  const totalSessions = program.weeks * (program.sessions || []).length;
+  let completed = 0;
+  if (pState && pState.weeks) {
+    for (let w = 1; w <= program.weeks; w++) {
+      const wk = pState.weeks[w];
+      if (!wk || !wk.sessions) continue;
+      for (const s of program.sessions || []) {
+        if (wk.sessions[s.id]?.completed) completed++;
+      }
+    }
+  }
+  return {
+    completed,
+    total: totalSessions,
+    pct: totalSessions ? Math.round((completed / totalSessions) * 100) : 0
+  };
+}
+
+export function getPrevWeekRef(pState, weekNum, sessId, exId) {
+  if (weekNum <= 1) return null;
+  const prev = pState.weeks[weekNum - 1]?.sessions?.[sessId]?.exercises?.[exId];
+  if (!prev) return null;
+  const valid = (prev.sets || []).filter(s => s.kg !== "" && !isNaN(parseFloat(s.kg)));
+  if (!valid.length) return null;
+  const maxKg = Math.max(...valid.map(s => parseFloat(s.kg)));
+  const first = valid[0];
+  return `Sett. ${weekNum - 1}: ${maxKg} kg (${first.reps || "–"} rip${first.rir !== "" ? `, RIR ${first.rir}` : ""})`;
+}
+
+// ------------------------------------------------------------------ Export CSV
+export function buildCsv(program, pState) {
+  const rows = [["Programma", "Settimana", "Seduta", "Esercizio", "Modalita", "Serie", "Carico_kg", "Ripetizioni", "RIR", "Completata"]];
+  for (let w = 1; w <= program.weeks; w++) {
+    const wk = pState.weeks[w];
+    if (!wk) continue;
+    for (const sess of program.sessions || []) {
+      if (sess.type !== "strength") continue;
+      const exMap = wk.sessions[sess.id]?.exercises || {};
+      for (const [exId, exObj] of Object.entries(exMap)) {
+        (exObj.sets || []).forEach((s, idx) => {
+          if (s.kg || s.reps || s.done) {
+            rows.push([program.id, w, sess.id, exId, exObj.mode, idx + 1, s.kg, s.reps, s.rir, s.done ? "SI" : "NO"]);
+          }
+        });
+      }
+    }
+  }
+  return rows.map(r => r.join(",")).join("\n");
+}
+
+// ------------------------------------------------------ GitHub Private Backup
+export function loadCloudConfig() {
+  try {
+    return JSON.parse(localStorage.getItem(CLOUD_KEY) || "null");
+  } catch {
+    return null;
+  }
+}
+
+export function saveCloudConfig(cfg) {
+  if (!cfg) localStorage.removeItem(CLOUD_KEY);
+  else localStorage.setItem(CLOUD_KEY, JSON.stringify(cfg));
+}
+
+async function ghReq(method, path, token, body = null) {
+  const headers = {
+    Authorization: `Bearer ${token}`,
+    Accept: "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28"
+  };
+  if (body) headers["Content-Type"] = "application/json";
+  const res = await fetch(`${GH_API}${path}`, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const json = res.status !== 204 ? await res.json().catch(() => null) : null;
+  return { status: res.status, json };
+}
+
+function toBase64Utf8(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  bytes.forEach(b => { bin += String.fromCharCode(b); });
+  return btoa(bin);
+}
+
+function fromBase64Utf8(b64) {
+  const bin = atob(b64.replace(/\n/g, ""));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+export async function verifyPrivateRepo(repo, token) {
+  if (!/^[A-Za-z0-9-]+\/[A-Za-z0-9_.-]+$/.test(repo.trim())) {
+    throw new Error("Usa il formato owner/repo (es. tuo-nome/gym-backup).");
+  }
+  const { status, json } = await ghReq("GET", `/repos/${repo.trim()}`, token.trim());
+  if (status === 401 || status === 403) throw new Error("Token GitHub rifiutato (controlla i permessi Contents: Read & Write).");
+  if (status === 404) throw new Error("Repository non trovata o non accessibile con questo token.");
+  if (status >= 300 || !json) throw new Error(`Errore GitHub (${status}).`);
+  if (!json.private) throw new Error("La repository è pubblica: usa una repository PRIVATA per il backup.");
+  return true;
+}
+
+export async function backupToGitHub(repo, token, allData) {
+  const cleanRepo = repo.trim();
+  const cleanToken = token.trim();
+  const existing = await ghReq("GET", `/repos/${cleanRepo}/contents/${GH_FILE}`, cleanToken);
+  const sha = existing.status === 200 && existing.json ? existing.json.sha : undefined;
+  const payload = JSON.stringify({ version: 1, updatedAt: new Date().toISOString(), data: allData }, null, 2);
+  const body = {
+    message: `GymPrograms backup ${new Date().toISOString().slice(0, 16)}`,
+    content: toBase64Utf8(payload),
+    ...(sha ? { sha } : {})
+  };
+  const put = await ghReq("PUT", `/repos/${cleanRepo}/contents/${GH_FILE}`, cleanToken, body);
+  if (put.status >= 300) throw new Error(`Salvataggio fallito (HTTP ${put.status}).`);
+  const now = new Date().toISOString();
+  saveCloudConfig({ repo: cleanRepo, token: cleanToken, lastBackup: now });
+  return now;
+}
+
+export async function restoreFromGitHub(repo, token) {
+  const cleanRepo = repo.trim();
+  const cleanToken = token.trim();
+  const res = await ghReq("GET", `/repos/${cleanRepo}/contents/${GH_FILE}`, cleanToken);
+  if (res.status === 404) throw new Error("Nessun backup trovato in questa repository.");
+  if (res.status >= 300 || !res.json?.content) throw new Error(`Impossibile leggere il backup (HTTP ${res.status}).`);
+  const parsed = JSON.parse(fromBase64Utf8(res.json.content));
+  if (!parsed || !parsed.data || !parsed.data.programs) throw new Error("Formato backup non valido.");
+  saveAllData(parsed.data);
+  saveCloudConfig({ repo: cleanRepo, token: cleanToken, lastBackup: parsed.updatedAt || new Date().toISOString() });
+  return parsed.data;
+}
+
+export function isDailyBackupDue(cfg) {
+  if (!cfg || !cfg.repo || !cfg.token) return false;
+  if (!cfg.lastBackup) return true;
+  return (Date.now() - new Date(cfg.lastBackup).getTime()) > 20 * 60 * 60 * 1000;
+}

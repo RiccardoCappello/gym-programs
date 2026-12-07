@@ -41,6 +41,8 @@ html, body {
   font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1.5;
+  overscroll-behavior-y: none;
+  touch-action: manipulation;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
@@ -60,6 +62,9 @@ button {
   cursor: pointer;
   background: none;
   border: none;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
 }
 
 button:focus-visible,
@@ -887,8 +892,8 @@ input[type="number"] {
 .set-head,
 .set-row {
   display: grid;
-  grid-template-columns: 36px 1fr 1fr 40px;
-  gap: 8px;
+  grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1fr) 38px;
+  gap: 6px;
   align-items: center;
 }
 
@@ -944,8 +949,8 @@ input[type="number"] {
 }
 
 .set-check {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-subtle);
   background: var(--bg-canvas);
@@ -953,6 +958,7 @@ input[type="number"] {
   display: flex;
   align-items: center;
   justify-content: center;
+  justify-self: center;
 }
 
 .set-check.done {
@@ -1729,4 +1735,181 @@ input[type="number"] {
   border-color: var(--accent-fg);
   background: var(--accent-subtle);
   color: var(--accent-fg);
+}
+
+/* Native Mobile Gym UX: Steppers, Collapsed Done Exercises, Live Clock, PWA Banners */
+.btn:active,
+.set-check:active,
+.step-btn:active,
+.feel-btn:active,
+.subpill:active {
+  transform: scale(0.96);
+}
+
+.num-stepper {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 28px;
+  align-items: stretch;
+  height: 36px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  overflow: hidden;
+}
+
+.num-stepper:focus-within {
+  border-color: var(--accent-fg);
+}
+
+.num-stepper .field-input {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  padding: 0 2px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 0;
+  height: 100%;
+}
+
+.num-stepper .field-input:focus-visible {
+  outline: none;
+}
+
+.step-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-canvas);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 0;
+}
+
+.step-btn:first-child {
+  border-right: 1px solid var(--border-subtle);
+}
+
+.step-btn:last-child {
+  border-left: 1px solid var(--border-subtle);
+}
+
+.step-btn:hover {
+  color: var(--text-primary);
+  background: var(--bg-surface);
+}
+
+.ex-item.is-collapsed {
+  padding: 8px 0;
+}
+
+.ex-collapsed-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--status-done);
+  background: var(--status-done-subtle);
+  text-align: left;
+  min-width: 0;
+}
+
+.ex-done-ico {
+  color: var(--status-done);
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.ex-collapsed-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
+}
+
+.ex-collapsed-meta {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.ex-collapsed-act {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--status-done);
+  flex-shrink: 0;
+}
+
+.session-clock {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-fg);
+  font-weight: 600;
+}
+
+.session-clock.done {
+  color: var(--status-done);
+}
+
+.timer-adj {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  padding: 6px 7px !important;
+  font-size: 11px !important;
+  min-width: 34px;
+}
+
+.pwa-banners:empty {
+  display: none;
+}
+
+.pwa-banners {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+}
+
+.pwa-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.pwa-banner.update {
+  border-color: var(--accent-fg);
+  background: var(--accent-subtle);
+  color: var(--text-primary);
+}
+
+.pwa-banner-text {
+  line-height: 1.35;
+  min-width: 0;
+}
+
+.pwa-dismiss {
+  font-size: 16px;
+  line-height: 1;
+  padding: 4px 8px;
+  color: var(--text-secondary);
 }

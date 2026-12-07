@@ -8,18 +8,49 @@ const GH_FILE = "gymprograms.backup.json";
 export function loadAllData() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { activeProgramId: null, settings: { autoTimer: true }, programs: {}, customPrograms: [], history: [] };
+    if (!raw) return { activeProgramId: null, settings: { autoTimer: true, autoCollapse: true }, programs: {}, customPrograms: [], history: [] };
     const parsed = JSON.parse(raw);
     return {
       activeProgramId: parsed.activeProgramId || null,
-      settings: { autoTimer: true, ...(parsed.settings || {}) },
+      settings: { autoTimer: true, autoCollapse: true, ...(parsed.settings || {}) },
       programs: parsed.programs || {},
       customPrograms: Array.isArray(parsed.customPrograms) ? parsed.customPrograms : [],
       history: Array.isArray(parsed.history) ? parsed.history : []
     };
   } catch {
-    return { activeProgramId: null, settings: { autoTimer: true }, programs: {}, customPrograms: [], history: [] };
+    return { activeProgramId: null, settings: { autoTimer: true, autoCollapse: true }, programs: {}, customPrograms: [], history: [] };
   }
+}
+
+export function parseRestSeconds(targetStr, fallbackSec = 60) {
+  if (!targetStr) return fallbackSec;
+  const s = String(targetStr).toLowerCase();
+  // Match after "rec" / "repos" / "rest" if present, otherwise scan whole string
+  const recPart = s.match(/(?:rec\.?|repos|rest)\s*[:\-]?\s*([^·|]+)/i)?.[1] || "";
+  if (!recPart) return fallbackSec;
+  if (/\b0\s*s|\bnessun|\baucun/.test(recPart)) return 0;
+
+  // e.g. 1'30 or 1m30
+  const mSec = recPart.match(/(\d+)\s*['m]\s*(\d{1,2})/);
+  if (mSec) return parseInt(mSec[1], 10) * 60 + parseInt(mSec[2], 10);
+
+  // e.g. 2-3' or 2-3 min or 2' or 3 min
+  const mMin = recPart.match(/(\d+(?:[.,]\d+)?)\s*(?:[-–]\s*(\d+(?:[.,]\d+)?))?\s*(?:'(?!\d)|min)/);
+  if (mMin) {
+    const a = parseFloat(mMin[1].replace(",", "."));
+    const b = mMin[2] ? parseFloat(mMin[2].replace(",", ".")) : a;
+    return Math.round(((a + b) / 2) * 60);
+  }
+
+  // e.g. 60-90s or 90" or 75s
+  const mS = recPart.match(/(\d+)\s*(?:[-–]\s*(\d+))?\s*(?:s|sec|")/);
+  if (mS) {
+    const a = parseInt(mS[1], 10);
+    const b = mS[2] ? parseInt(mS[2], 10) : a;
+    return Math.round((a + b) / 2);
+  }
+
+  return fallbackSec;
 }
 
 export function saveAllData(data) {

@@ -171,7 +171,21 @@ const DICT = {
     gen_save_start: "Salva e Avvia Ciclo",
     gen_swap_hint: "Tocca ↻ su un esercizio per cambiarlo nello stesso pattern.",
     gen_created: "Scheda forgiata e attivata!",
-    delete_prog: "Elimina"
+    delete_prog: "Elimina",
+    auto_collapse_lbl: "Comprimi automaticamente gli esercizi completati",
+    ex_done_sets: "{n} serie",
+    ex_expand: "Apri",
+    ex_collapse: "Comprimi",
+    pwa_update_msg: "Nuova versione disponibile",
+    pwa_update_btn: "Aggiorna",
+    pwa_install_android: "Installa Carlo Martello sul telefono: schermo intero e offline.",
+    pwa_install_btn: "Installa app",
+    pwa_install_ios: "Installa su iPhone: tocca Condividi (↑) → Aggiungi a Home",
+    pwa_installed_ok: "App installata!",
+    set_install_title: "App sul Telefono",
+    set_install_ready: "Installa su schermata Home per usarla a schermo intero.",
+    set_install_done: "In esecuzione come app installata.",
+    timer_rest_done: "Recupero terminato."
   },
   fr: {
     // Nav & topbar
@@ -342,7 +356,21 @@ const DICT = {
     gen_save_start: "Enregistrer et Lancer",
     gen_swap_hint: "Touche ↻ sur un exercice pour le remplacer dans le même pattern.",
     gen_created: "Programme forgé et activé !",
-    delete_prog: "Supprimer"
+    delete_prog: "Supprimer",
+    auto_collapse_lbl: "Réduire automatiquement les exercices terminés",
+    ex_done_sets: "{n} séries",
+    ex_expand: "Ouvrir",
+    ex_collapse: "Réduire",
+    pwa_update_msg: "Nouvelle version disponible",
+    pwa_update_btn: "Mettre à jour",
+    pwa_install_android: "Installe Carlo Martello : plein écran et hors ligne.",
+    pwa_install_btn: "Installer l'app",
+    pwa_install_ios: "Installer sur iPhone : Partager (↑) → Sur l'écran d'accueil",
+    pwa_installed_ok: "App installée !",
+    set_install_title: "Application Mobile",
+    set_install_ready: "Installe sur l'écran d'accueil pour le plein écran.",
+    set_install_done: "En cours d'exécution en mode app installée.",
+    timer_rest_done: "Repos terminé."
   }
 };
 

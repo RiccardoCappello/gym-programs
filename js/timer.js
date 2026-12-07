@@ -1,5 +1,12 @@
-// Persistent Gym Timer — Date.now()-accurate across lock screen + Screen Wake Lock + Web Audio Beeps
+// Persistent Gym Timer — Date.now()-accurate across lock screen + Screen Wake Lock + Web Audio Beeps + Haptics
 import { ICONS } from "./svgs.js";
+import { t } from "./i18n.js";
+
+export function haptic(pattern = 12) {
+  try {
+    if (navigator.vibrate) navigator.vibrate(pattern);
+  } catch {}
+}
 
 let audioCtx = null;
 let soundEnabled = true;
@@ -110,12 +117,12 @@ export class GymTimer {
     if (!disp) return;
 
     disp.textContent = formatTime(this.state.remaining);
-    startBtn.textContent = this.state.running ? "Pausa" : "Avvia";
+    startBtn.textContent = this.state.running ? t("timer_pause") : t("timer_start");
 
     if (this.state.mode === "rest") {
-      badge.textContent = "RECUPERO";
+      badge.textContent = t("timer_badge_rest");
       badge.className = "timer-badge";
-      sub.textContent = this.state.running ? "Schermo attivo · tocca per preset" : "Tocca per preset recupero / EMOM";
+      sub.textContent = this.state.running ? t("timer_tap_preset") : t("timer_tap_preset");
     } else {
       const p = this.intervals[this.state.presetIdx];
       if (!p) return;
@@ -163,7 +170,7 @@ export class GymTimer {
       this.stop();
       this.state.remaining = 0;
       this.updateUI();
-      this.onToast("Recupero terminato.");
+      this.onToast(t("timer_rest_done"));
       return;
     }
 
@@ -212,10 +219,23 @@ export class GymTimer {
   startRest(seconds = null) {
     this.stop();
     this.state.mode = "rest";
-    if (seconds) this.state.initialRest = seconds;
+    if (seconds && seconds > 0) this.state.initialRest = seconds;
     this.state.remaining = this.state.initialRest;
     playBeep(880, 0.08);
     this._startLoop();
+    this.updateUI();
+  }
+
+  adjustTime(deltaSec) {
+    haptic(10);
+    if (this.state.running) {
+      const nextEnd = Math.max(Date.now() + 5000, this.state.endAt + deltaSec * 1000);
+      this.state.endAt = nextEnd;
+      this.state.remaining = Math.max(5, Math.ceil((nextEnd - Date.now()) / 1000));
+    } else {
+      this.state.remaining = Math.max(5, this.state.remaining + deltaSec);
+      if (this.state.mode === "rest") this.state.initialRest = this.state.remaining;
+    }
     this.updateUI();
   }
 
@@ -313,6 +333,9 @@ export class GymTimer {
         this.updateUI();
       }
     });
+
+    document.getElementById("btn-timer-minus")?.addEventListener("click", () => this.adjustTime(-15));
+    document.getElementById("btn-timer-plus")?.addEventListener("click", () => this.adjustTime(15));
 
     document.getElementById("btn-timer-start")?.addEventListener("click", () => {
       if (this.state.running) {

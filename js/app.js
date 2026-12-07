@@ -6,13 +6,14 @@ import {
   loadAllData, saveAllData, ensureProgramState, effectiveWeeks, startProgramCycle, getPhaseForWeek,
   allExercisesFlat, calcSessionTonnage, calcWeekTonnage, calcWeekAvgSteps,
   calcProgramProgress, getPrevWeekRef, computeLoadSuggestion, copyExerciseFromPrevWeek, hasPrevWeekSessionData,
-  copySessionFromPrevWeek, calcExercisePRs,
+  copySessionFromPrevWeek, calcExercisePRs, parseRestSeconds,
   buildCsv, loadCloudConfig, saveCloudConfig, verifyPrivateRepo,
   backupToGitHub, restoreFromGitHub, isDailyBackupDue
 } from "./store.js";
-import { GymTimer } from "./timer.js";
+import { GymTimer, haptic } from "./timer.js";
 
 const DAYS_LABELS = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
+const INSTALL_DISMISSED_KEY = "carlo_martello_install_dismissed";
 
 let catalog = [];
 let programCache = {};
@@ -21,6 +22,9 @@ let currentProgram = null;
 let currentView = "workout"; // "workout" | "library" | "progress" | "settings"
 let libraryFilter = "all";   // "all" | "running" | "gym" | "home" | "custom"
 let collapsedLibCats = new Set();
+let expandedDoneExercises = new Set();
+let deferredInstallPrompt = null;
+let swUpdateReady = false;
 let weekStripOpen = false;
 let pendingCycleProgramId = null;
 let genState = {
@@ -30,6 +34,85 @@ let genState = {
   draft: null
 };
 let timer = null;
+
+function isStandaloneMode() {
+  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+}
+
+function isIosDevice() {
+  return /iphone|ipad|ipod/i.test(navigator.userAgent);
+}
+
+function formatElapsed(ms) {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function updateLiveSessionClock() {
+  const el = document.getElementById("live-duration");
+  if (!el || !currentProgram || currentView !== "workout") return;
+  const pState = ensureProgramState(allData, currentProgram);
+  const wk = pState.weeks[pState.currentWeek];
+  const sObj = wk?.sessions?.[pState.activeTab];
+  if (sObj && sObj.startedAt && !sObj.completed) {
+    el.textContent = formatElapsed(Date.now() - sObj.startedAt);
+  }
+}
+
+function renderPwaBanners() {
+  const host = document.getElementById("pwa-banners");
+  if (!host) return;
+  const parts = [];
+
+  if (swUpdateReady) {
+    parts.push(`
+      <div class="pwa-banner update">
+        <span class="pwa-banner-text">${t("pwa_update_msg")}</span>
+        <button type="button" class="btn btn-sm btn-primary" data-action="pwa-reload">${t("pwa_update_btn")}</button>
+      </div>
+    `);
+  }
+
+  let dismissed = false;
+  try { dismissed = localStorage.getItem(INSTALL_DISMISSED_KEY) === "1"; } catch {}
+
+  if (!isStandaloneMode() && !dismissed) {
+    if (deferredInstallPrompt) {
+      parts.push(`
+        <div class="pwa-banner">
+          <span class="pwa-banner-text">${t("pwa_install_android")}</span>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+            <button type="button" class="btn btn-sm btn-primary" data-action="pwa-install">${t("pwa_install_btn")}</button>
+            <button type="button" class="btn btn-ghost pwa-dismiss" data-action="pwa-dismiss-install" aria-label="Chiudi">×</button>
+          </div>
+        </div>
+      `);
+    } else if (isIosDevice()) {
+      parts.push(`
+        <div class="pwa-banner">
+          <span class="pwa-banner-text">${t("pwa_install_ios")}</span>
+          <button type="button" class="btn btn-ghost pwa-dismiss" data-action="pwa-dismiss-install" aria-label="Chiudi">×</button>
+        </div>
+      `);
+    }
+  }
+
+  host.innerHTML = parts.join("");
+}
+
+function findExerciseDef(prog, sessId, exId) {
+  const sess = (prog?.sessions || []).find(s => s.id === sessId);
+  if (!sess || !sess.blocks) return null;
+  for (const b of sess.blocks) {
+    const found = (b.exercises || []).find(e => e.id === exId);
+    if (found) return found;
+  }
+  return null;
+}
 
 // ------------------------------------------------------------------ Helpers
 function esc(s) {
@@ -366,9 +449,9 @@ function renderStrengthSession(prog, pState, sess) {
   const canCopySess = hasPrevWeekSessionData(pState, pState.currentWeek, sess.id);
   let stepNum = 1;
 
-  const durText = data.durationMin
-    ? `${data.durationMin} min`
-    : (data.startedAt && !data.completed ? `${Math.max(1, Math.round((Date.now() - data.startedAt) / 60000))} min` : "");
+  const liveDur = (data.startedAt && !data.completed)
+    ? `<span id="live-duration" class="session-clock">${formatElapsed(Date.now() - data.startedAt)}</span>`
+    : (data.durationMin ? `<span class="session-clock done">${data.durationMin} min</span>` : "");
 
   let html = `
     <section class="surface session-head">
@@ -378,7 +461,7 @@ function renderStrengthSession(prog, pState, sess) {
       </div>
       <div class="session-kpis" style="flex-wrap:wrap">
         <div style="text-align:right">
-          <div class="kpi-mini-label">${t("tonnage")}${durText ? ` · ${durText}` : ""}</div>
+          <div class="kpi-mini-label">${t("tonnage")}${liveDur ? ` · ${liveDur}` : ""}</div>
           <div class="kpi-mini-val" id="live-tonnage">${tonnage.toLocaleString("it-IT")} kg</div>
         </div>
         ${canCopySess ? `
@@ -448,6 +531,29 @@ function renderStrengthSession(prog, pState, sess) {
                     : `<div class="load-suggest">= ${t("suggest_keep", { kg: sug.nextKg })}</div>`
               ) : "";
 
+              const allDone = exState.sets.length > 0 && exState.sets.every(s => s.done);
+              const exKey = `${prog.id}:${pState.currentWeek}:${sess.id}:${ex.id}`;
+              const autoCollapse = allData.settings?.autoCollapse !== false;
+              const isCollapsed = allDone && autoCollapse && !expandedDoneExercises.has(exKey);
+
+              if (isCollapsed) {
+                const maxKg = Math.max(0, ...exState.sets.map(s => parseFloat(s.kg) || 0));
+                const summary = maxKg > 0
+                  ? `${t("ex_done_sets", { n: exState.sets.length })} · ${maxKg} kg`
+                  : t("ex_done_sets", { n: exState.sets.length });
+                return `
+                  <div class="ex-item is-collapsed">
+                    <button type="button" class="ex-collapsed-row" data-toggle-ex-collapse="${esc(exKey)}">
+                      <span class="ex-done-ico">${ICONS.check}</span>
+                      <span class="ex-code">${String(exNum).padStart(2, "0")}</span>
+                      <span class="ex-collapsed-name">${esc(info.name)}</span>
+                      <span class="ex-collapsed-meta">${esc(summary)}</span>
+                      <span class="ex-collapsed-act">${t("ex_expand")} ▾</span>
+                    </button>
+                  </div>
+                `;
+              }
+
               return `
                 <div class="ex-item">
                   <div class="ex-top">
@@ -470,12 +576,17 @@ function renderStrengthSession(prog, pState, sess) {
                         ` : ""}
                       </div>
                     </div>
-                    ${hasUpgrade ? `
-                      <div class="seg-toggle">
-                        <button type="button" class="seg-btn ${!isUpg ? "active" : ""}" data-ex-mode="base" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}">Base</button>
-                        <button type="button" class="seg-btn ${isUpg ? "active upgrade" : ""}" data-ex-mode="upgrade" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}">Upgrade</button>
-                      </div>
-                    ` : ""}
+                    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+                      ${allDone && autoCollapse ? `
+                        <button type="button" class="btn btn-sm" data-toggle-ex-collapse="${esc(exKey)}">${t("ex_collapse")} ▴</button>
+                      ` : ""}
+                      ${hasUpgrade ? `
+                        <div class="seg-toggle">
+                          <button type="button" class="seg-btn ${!isUpg ? "active" : ""}" data-ex-mode="base" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}">Base</button>
+                          <button type="button" class="seg-btn ${isUpg ? "active upgrade" : ""}" data-ex-mode="upgrade" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}">Upgrade</button>
+                        </div>
+                      ` : ""}
+                    </div>
                   </div>
 
                   <div class="set-table">
@@ -488,8 +599,16 @@ function renderStrengthSession(prog, pState, sess) {
                     ${exState.sets.map((s, sIdx) => `
                       <div class="set-row ${s.done ? "done" : ""}">
                         <div class="set-num">#${sIdx + 1}</div>
-                        <input type="number" step="0.5" inputmode="decimal" placeholder="kg" value="${esc(s.kg)}" class="field-input" data-set-input="kg" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}" data-sidx="${sIdx}" />
-                        <input type="number" inputmode="numeric" placeholder="${t("col_reps").toLowerCase()}" value="${esc(s.reps)}" class="field-input" data-set-input="reps" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}" data-sidx="${sIdx}" />
+                        <div class="num-stepper">
+                          <button type="button" class="step-btn" data-step-field="kg" data-step-dir="-1" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}" data-sidx="${sIdx}" aria-label="- kg">−</button>
+                          <input type="number" step="0.5" inputmode="decimal" placeholder="kg" value="${esc(s.kg)}" class="field-input" data-set-input="kg" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}" data-sidx="${sIdx}" />
+                          <button type="button" class="step-btn" data-step-field="kg" data-step-dir="1" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}" data-sidx="${sIdx}" aria-label="+ kg">+</button>
+                        </div>
+                        <div class="num-stepper">
+                          <button type="button" class="step-btn" data-step-field="reps" data-step-dir="-1" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}" data-sidx="${sIdx}" aria-label="- rep">−</button>
+                          <input type="number" inputmode="numeric" placeholder="${t("col_reps").toLowerCase()}" value="${esc(s.reps)}" class="field-input" data-set-input="reps" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}" data-sidx="${sIdx}" />
+                          <button type="button" class="step-btn" data-step-field="reps" data-step-dir="1" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}" data-sidx="${sIdx}" aria-label="+ rep">+</button>
+                        </div>
                         <button type="button" class="set-check ${s.done ? "done" : ""}" data-set-done="1" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}" data-sidx="${sIdx}" aria-label="OK">${ICONS.check}</button>
                       </div>
                     `).join("")}
@@ -1063,7 +1182,9 @@ function renderProgressView(prog, pState) {
 function renderSettingsView() {
   const cfg = loadCloudConfig();
   const autoTimer = allData.settings?.autoTimer !== false;
+  const autoCollapse = allData.settings?.autoCollapse !== false;
   const lang = getLang();
+  const standalone = isStandaloneMode();
   const ghStatus = cfg?.repo
     ? (cfg.lastBackup ? `${cfg.repo} · ${cfg.lastBackup.slice(0, 16).replace("T", " ")}` : `${cfg.repo}`)
     : t("meta_cloud_off");
@@ -1072,6 +1193,18 @@ function renderSettingsView() {
     <section>
       <h1 class="page-title">${t("set_title")}</h1>
       <p class="page-sub">${t("set_sub")}</p>
+    </section>
+
+    <section class="surface">
+      <div class="section-label"><span class="accent">${t("set_install_title")}</span></div>
+      <div class="setting-row">
+        <div>
+          <div style="font-weight:500">${standalone ? t("set_install_done") : (deferredInstallPrompt ? t("set_install_ready") : (isIosDevice() ? t("pwa_install_ios") : t("set_install_ready")))}</div>
+        </div>
+        ${!standalone && deferredInstallPrompt ? `
+          <button type="button" class="btn btn-primary btn-sm" data-action="pwa-install">${t("pwa_install_btn")}</button>
+        ` : (standalone ? `<span class="badge-active" style="color:var(--status-done);border-color:var(--status-done)">APP</span>` : "")}
+      </div>
     </section>
 
     <section class="surface">
@@ -1095,6 +1228,12 @@ function renderSettingsView() {
           <div style="font-weight:500">${t("auto_timer_lbl")}</div>
         </div>
         <button type="button" class="toggle-switch ${autoTimer ? "on" : ""}" data-action="toggle-auto-timer" aria-pressed="${autoTimer}"></button>
+      </div>
+      <div class="setting-row" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border-subtle)">
+        <div>
+          <div style="font-weight:500">${t("auto_collapse_lbl")}</div>
+        </div>
+        <button type="button" class="toggle-switch ${autoCollapse ? "on" : ""}" data-action="toggle-auto-collapse" aria-pressed="${autoCollapse}"></button>
       </div>
     </section>
 
@@ -1531,6 +1670,7 @@ function bindEvents() {
     if (langBtn) {
       setLang(langBtn.dataset.setLang);
       applyStaticI18n();
+      renderPwaBanners();
       if (currentProgram) {
         selectProgram(currentProgram.id, false);
       } else {
@@ -1615,12 +1755,57 @@ function bindEvents() {
 
     const exFeelBtn = e.target.closest("[data-ex-feel]");
     if (exFeelBtn && currentProgram) {
+      haptic(10);
       const pState = ensureProgramState(allData, currentProgram);
       const { sess, ex, exFeel } = exFeelBtn.dataset;
       const exObj = pState.weeks[pState.currentWeek].sessions[sess].exercises[ex];
       exObj.feel = exObj.feel === exFeel ? "" : exFeel;
       persist();
       render();
+      return;
+    }
+
+    const collapseExBtn = e.target.closest("[data-toggle-ex-collapse]");
+    if (collapseExBtn) {
+      haptic(10);
+      const key = collapseExBtn.dataset.toggleExCollapse;
+      if (expandedDoneExercises.has(key)) expandedDoneExercises.delete(key);
+      else expandedDoneExercises.add(key);
+      render();
+      return;
+    }
+
+    const stepBtn = e.target.closest("[data-step-field]");
+    if (stepBtn && currentProgram) {
+      haptic(10);
+      const pState = ensureProgramState(allData, currentProgram);
+      const wk = pState.weeks[pState.currentWeek];
+      const { sess, ex, sidx, stepField, stepDir } = stepBtn.dataset;
+      const idx = parseInt(sidx, 10);
+      const dir = parseInt(stepDir, 10);
+      const sets = wk.sessions[sess].exercises[ex].sets;
+      const curSet = sets[idx];
+      let val = parseFloat(curSet[stepField]);
+      if (isNaN(val)) {
+        const prevVal = idx > 0 ? parseFloat(sets[idx - 1][stepField]) : NaN;
+        if (!isNaN(prevVal)) {
+          val = prevVal;
+        } else {
+          val = dir > 0 ? (stepField === "kg" ? 2.5 : 1) : 0;
+        }
+      } else {
+        let delta = 1;
+        if (stepField === "kg") {
+          delta = (dir > 0 ? (val < 20 ? 1 : 2.5) : (val <= 20 ? 1 : 2.5));
+        }
+        val = Math.max(0, Math.round((val + dir * delta) * 100) / 100);
+      }
+      curSet[stepField] = String(val);
+      const inputEl = stepBtn.parentElement?.querySelector("input");
+      if (inputEl) inputEl.value = curSet[stepField];
+      persist();
+      const tonEl = document.getElementById("live-tonnage");
+      if (tonEl) tonEl.textContent = `${calcSessionTonnage(wk, sess).toLocaleString("it-IT")} kg`;
       return;
     }
 
@@ -1659,16 +1844,36 @@ function bindEvents() {
 
     const setDoneBtn = e.target.closest("[data-set-done]");
     if (setDoneBtn && currentProgram) {
+      haptic(15);
       const pState = ensureProgramState(allData, currentProgram);
       const { sess, ex, sidx } = setDoneBtn.dataset;
+      const idx = parseInt(sidx, 10);
       const sObj = pState.weeks[pState.currentWeek].sessions[sess];
-      const s = sObj.exercises[ex].sets[parseInt(sidx, 10)];
+      const exObj = sObj.exercises[ex];
+      const sets = exObj.sets;
+      const s = sets[idx];
       s.done = !s.done;
-      if (s.done && !sObj.startedAt) sObj.startedAt = Date.now();
+      if (s.done) {
+        if (!sObj.startedAt) sObj.startedAt = Date.now();
+        // Auto-fill next set if empty
+        const nextSet = sets[idx + 1];
+        if (nextSet && !nextSet.done) {
+          if (!nextSet.kg && s.kg) nextSet.kg = s.kg;
+          if (!nextSet.reps && s.reps) nextSet.reps = s.reps;
+        }
+        // If all sets of this exercise are now complete, allow auto-collapse
+        if (sets.every(st => st.done)) {
+          const exKey = `${currentProgram.id}:${pState.currentWeek}:${sess}:${ex}`;
+          expandedDoneExercises.delete(exKey);
+        }
+      }
       persist();
       render();
       if (s.done && allData.settings?.autoTimer !== false) {
-        timer.startRest();
+        const exDef = findExerciseDef(currentProgram, sess, ex);
+        const info = (exDef?.upgrade && exObj.mode === "upgrade") ? exDef.upgrade : exDef?.base;
+        const restSec = parseRestSeconds(info?.target, timer.state.initialRest || 60);
+        if (restSec > 0) timer.startRest(restSec);
       }
       return;
     }
@@ -1721,9 +1926,12 @@ function bindEvents() {
       const pState = ensureProgramState(allData, currentProgram);
       const sObj = pState.weeks[pState.currentWeek].sessions[actionBtn.dataset.sess];
       sObj.completed = !sObj.completed;
-      if (sObj.completed && sObj.startedAt && !sObj.durationMin) {
-        const mins = Math.round((Date.now() - sObj.startedAt) / 60000);
-        if (mins >= 1 && mins <= 180) sObj.durationMin = mins;
+      if (sObj.completed) {
+        haptic([20, 40, 20]);
+        if (sObj.startedAt && !sObj.durationMin) {
+          const mins = Math.round((Date.now() - sObj.startedAt) / 60000);
+          if (mins >= 1 && mins <= 180) sObj.durationMin = mins;
+        }
       }
       persist();
       render();
@@ -1732,6 +1940,27 @@ function bindEvents() {
       allData.settings.autoTimer = allData.settings.autoTimer === false;
       persist();
       render();
+    } else if (act === "toggle-auto-collapse") {
+      allData.settings = allData.settings || {};
+      allData.settings.autoCollapse = allData.settings.autoCollapse === false;
+      persist();
+      render();
+    } else if (act === "pwa-reload") {
+      location.reload();
+    } else if (act === "pwa-dismiss-install") {
+      try { localStorage.setItem(INSTALL_DISMISSED_KEY, "1"); } catch {}
+      renderPwaBanners();
+    } else if (act === "pwa-install" && deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      try {
+        const res = await deferredInstallPrompt.userChoice;
+        if (res.outcome === "accepted") {
+          showToast(t("pwa_installed_ok"));
+        }
+      } catch {}
+      deferredInstallPrompt = null;
+      renderPwaBanners();
+      if (currentView === "settings") render();
     } else if (act === "gh-backup") {
       const repo = document.getElementById("input-gh-repo").value;
       const token = document.getElementById("input-gh-token").value;
@@ -1926,8 +2155,44 @@ async function boot() {
   else if (h.startsWith("#/settings")) currentView = "settings";
   else currentView = "workout";
 
+  window.addEventListener("beforeinstallprompt", (ev) => {
+    ev.preventDefault();
+    deferredInstallPrompt = ev;
+    renderPwaBanners();
+    if (currentView === "settings") render();
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    renderPwaBanners();
+    if (currentView === "settings") render();
+    showToast(t("pwa_installed_ok"));
+  });
+
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (hadController) {
+        swUpdateReady = true;
+        renderPwaBanners();
+      }
+    });
+    navigator.serviceWorker.register("sw.js").then((reg) => {
+      if (reg.waiting && hadController) {
+        swUpdateReady = true;
+        renderPwaBanners();
+      }
+      reg.addEventListener("updatefound", () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener("statechange", () => {
+          if (nw.state === "installed" && hadController) {
+            swUpdateReady = true;
+            renderPwaBanners();
+          }
+        });
+      });
+    }).catch(() => {});
   }
 
   const cfg = loadCloudConfig();
@@ -1936,7 +2201,9 @@ async function boot() {
   }
 
   applyStaticI18n();
+  renderPwaBanners();
   render();
+  setInterval(updateLiveSessionClock, 1000);
 }
 
 boot();

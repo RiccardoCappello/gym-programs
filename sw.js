@@ -1,4 +1,4 @@
-const CACHE = "gymcoach-72fff27bad";
+const CACHE = "carlomartello-736cdada17";
 const ASSETS = [
   "./",
   "./index.html",
@@ -17,7 +17,9 @@ const ASSETS = [
   "./programs/home-kb-trx-2d.json",
   "./programs/gym-running-3d.json",
   "./programs/armor-building-8w.json",
-  "./programs/easy-strength-8w.json"
+  "./programs/easy-strength-8w.json",
+  "./programs/simple-sinister-8w.json",
+  "./programs/marathon-strength-8w.json"
 ];
 
 self.addEventListener("install", (e) => {

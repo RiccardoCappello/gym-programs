@@ -152,7 +152,7 @@ function renderTopbar() {
       <div class="topbar-row">
         <a class="brand" href="#/workout" data-nav="workout">
           <img src="icon.svg" alt="" class="brand-icon" />
-          <span class="brand-title">GymCoach</span>
+          <span class="brand-title">Carlo Martello</span>
         </a>
         ${rightHtml}
       </div>

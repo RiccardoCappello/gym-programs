@@ -1,0 +1,193 @@
+{
+  "id": "marathon-strength-8w",
+  "title": "Forza Pre-Maratona · Evidenza Scientifica",
+  "subtitle": "8 Settimane · 2 Giorni / Settimana · Running Economy, Tendini & Taper (Blagrove / Llanos-Lagos / Bosquet)",
+  "weeks": 8,
+  "hasSteps": false,
+  "phases": [
+    { "id": 1, "name": "S1–S2 · Adattamento & Tendini (70–75% 1RM · RIR 3)", "weeks": [1, 2], "rir": "RIR 3", "rest": "120\"", "mode": "base" },
+    { "id": 2, "name": "S3–S5 · Forza Massimale & Stiffness (80–85% 1RM · RIR 2)", "weeks": [3, 4, 5], "rir": "RIR 2", "rest": "150–180\"", "mode": "upgrade" },
+    { "id": 3, "name": "S6 · Potenza & Reattività (75% esplosivo + Plio)", "weeks": [6], "rir": "Veloce", "rest": "150\"", "mode": "upgrade" },
+    { "id": 4, "name": "S7–S8 · Taper Esponenziale (−50% vol · Zero DOMS · Bosquet)", "weeks": [7, 8], "rir": "RIR 3–4", "rest": "120\"", "mode": "base" }
+  ],
+  "timer": {
+    "restPresets": [60, 120, 150, 180],
+    "intervals": [
+      { "id": "iso_soleus", "name": "Isometria Tendinea 5×45\"", "meta": "5 round · 45\" hold / 90\" rec (Rio 2015)", "rounds": 5, "work": 45, "rest": 90, "stations": ["Isometria Soleo / Achilleo (~70% MVC)"] },
+      { "id": "pogo_set", "name": "Pliometria Pogo 3×15\"", "meta": "3 round · 15\" rapidi / 75\" rec", "rounds": 3, "work": 15, "rest": 75, "stations": ["Pogo Hops (contatto <200ms, caviglie rigide)"] }
+    ]
+  },
+  "sessions": [
+    {
+      "id": "MA",
+      "tabLabel": "Seduta A · Forza Max",
+      "type": "strength",
+      "title": "Seduta A · Forza Massimale, Soleo & Stiffness",
+      "subtitle": "Giorno di qualità (≥3–6h dopo la corsa) o giorno facile · 40–45 min · Mai a cedimento",
+      "resetTitle": "Attivazione Neurale & Caviglie (5 min)",
+      "reset": [
+        { "text": "Pogo Hops a 2 piedi · 2 × 15 contatti rapidi (risveglio elastico)", "svg": "plyo_jump", "cues": ["Contatto a terra brevissimo (<200 ms), rimbalza solo di caviglia senza piegare le ginocchia."] },
+        { "text": "Glute Bridge monopodalico · 2 × 8/lato (attivazione catena posteriore)", "svg": "glute_bridge", "cues": ["Bacino perfettamente in bolla, zero rotazione."] },
+        { "text": "Tibialis Raise al muro · 2 × 15 (protezione periostite tibiale)", "svg": "tibialis", "cues": ["Salita controllata, 1\" di fermo in massima dorsiflessione."] }
+      ],
+      "blocks": [
+        {
+          "id": "MA_PLYO",
+          "name": "Blocco 1 · Pliometria a Basso Volume (Leg-Spring Stiffness)",
+          "location": "Llanos-Lagos 2024 · Recupero pieno 90\"",
+          "exercises": [
+            {
+              "id": "MP1",
+              "sets": 3,
+              "base": { "name": "Pogo Hops Bilaterali (contatti rapidi)", "target": "3 × 15–20 contatti", "tempo": "Reattivo <200ms", "svg": "plyo_jump", "cues": ["Obiettivo: rigidità elastica del tendine d'Achille (k_leg), non altezza massima.", "Piedi in dorsiflessione in volo, atterra sull'avampiede come una molla."] },
+              "upgrade": { "name": "Single-Leg Pogo Hops (o Drop Jump 20 cm)", "target": "3 × 10/lato (o 3 × 5)", "tempo": "Contatto minimo", "svg": "plyo_jump", "cues": ["Solo da S3 a S6. In S7–S8 (Taper) torna a 2×10 Pogo bilaterali leggeri."] }
+            }
+          ]
+        },
+        {
+          "id": "MA_HEAVY",
+          "name": "Blocco 2 · Forza Pesante (Running Economy · ≥80% 1RM)",
+          "location": "Blagrove 2018 · Rec 2'30\"–3' · Zero cedimento (RIR 2)",
+          "exercises": [
+            {
+              "id": "MH1",
+              "sets": 4,
+              "base": { "name": "Trap Bar Deadlift (o Stacco Bilanciere)", "target": "3–4 × 6 (RIR 3)", "tempo": "2-0-X · Esplosivo", "svg": "rdl_base", "cues": ["S1–S2: 3×6 tecnico (70–75% 1RM). Salita con massima intenzione di velocità (RFD) per reclutare unità motorie veloci senza ipertrofia."] },
+              "upgrade": { "name": "Trap Bar Deadlift Pesante (80–85% 1RM)", "target": "4 × 4–5 (RIR 2)", "tempo": "2-0-X · Rec 3'", "svg": "rdl_base", "cues": ["S3–S5: 4×4–5 pesanti ma puliti (RIR 2). S6: 3×4 al 75% super esplosivi. S7–S8 Taper: passa alla scheda Taper."] }
+            },
+            {
+              "id": "MH2",
+              "sets": 3,
+              "base": { "name": "Bulgarian Split Squat (manubri / KB)", "target": "3 × 6/lato (RIR 3)", "tempo": "2-1-X", "svg": "bulgarian", "cues": ["Stabilità del bacino in appoggio monopodalico: previene il crollo tecnico dopo il 30° km di maratona."] },
+              "upgrade": { "name": "Bulgarian Split Squat Pesante", "target": "3 × 5/lato (RIR 2)", "tempo": "2-0-X · Rec 2'30\"", "svg": "bulgarian", "cues": ["Busto leggermente inclinato avanti (focus gluteo/anca). Mai arrivare a bruciore o cedimento."] }
+            }
+          ]
+        },
+        {
+          "id": "MA_TENDON",
+          "name": "Blocco 3 · Complesso Soleo-Achilleo & Core Anti-Rotazione",
+          "location": "Dorn 2012 (Soleo = 6–8× BW in corsa) · Kubo / Rio",
+          "exercises": [
+            {
+              "id": "MT1",
+              "sets": 4,
+              "base": { "name": "Seated Bent-Knee Calf Raise (Soleo)", "target": "4 × 8 (RIR 2)", "tempo": "3-1-1 · Pesante", "svg": "calf_seat_base", "cues": ["Il soleo assorbe il carico maggiore nella maratona. Ginocchio a 90°, carico alto, discesa lenta 3\" per stimolare la stiffness del tendine d'Achille."] },
+              "upgrade": { "name": "Heavy Seated Calf Raise (≥1.2–1.5× BW target)", "target": "4 × 6 (RIR 2)", "tempo": "3-1-1 · Rec 2'", "svg": "calf_seat_upg", "cues": ["Aumenta il carico in S3–S5 mantenendo 6 rep pesanti e controllate. Se il tendine è sensibile, fai isometria 4×45\" col timer."] }
+            },
+            {
+              "id": "MT2",
+              "sets": 3,
+              "base": { "name": "Pallof Press (o Ab Wheel · Anti-Rotazione)", "target": "3 × 10/lato", "tempo": "2\" fermo", "svg": "pallof", "cues": ["Trasferimento di forza tra tronco e bacino senza dispersione rotazionale."] }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MB",
+      "tabLabel": "Seduta B · Unilaterale",
+      "type": "strength",
+      "title": "Seduta B · Monopodalico, Femorali & Stabilità Anca",
+      "subtitle": "Prevenzione infortuni (−66% overuse, Lauersen 2014) & economia di corsa · 40 min",
+      "resetTitle": "Preparazione Anche & Elastici (5 min)",
+      "reset": [
+        { "text": "World's Greatest Stretch · 4/lato", "svg": "wgs", "cues": ["Estensione d'anca e rotazione toracica pulita."] },
+        { "text": "Countermovement Jump (CMJ) sub-massimali · 2 × 4", "svg": "plyo_jump", "cues": ["Atterraggio morbido e silenzioso, 5\" tra un salto e l'altro."] }
+      ],
+      "blocks": [
+        {
+          "id": "MB_UNI",
+          "name": "Blocco 1 · Forza Unilaterale & Spinta d'Anca",
+          "location": "Rec 2'–2'30\" · Intenzione concentrica rapida",
+          "exercises": [
+            {
+              "id": "MU1",
+              "sets": 3,
+              "base": { "name": "Heavy Step-Up su Box (altezza ginocchio)", "target": "3 × 6/lato (RIR 2–3)", "tempo": "2-0-X", "svg": "step_up", "cues": ["Replica la meccanica di spinta della falcata: spingi solo dalla gamba sul box, senza darti slancio col piede a terra."] },
+              "upgrade": { "name": "Heavy Explosive Step-Up (con manubri / bilanciere)", "target": "4 × 5/lato (RIR 2)", "tempo": "Esplosivo · Rec 2'30\"", "svg": "step_up", "cues": ["Porta in alto il ginocchio libero in chiusura (drive d'anca da corsa)."] }
+            },
+            {
+              "id": "MU2",
+              "sets": 3,
+              "base": { "name": "Single-Leg RDL (o Kickstand RDL pesante)", "target": "3 × 6–8/lato", "tempo": "3-0-1", "svg": "rdl_kickstand", "cues": ["Controllo eccentrico degli ischiocrurali e stabilità del gluteo medio."] },
+              "upgrade": { "name": "Heavy Barbell Hip Thrust (o SL RDL pesante)", "target": "3 × 5–6 (RIR 2)", "tempo": "2-1-X", "svg": "hip_thrust", "cues": ["Estensione d'anca ad alto carico per potenza in salita e tenuta negli ultimi 10 km."] }
+            }
+          ]
+        },
+        {
+          "id": "MB_INJ",
+          "name": "Blocco 2 · Prevenzione Infortuni (Lauersen 2014 / Harøy 2019)",
+          "location": "Eccentrica femorali + Adduttori + Gastrocnemio",
+          "exercises": [
+            {
+              "id": "MI1",
+              "sets": 3,
+              "base": { "name": "Nordic Hamstring Curl (o TRX Leg Curl eccentrico)", "target": "3 × 5–6 (solo discesa lenta)", "tempo": "4\" eccentrica", "svg": "nordic", "cues": ["Massima protezione degli ischiocrurali. Frena la discesa più lentamente possibile (4\"), risali aiutandoti con le mani."] },
+              "upgrade": { "name": "Nordic Hamstring Curl Controllato", "target": "3 × 6 (RIR 2)", "tempo": "4-0-1", "svg": "nordic", "cues": ["Basso volume = zero DOMS. Sospendi in S7–S8 (Taper) per evitare fatica eccentrica prima della gara."] }
+            },
+            {
+              "id": "MI2",
+              "sets": 3,
+              "base": { "name": "Copenhagen Adductor Plank (ginocchio su panca)", "target": "3 × 20–25\"/lato", "tempo": "Isometrico", "svg": "copenhagen", "cues": ["Riduce del ~41% i problemi inguinale/pubalgia e stabilizza il bacino in appoggio (Harøy 2019)."] },
+              "upgrade": { "name": "Copenhagen Plank (caviglia su panca)", "target": "3 × 25–30\"/lato", "tempo": "Isometrico", "svg": "copenhagen", "cues": ["Corpo perfettamente allineato, zero cedimento del bacino verso il basso."] }
+            },
+            {
+              "id": "MI3",
+              "sets": 3,
+              "base": { "name": "Standing Single-Leg Calf Raise (Gastrocnemio)", "target": "3 × 8/lato (pesante)", "tempo": "3-1-1", "svg": "calf_stand_upg", "cues": ["Ginocchio teso su rialzo, manubrio in mano: completa il lavoro sul complesso tricipite surale-Achilleo."] }
+            }
+          ]
+        },
+        {
+          "id": "MB_UP",
+          "name": "Blocco 3 · Postura Upper Runner (minimo efficace)",
+          "location": "Super-set 10 min · Evita chiusura spalle al km 35",
+          "exercises": [
+            {
+              "id": "MUP1",
+              "sets": 2,
+              "base": { "name": "Rematore 1 braccio / Trazioni facili + Face Pull", "target": "2 × 8 + 2 × 12", "tempo": "Pulito · RIR 3", "svg": "row_1arm", "cues": ["Mantiene postura alta e respirazione aperta nelle ore finali di maratona senza aggiungere fatica sistemica."] }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MTAPER",
+      "tabLabel": "Taper (S7–S8)",
+      "type": "strength",
+      "title": "Taper Esponenziale · Mantenimento Neurale (S7–S8)",
+      "subtitle": "Bosquet et al. 2007: taglia volume 50%, mantieni carico/velocità, ZERO eccentriche pesanti · 20 min",
+      "blocks": [
+        {
+          "id": "MT_BLOCK",
+          "name": "Micro-Seduta di Rifinitura (S7: 2×/sett · S8: 1× a −5/6 gg o riposo)",
+          "location": "Gambe fresche e reattive · Zero DOMS",
+          "exercises": [
+            {
+              "id": "MTP1",
+              "sets": 2,
+              "base": { "name": "Pogo Hops Bilaterali (attivazione elastica)", "target": "2 × 10 contatti", "tempo": "Croccante", "svg": "plyo_jump", "cues": ["Solo risveglio elastico, zero fatica."] }
+            },
+            {
+              "id": "MTP2",
+              "sets": 2,
+              "base": { "name": "Trap Bar Deadlift (o Squat) Esplosivo", "target": "2 × 3 (75–80% 1RM)", "tempo": "Veloce · RIR 4", "svg": "rdl_base", "cues": ["Mantiene il reclutamento neurale (RFD) con metà del volume: esci più brillante di prima."] }
+            },
+            {
+              "id": "MTP3",
+              "sets": 2,
+              "base": { "name": "Step-Up Rapidi + Isometria Soleo 2×30\"", "target": "2 × 4/lato + 2 × 30\"", "tempo": "Zero eccentrica lenta", "svg": "step_up", "cues": ["Nessun Nordic Curl e nessuna discesa lenta in queste 2 settimane: preserva la freschezza neuromuscolare per la maratona."] }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "rules": [
+    { "title": "1. Perché funziona (Blagrove 2018 · Llanos-Lagos 2024)", "body": "Le meta-analisi su runner di fondo mostrano che forza pesante (≥80% 1RM, 4–6 rep, RIR 2) + pliometria a basso volume migliorano la Running Economy del 2–8% senza aumento di peso corporeo, grazie a maggiore stiffness tendinea e reclutamento neurale." },
+    { "title": "2. Quando incastrarla con la corsa (Keep Hard Days Hard)", "body": "2 sedute/settimana. Posizionale nei giorni di qualità (almeno 3–6 ore DOPO la corsa) oppure in un giorno di corsa facile. MAI il giorno prima di ripetute o lungo domenicale." },
+    { "title": "3. Mai a cedimento · Massima intenzione di velocità", "body": "Lascia sempre 2–3 ripetizioni in riserva (RIR 2–3) e recupera 2'30\"–3'. L'obiettivo è insegnare al sistema nervoso a generare forza rapidamente (RFD), non fare bodybuilding né accumulare DOMS." },
+    { "title": "4. Taper Maratona (Bosquet 2007 · Beattie 2014)", "body": "In Settimana 7 e 8 passa alla scheda 'Taper (S7–S8)': dimezza le serie, elimina il lavoro eccentrico (Nordic, discese lente), mantieni 2 serie veloci e brillanti. Nella settimana della gara: 1 micro-seduta a −5/6 giorni oppure riposo completo." }
+  ]
+}

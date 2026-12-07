@@ -44,6 +44,24 @@
       "weeks": 8,
       "sessionsPerWeek": 5,
       "tags": ["Dan John", "Forza", "5 Giorni", "Neurale"]
+    },
+    {
+      "id": "simple-sinister-8w",
+      "file": "programs/simple-sinister-8w.json",
+      "title": "Simple & Sinister (S&S)",
+      "subtitle": "8 Settimane · 5 Giorni / Settimana · Pavel Tsatsouline (1 KB: 100 Swing + 10 TGU)",
+      "weeks": 8,
+      "sessionsPerWeek": 5,
+      "tags": ["Pavel", "Kettlebell", "Runner-Friendly", "25 min"]
+    },
+    {
+      "id": "marathon-strength-8w",
+      "file": "programs/marathon-strength-8w.json",
+      "title": "Forza Pre-Maratona · Evidenza Scientifica",
+      "subtitle": "8 Settimane · 2 Giorni / Settimana · Running Economy, Tendini & Taper",
+      "weeks": 8,
+      "sessionsPerWeek": 2,
+      "tags": ["Maratona", "Running", "Forza Max", "Pliometria"]
     }
   ]
 }

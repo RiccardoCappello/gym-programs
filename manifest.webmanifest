@@ -1,6 +1,6 @@
 {
-  "name": "GymCoach",
-  "short_name": "GymCoach",
+  "name": "Carlo Martello",
+  "short_name": "Carlo Martello",
   "description": "Libreria personale di schede palestra con tracker serie, timer recupero/EMOM, progressi e backup.",
   "start_url": "./",
   "display": "standalone",

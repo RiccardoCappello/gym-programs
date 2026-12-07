@@ -1,0 +1,122 @@
+{
+  "id": "simple-sinister-8w",
+  "title": "Simple & Sinister (S&S)",
+  "subtitle": "8 Settimane · 5 Giorni / Settimana · Metodo Pavel Tsatsouline (1 Kettlebell)",
+  "weeks": 8,
+  "hasSteps": false,
+  "phases": [
+    { "id": 1, "name": "S1–S2 · Base · 10×10 Two-Hand/One-Arm Swing + 10 TGU (Timeless)", "weeks": [1, 2], "rir": "Tecnica", "rest": "Talk Test", "mode": "base" },
+    { "id": 2, "name": "S3–S4 · Step Loading · 2–4 serie con KB +4/8 kg", "weeks": [3, 4], "rir": "Alattacido", "rest": "60–90\"", "mode": "base" },
+    { "id": 3, "name": "S5–S6 · Consolidamento · 6–8 serie col KB target", "weeks": [5, 6], "rir": "Esplosivo", "rest": "30–60\"", "mode": "upgrade" },
+    { "id": 4, "name": "S7–S8 · Standard Test · 100 Swing in 5' + 10 TGU in 10'", "weeks": [7, 8], "rir": "TEST", "rest": "30\" / 60\"", "mode": "upgrade" }
+  ],
+  "timer": {
+    "restPresets": [30, 60, 90, 120],
+    "intervals": [
+      { "id": "ss_swing5", "name": "Swing Test 5'", "meta": "10 round × 30\" (10 rep / 30\")", "rounds": 10, "work": 30, "rest": 0, "stations": ["10 One-Arm Swing (alterna Dx / Sx ogni round)"] },
+      { "id": "ss_swing_emom", "name": "Swing EMOM 10'", "meta": "10 round × 60\" (ritmo controllato)", "rounds": 10, "work": 60, "rest": 0, "stations": ["10 One-Arm Swing (5 Dx + 5 Sx o alternati)"] },
+      { "id": "ss_tgu10", "name": "TGU Test 10'", "meta": "10 round × 60\" (1 TGU / min)", "rounds": 10, "work": 60, "rest": 0, "stations": ["1 Turkish Get-Up (alterna Dx / Sx ogni minuto)"] }
+    ]
+  },
+  "sessions": [
+    {
+      "id": "SS1",
+      "tabLabel": "Seduta S&S",
+      "type": "strength",
+      "title": "Simple & Sinister · Protocollo Giornaliero",
+      "subtitle": "100 Swing + 10 Turkish Get-Up · 4–6 volte a settimana (~25 min)",
+      "resetTitle": "Warm-Up Ufficiale S&S (3 round · 5 min)",
+      "reset": [
+        { "text": "Prying Goblet Squat · 5 rep (apri le anche col gomito in buca)", "svg": "goblet_base", "cues": ["Scendi in squat profondo con KB leggero, spingi fuori le ginocchia coi gomiti e fai 2–3 curl leggeri in buca."] },
+        { "text": "Hip Bridge · 5 rep (pausa 1\" in alto, glutei contratti)", "svg": "glute_bridge", "cues": ["Spingi dai talloni, zero iperestensione lombare."] },
+        { "text": "Kettlebell Halo · 5 Dx + 5 Sx (spalle basse, core rigido)", "svg": "wall_angels", "cues": ["Fai girare il KB intorno alla testa tenendo i gomiti stretti e le costole chiuse."] }
+      ],
+      "blocks": [
+        {
+          "id": "SS_SWING",
+          "name": "Blocco 1 · 100 Kettlebell Swing (10 × 10)",
+          "location": "Recupero Talk Test (Timeless) o ogni 30\" (Test 5')",
+          "exercises": [
+            {
+              "id": "SW1",
+              "sets": 5,
+              "base": { "name": "One-Arm / Two-Hand Swing (serie 1–5 · 50 rep)", "target": "5 × 10 · Esplosivi", "tempo": "Snap anca", "svg": "kb_swing", "cues": ["Alterna braccio ogni serie (10 Dx, 10 Sx) o fai 2 mani nelle prime 2 settimane.", "Anti-glycolytic: recupera finché riesci a parlare normalmente (Talk Test) — niente fiatone da HIIT."] },
+              "upgrade": { "name": "One-Arm Swing · Heavy Step / Test 5' (serie 1–5)", "target": "5 × 10 · Ogni 30\"", "tempo": "Potenza max", "svg": "kb_swing", "cues": ["Sostituisci 2 serie al mese col KB più pesante (+4 o +8 kg) fino a fare tutte le 10 serie.", "Standard Simple: 32 kg (U) / 24 kg (D) · 100 rep in 5 minuti."] }
+            },
+            {
+              "id": "SW2",
+              "sets": 5,
+              "base": { "name": "One-Arm / Two-Hand Swing (serie 6–10 · 50 rep)", "target": "5 × 10 · Esplosivi", "tempo": "Snap anca", "svg": "kb_swing", "cues": ["Mantieni la stessa velocità della prima serie: se perdi esplosività, allunga il recupero.", "Posa il KB davanti a te come un hike del football alla fine di ogni serie."] },
+              "upgrade": { "name": "One-Arm Swing · Heavy Step / Test 5' (serie 6–10)", "target": "5 × 10 · Ogni 30\"", "tempo": "Potenza max", "svg": "kb_swing", "cues": ["Tieni la spalla impacchettata e il dorso attivo per non ruotare il busto."] }
+            }
+          ]
+        },
+        {
+          "id": "SS_TGU",
+          "name": "Blocco 2 · 10 Turkish Get-Up (10 × 1)",
+          "location": "Riposa 1 min dopo gli Swing · Alterna Dx / Sx",
+          "exercises": [
+            {
+              "id": "TGU1",
+              "sets": 5,
+              "base": { "name": "Turkish Get-Up · Lato Destro (5 singole)", "target": "5 × 1 · Lento", "tempo": "Controllo totale", "svg": "tgu", "cues": ["Occhi sempre fissi sul KB fino alla posizione in piedi.", "Ogni transizione (gomito → mano → ponte → ginocchio → affondo → in piedi) deve essere netta, zero slanci."] },
+              "upgrade": { "name": "Turkish Get-Up · Heavy / Test 10' (5 Dx)", "target": "5 × 1 · 1/min", "tempo": "Stabile", "svg": "tgu", "cues": ["Spalla impacchettata verso il basso, polso dritto, braccio teso a blocco.", "Standard Simple: 32 kg (U) / 24 kg (D) · 10 TGU in 10 minuti."] }
+            },
+            {
+              "id": "TGU2",
+              "sets": 5,
+              "base": { "name": "Turkish Get-Up · Lato Sinistro (5 singole)", "target": "5 × 1 · Lento", "tempo": "Controllo totale", "svg": "tgu", "cues": ["Alterna 1 Dx e 1 Sx fino a 10 totali. Posa sempre il KB con due mani sul fianco (cuddle position)."] },
+              "upgrade": { "name": "Turkish Get-Up · Heavy / Test 10' (5 Sx)", "target": "5 × 1 · 1/min", "tempo": "Stabile", "svg": "tgu", "cues": ["Quando il peso sale, introduci 2 singole col KB nuovo (1 Dx + 1 Sx) e fai le restanti col peso base."] }
+            }
+          ]
+        }
+      ],
+      "metabolic": {
+        "title": "Riepilogo Seduta S&S (Timeless o Test)",
+        "baseTitle": "Timeless: completa 100 Swing + 10 TGU con tecnica perfetta",
+        "upgradeTitle": "Timed Test: 100 Swing in 5' + 1' pausa + 10 TGU in 10'",
+        "stations": [
+          { "label": "Swing", "base": "10 × 10 Swing (recupero Talk Test)", "upgrade": "10 × 10 One-Arm Swing in 5'00\"", "baseSvg": "kb_swing", "upgradeSvg": "kb_swing", "baseCues": ["Zero bruciore muscolare, massima velocità d'anca."], "upgradeCues": ["Parti ogni 30\" (10 rep in ~15\", 15\" pausa)."] },
+          { "label": "TGU", "base": "10 × 1 TGU alternati (senza fretta)", "upgrade": "10 × 1 TGU in 10'00\" (1 al minuto)", "baseSvg": "tgu", "upgradeSvg": "tgu", "baseCues": ["Controllo assoluto in discesa quanto in salita."], "upgradeCues": ["1 TGU dura ~35–45\": usa i secondi rimasti per respirare."] }
+        ],
+        "fields": [
+          { "key": "swing_kg", "label": "KB Swing (kg)", "placeholder": "24" },
+          { "key": "tgu_kg", "label": "KB TGU (kg)", "placeholder": "20" },
+          { "key": "time", "label": "Tempo tot.", "placeholder": "16:00" }
+        ]
+      }
+    },
+    {
+      "id": "SS_LIGHT",
+      "tabLabel": "Giorni Corsa (Leggera)",
+      "type": "strength",
+      "title": "S&S · Versione Runner (Giorni di Carico)",
+      "subtitle": "Mezzo volume per i giorni di lavori di qualità o lungo: mantiene il tono senza fatica",
+      "blocks": [
+        {
+          "id": "SS_RUN",
+          "name": "Micro-Dose S&S (12–15 min)",
+          "location": "Dopo corsa facile o in giornata di scarico",
+          "exercises": [
+            {
+              "id": "SRL1",
+              "sets": 5,
+              "base": { "name": "One-Arm Kettlebell Swing (50 rep)", "target": "5 × 10", "tempo": "Esplosivo · Easy", "svg": "kb_swing", "cues": ["Metà volume: attiva catena posteriore e glutei senza lasciare DOMS sulle gambe."] }
+            },
+            {
+              "id": "SRL2",
+              "sets": 3,
+              "base": { "name": "Turkish Get-Up (6 rep · 3 per lato)", "target": "3 × (1+1)", "tempo": "Controllato", "svg": "tgu", "cues": ["Mobilità toracica, stabilità spalla e core: esci dalla seduta più fresco di quando sei entrato."] }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "rules": [
+    { "title": "1. Regola Anti-Glicolitica (Talk Test)", "body": "S&S NON è un circuito metabolico. Tra le serie di Swing recupera finché riesci a parlare senza affanno: ogni ripetizione deve essere esplosiva e croccante." },
+    { "title": "2. Progressione Step-Loading (Pavel)", "body": "Non cambiare peso su tutte le 10 serie in un colpo solo. Introduci il KB successivo (+4 o +8 kg) solo sulle serie 3–4 (20 rep), poi 3–6, poi 1–8, fino a tutte le 10 serie nell'arco di 4–8 settimane." },
+    { "title": "3. Standard 'Simple' e 'Sinister'", "body": "Prima raggiungi il 'Timeless Simple' (32 kg uomo / 24 kg donna senza limiti di tempo ma pulito). Solo quando è facile, tenta il test a tempo: 100 One-Arm Swing in 5' + 1' recupero + 10 TGU in 10' (Sinister: 48 kg / 32 kg)." },
+    { "title": "4. Compatibilità con la corsa", "body": "Grazie all'assenza di lavoro eccentrico pesante sui quadricipiti, S&S non genera DOMS. Nei giorni di lungo o ripetute usa la scheda 'Giorni Corsa (Leggera)' da 50 Swing + 6 TGU." }
+  ]
+}

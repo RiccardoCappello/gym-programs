@@ -1,4 +1,4 @@
-// Persistent Gym Timer (Rest + Program-driven EMOM / Intervals + Web Audio Beeps)
+// Persistent Gym Timer — Date.now()-accurate across lock screen + Screen Wake Lock + Web Audio Beeps
 import { ICONS } from "./svgs.js";
 
 let audioCtx = null;
@@ -23,8 +23,9 @@ function playBeep(freq = 880, duration = 0.14) {
 }
 
 function formatTime(sec) {
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
+  const s0 = Math.max(0, Math.ceil(sec));
+  const m = Math.floor(s0 / 60);
+  const s = s0 % 60;
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
@@ -33,10 +34,13 @@ export class GymTimer {
     this.onToast = onToast || (() => {});
     this.restPresets = [45, 60, 75, 90];
     this.intervals = [];
+    this.wakeLock = null;
     this.state = {
       mode: "rest",
       running: false,
       remaining: 60,
+      endAt: 0,
+      lastBeepSec: -1,
       initialRest: 60,
       presetIdx: 0,
       currentRound: 1,
@@ -45,6 +49,28 @@ export class GymTimer {
     };
     this.bindControls();
     this.updateUI();
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && this.state.running) {
+        this.acquireWakeLock();
+        this.tick();
+      }
+    });
+  }
+
+  async acquireWakeLock() {
+    if (!("wakeLock" in navigator) || this.wakeLock) return;
+    try {
+      this.wakeLock = await navigator.wakeLock.request("screen");
+      this.wakeLock.addEventListener("release", () => { this.wakeLock = null; });
+    } catch {}
+  }
+
+  releaseWakeLock() {
+    if (this.wakeLock) {
+      try { this.wakeLock.release(); } catch {}
+      this.wakeLock = null;
+    }
   }
 
   setProgramPresets(timerCfg) {
@@ -89,7 +115,7 @@ export class GymTimer {
     if (this.state.mode === "rest") {
       badge.textContent = "RECUPERO";
       badge.className = "timer-badge";
-      sub.textContent = "Tocca per preset recupero / EMOM";
+      sub.textContent = this.state.running ? "Schermo attivo · tocca per preset" : "Tocca per preset recupero / EMOM";
     } else {
       const p = this.intervals[this.state.presetIdx];
       if (!p) return;
@@ -98,18 +124,38 @@ export class GymTimer {
         : "Lavoro";
       badge.textContent = this.state.isWorkPhase ? "LAVORO" : "RECUPERO";
       badge.className = "timer-badge " + (this.state.isWorkPhase ? "work" : "rest-phase");
-      sub.textContent = `${p.name} · Round ${this.state.currentRound}/${p.rounds} · ${this.state.isWorkPhase ? stName : "Cambio / Recupero"}`;
+      sub.textContent = `${p.name} · R${this.state.currentRound}/${p.rounds} · ${this.state.isWorkPhase ? stName : "Cambio / Rec"}`;
     }
   }
 
+  _startLoop() {
+    this.state.endAt = Date.now() + this.state.remaining * 1000;
+    this.state.lastBeepSec = -1;
+    this.state.running = true;
+    this.acquireWakeLock();
+    clearInterval(this.state.intervalId);
+    this.state.intervalId = setInterval(() => this.tick(), 250);
+  }
+
   tick() {
-    if (this.state.remaining > 1) {
-      this.state.remaining--;
-      if (this.state.remaining <= 3) playBeep(660, 0.08);
-      this.updateUI();
+    if (!this.state.running) return;
+    const now = Date.now();
+    const diffMs = this.state.endAt - now;
+
+    if (diffMs > 0) {
+      const secs = Math.ceil(diffMs / 1000);
+      if (secs !== this.state.remaining) {
+        this.state.remaining = secs;
+        if (secs <= 3 && secs >= 1 && secs !== this.state.lastBeepSec) {
+          this.state.lastBeepSec = secs;
+          playBeep(660, 0.08);
+        }
+        this.updateUI();
+      }
       return;
     }
 
+    // Phase ended (handle catch-up if screen was locked across multiple phases)
     playBeep(1046, 0.25);
 
     if (this.state.mode === "rest") {
@@ -121,27 +167,45 @@ export class GymTimer {
     }
 
     const p = this.intervals[this.state.presetIdx];
-    if (this.state.isWorkPhase && p.rest > 0) {
-      this.state.isWorkPhase = false;
-      this.state.remaining = p.rest;
-    } else {
-      if (this.state.currentRound >= p.rounds) {
-        this.stop();
-        this.state.remaining = 0;
-        this.updateUI();
-        this.onToast(`${p.name} completato.`);
-        return;
+    let overshootMs = -diffMs;
+
+    while (overshootMs >= 0) {
+      if (this.state.isWorkPhase && p.rest > 0) {
+        this.state.isWorkPhase = false;
+        const durMs = p.rest * 1000;
+        if (overshootMs < durMs) {
+          this.state.endAt = now + (durMs - overshootMs);
+          this.state.remaining = Math.ceil((durMs - overshootMs) / 1000);
+          break;
+        }
+        overshootMs -= durMs;
+      } else {
+        if (this.state.currentRound >= p.rounds) {
+          this.stop();
+          this.state.remaining = 0;
+          this.updateUI();
+          this.onToast(`${p.name} completato.`);
+          return;
+        }
+        this.state.currentRound++;
+        this.state.isWorkPhase = true;
+        const durMs = p.work * 1000;
+        if (overshootMs < durMs) {
+          this.state.endAt = now + (durMs - overshootMs);
+          this.state.remaining = Math.ceil((durMs - overshootMs) / 1000);
+          break;
+        }
+        overshootMs -= durMs;
       }
-      this.state.currentRound++;
-      this.state.isWorkPhase = true;
-      this.state.remaining = p.work;
     }
+    this.state.lastBeepSec = -1;
     this.updateUI();
   }
 
   stop() {
     clearInterval(this.state.intervalId);
     this.state.running = false;
+    this.releaseWakeLock();
   }
 
   startRest(seconds = null) {
@@ -150,8 +214,7 @@ export class GymTimer {
     if (seconds) this.state.initialRest = seconds;
     this.state.remaining = this.state.initialRest;
     playBeep(880, 0.08);
-    this.state.running = true;
-    this.state.intervalId = setInterval(() => this.tick(), 1000);
+    this._startLoop();
     this.updateUI();
   }
 
@@ -219,6 +282,7 @@ export class GymTimer {
 
     document.getElementById("btn-timer-start")?.addEventListener("click", () => {
       if (this.state.running) {
+        this.state.remaining = Math.max(0, Math.ceil((this.state.endAt - Date.now()) / 1000));
         this.stop();
       } else {
         if (this.state.remaining <= 0) {
@@ -227,8 +291,7 @@ export class GymTimer {
             : (this.intervals[this.state.presetIdx]?.work || 60);
         }
         playBeep(880, 0.1);
-        this.state.running = true;
-        this.state.intervalId = setInterval(() => this.tick(), 1000);
+        this._startLoop();
       }
       this.updateUI();
     });

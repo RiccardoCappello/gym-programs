@@ -3,7 +3,8 @@ import { getExerciseSvg, ICONS } from "./svgs.js";
 import {
   loadAllData, saveAllData, ensureProgramState, effectiveWeeks, startProgramCycle, getPhaseForWeek,
   allExercisesFlat, calcSessionTonnage, calcWeekTonnage, calcWeekAvgSteps,
-  calcProgramProgress, getPrevWeekRef, copyExerciseFromPrevWeek, calcExercisePRs,
+  calcProgramProgress, getPrevWeekRef, copyExerciseFromPrevWeek, hasPrevWeekSessionData,
+  copySessionFromPrevWeek, calcExercisePRs,
   buildCsv, loadCloudConfig, saveCloudConfig, verifyPrivateRepo,
   backupToGitHub, restoreFromGitHub, isDailyBackupDue
 } from "./store.js";
@@ -269,6 +270,7 @@ function renderStrengthSession(prog, pState, sess) {
   const wk = pState.weeks[pState.currentWeek];
   const data = wk.sessions[sess.id];
   const tonnage = calcSessionTonnage(wk, sess.id);
+  const canCopySess = hasPrevWeekSessionData(pState, pState.currentWeek, sess.id);
   let stepNum = 1;
 
   let html = `
@@ -277,11 +279,16 @@ function renderStrengthSession(prog, pState, sess) {
         <h2 class="page-title">${esc(sess.title)}</h2>
         <p class="page-sub">${esc(sess.subtitle || "")}</p>
       </div>
-      <div class="session-kpis">
+      <div class="session-kpis" style="flex-wrap:wrap">
         <div style="text-align:right">
           <div class="kpi-mini-label">Tonnellaggio</div>
           <div class="kpi-mini-val" id="live-tonnage">${tonnage.toLocaleString("it-IT")} kg</div>
         </div>
+        ${canCopySess ? `
+          <button type="button" class="btn btn-sm" data-copy-session="${esc(sess.id)}" title="Copia tutti i pesi dalla settimana precedente">
+            ${ICONS.copy}<span>Copia S${pState.currentWeek - 1}</span>
+          </button>
+        ` : ""}
         <button type="button" class="btn ${data.completed ? "btn-done" : "btn-primary"}" data-action="toggle-session-done" data-sess="${esc(sess.id)}">
           ${data.completed ? `${ICONS.check}<span>Completata</span>` : "Segna Completata"}
         </button>
@@ -377,6 +384,7 @@ function renderStrengthSession(prog, pState, sess) {
                       </div>
                     `).join("")}
                   </div>
+                  <input type="text" class="field-input text-mode" style="margin-top:8px;font-size:12px;padding:6px 10px" placeholder="Nota / variante (es. Panca inclinata, Piano B...)" value="${esc(exState.note || "")}" data-ex-note="1" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}" />
                 </div>
               `;
             }).join("")}
@@ -816,12 +824,12 @@ function renderProgressView(prog, pState) {
     </section>
 
     <section class="surface">
-      <div class="section-label"><span class="accent">Record Personali (PR)</span><span class="mono">${prs.length} esercizi</span></div>
+      <div class="section-label"><span class="accent">Record Personali (PR & e1RM)</span><span class="mono">${prs.length} esercizi</span></div>
       ${prs.length ? `
         <div style="overflow-x:auto">
           <table class="data-table">
             <thead>
-              <tr><th>Esercizio</th><th>Max kg</th><th>Rip</th><th>Sett.</th></tr>
+              <tr><th>Esercizio</th><th>Max kg</th><th>Rip</th><th>e1RM</th><th>Sett.</th></tr>
             </thead>
             <tbody>
               ${prs.map(r => `
@@ -829,14 +837,41 @@ function renderProgressView(prog, pState) {
                   <td><span class="ex-code">${esc(r.id)}</span>${esc(r.name)}</td>
                   <td class="num" style="font-weight:600;color:var(--text-primary)">${r.kg} kg</td>
                   <td class="num">${esc(r.reps || "–")}</td>
+                  <td class="num" style="color:var(--accent-fg)">${r.e1rm} kg</td>
                   <td class="num">S${r.week}</td>
                 </tr>
               `).join("")}
             </tbody>
           </table>
         </div>
-      ` : `<p class="hint">Inserisci i carichi nelle serie per vedere i tuoi record personali qui.</p>`}
+      ` : `<p class="hint">Inserisci i carichi nelle serie per vedere i tuoi record personali e la stima 1RM.</p>`}
     </section>
+
+    ${(allData.history && allData.history.length) ? `
+      <section class="surface">
+        <div class="section-label"><span>Storico Cicli Completati</span><span class="mono">${allData.history.length}</span></div>
+        <div>
+          ${allData.history.map(h => `
+            <div class="rule-row">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+                <div class="rule-title">${esc(h.programTitle)}</div>
+                <span class="mono" style="font-size:11px;color:var(--text-muted)">${esc(h.startedAt)} → ${esc(h.finishedAt)}</span>
+              </div>
+              <div class="prog-stats" style="margin-top:6px;flex-wrap:wrap">
+                <span>Ciclo <strong>${h.weeks}s</strong></span>
+                <span>Sedute <strong>${h.completedSessions}/${h.totalSessions}</strong> (${h.adherencePct}%)</span>
+                ${h.totalTonnage ? `<span>Tonn. <strong>${(h.totalTonnage / 1000).toFixed(1)}t</strong></span>` : ""}
+              </div>
+              ${h.prs && h.prs.length ? `
+                <div class="mono" style="margin-top:6px;font-size:11px;color:var(--text-secondary)">
+                  PR: ${h.prs.slice(0, 4).map(p => `${esc(p.id)} ${p.kg}kg`).join(" · ")}
+                </div>
+              ` : ""}
+            </div>
+          `).join("")}
+        </div>
+      </section>
+    ` : ""}
   `;
 }
 
@@ -1079,6 +1114,18 @@ function bindEvents() {
       return;
     }
 
+    const copySessBtn = e.target.closest("[data-copy-session]");
+    if (copySessBtn && currentProgram) {
+      const pState = ensureProgramState(allData, currentProgram);
+      const ok = copySessionFromPrevWeek(pState, pState.currentWeek, copySessBtn.dataset.copySession);
+      if (ok) {
+        persist();
+        render();
+        showToast(`Copiati tutti i pesi da S${pState.currentWeek - 1}.`);
+      }
+      return;
+    }
+
     const copyBtn = e.target.closest("[data-copy-prev]");
     if (copyBtn && currentProgram) {
       const pState = ensureProgramState(allData, currentProgram);
@@ -1243,6 +1290,9 @@ function bindEvents() {
       persist();
       const tonEl = document.getElementById("live-tonnage");
       if (tonEl) tonEl.textContent = `${calcSessionTonnage(wk, sess).toLocaleString("it-IT")} kg`;
+    } else if (t.dataset.exNote) {
+      wk.sessions[t.dataset.sess].exercises[t.dataset.ex].note = t.value;
+      persist();
     } else if (t.dataset.metaInput) {
       wk.sessions[t.dataset.sess].metabolic[t.dataset.metaInput] = t.value;
       persist();
@@ -1280,7 +1330,8 @@ function bindEvents() {
             activeProgramId: imported.activeProgramId || allData.activeProgramId,
             settings: { autoTimer: true, ...(imported.settings || {}) },
             programs: imported.programs,
-            customPrograms: Array.isArray(imported.customPrograms) ? imported.customPrograms : []
+            customPrograms: Array.isArray(imported.customPrograms) ? imported.customPrograms : [],
+            history: Array.isArray(imported.history) ? imported.history : []
           };
           persist();
           await loadCatalog();

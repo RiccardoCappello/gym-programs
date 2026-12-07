@@ -1,4 +1,4 @@
-const CACHE = "gymcoach-254af808bf";
+const CACHE = "gymcoach-652f0e82c8";
 const ASSETS = [
   "./",
   "./index.html",

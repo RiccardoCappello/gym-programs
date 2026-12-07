@@ -8,16 +8,17 @@ const GH_FILE = "gymprograms.backup.json";
 export function loadAllData() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { activeProgramId: null, settings: { autoTimer: true }, programs: {}, customPrograms: [] };
+    if (!raw) return { activeProgramId: null, settings: { autoTimer: true }, programs: {}, customPrograms: [], history: [] };
     const parsed = JSON.parse(raw);
     return {
       activeProgramId: parsed.activeProgramId || null,
       settings: { autoTimer: true, ...(parsed.settings || {}) },
       programs: parsed.programs || {},
-      customPrograms: Array.isArray(parsed.customPrograms) ? parsed.customPrograms : []
+      customPrograms: Array.isArray(parsed.customPrograms) ? parsed.customPrograms : [],
+      history: Array.isArray(parsed.history) ? parsed.history : []
     };
   } catch {
-    return { activeProgramId: null, settings: { autoTimer: true }, programs: {}, customPrograms: [] };
+    return { activeProgramId: null, settings: { autoTimer: true }, programs: {}, customPrograms: [], history: [] };
   }
 }
 
@@ -57,6 +58,7 @@ export function createEmptyWeek(program, weekNum, totalWeeks = null) {
         (b.exercises || []).forEach(ex => {
           exercises[ex.id] = {
             mode: defaultMode,
+            note: "",
             sets: Array.from({ length: ex.sets || 3 }, () => ({ kg: "", reps: "", rir: "", done: false }))
           };
         });
@@ -113,8 +115,39 @@ export function ensureProgramState(allData, program) {
   return ps;
 }
 
+export function archiveCurrentCycle(allData, program) {
+  const pState = allData.programs[program.id];
+  if (!pState) return null;
+  const pr = calcProgramProgress(program, pState);
+  const nWeeks = effectiveWeeks(program, pState);
+  let totalTonnage = 0;
+  for (let w = 1; w <= nWeeks; w++) {
+    if (pState.weeks[w]) totalTonnage += calcWeekTonnage(program, pState.weeks[w]);
+  }
+  if (pr.completed === 0 && totalTonnage === 0) return null;
+  const entry = {
+    id: `${program.id}-${Date.now()}`,
+    programId: program.id,
+    programTitle: program.title,
+    weeks: nWeeks,
+    startedAt: pState.startedAt || new Date().toISOString().slice(0, 10),
+    finishedAt: new Date().toISOString().slice(0, 10),
+    completedSessions: pr.completed,
+    totalSessions: pr.total,
+    adherencePct: pr.pct,
+    totalTonnage,
+    prs: calcExercisePRs(program, pState).slice(0, 8)
+  };
+  allData.history = Array.isArray(allData.history) ? allData.history : [];
+  allData.history.unshift(entry);
+  return entry;
+}
+
 export function startProgramCycle(allData, program, weeks, resetLogs = false) {
   const n = Math.max(1, Math.min(24, parseInt(weeks, 10) || program.weeks || 12));
+  if (resetLogs && allData.programs[program.id]) {
+    archiveCurrentCycle(allData, program);
+  }
   if (resetLogs || !allData.programs[program.id]) {
     allData.programs[program.id] = {
       currentWeek: 1,
@@ -224,6 +257,10 @@ export function copyExerciseFromPrevWeek(pState, weekNum, sessId, exId) {
   const cur = pState.weeks[weekNum]?.sessions?.[sessId]?.exercises?.[exId];
   if (!prev || !cur) return false;
   let copied = false;
+  if (prev.note && !cur.note) {
+    cur.note = prev.note;
+    copied = true;
+  }
   (cur.sets || []).forEach((s, i) => {
     const ps = prev.sets[i] || prev.sets[prev.sets.length - 1];
     if (ps && (ps.kg !== "" || ps.reps !== "")) {
@@ -236,6 +273,33 @@ export function copyExerciseFromPrevWeek(pState, weekNum, sessId, exId) {
   return copied;
 }
 
+export function hasPrevWeekSessionData(pState, weekNum, sessId) {
+  if (weekNum <= 1) return false;
+  const exMap = pState.weeks[weekNum - 1]?.sessions?.[sessId]?.exercises || {};
+  return Object.values(exMap).some(ex =>
+    (ex.sets || []).some(s => s.kg !== "" || s.reps !== "")
+  );
+}
+
+export function copySessionFromPrevWeek(pState, weekNum, sessId) {
+  if (weekNum <= 1) return false;
+  const curMap = pState.weeks[weekNum]?.sessions?.[sessId]?.exercises || {};
+  let any = false;
+  for (const exId of Object.keys(curMap)) {
+    if (copyExerciseFromPrevWeek(pState, weekNum, sessId, exId)) any = true;
+  }
+  return any;
+}
+
+export function calcE1RM(kg, reps) {
+  const k = parseFloat(kg);
+  const r = parseFloat(reps);
+  if (isNaN(k) || k <= 0) return null;
+  if (isNaN(r) || r <= 1) return Math.round(k * 10) / 10;
+  if (r > 15) return null;
+  return Math.round(k * (1 + r / 30) * 10) / 10;
+}
+
 export function calcExercisePRs(program, pState) {
   const nWeeks = effectiveWeeks(program, pState);
   const out = [];
@@ -243,6 +307,7 @@ export function calcExercisePRs(program, pState) {
     let bestKg = 0;
     let bestReps = "";
     let bestWeek = 0;
+    let bestE1rm = 0;
     for (let w = 1; w <= nWeeks; w++) {
       const sets = pState.weeks[w]?.sessions?.[ex.sessionId]?.exercises?.[ex.id]?.sets || [];
       for (const s of sets) {
@@ -252,10 +317,12 @@ export function calcExercisePRs(program, pState) {
           bestReps = s.reps || "";
           bestWeek = w;
         }
+        const e1 = calcE1RM(s.kg, s.reps);
+        if (e1 && e1 > bestE1rm) bestE1rm = e1;
       }
     }
     if (bestKg > 0) {
-      out.push({ id: ex.id, name: ex.base.name, kg: bestKg, reps: bestReps, week: bestWeek });
+      out.push({ id: ex.id, name: ex.base.name, kg: bestKg, reps: bestReps, e1rm: bestE1rm || bestKg, week: bestWeek });
     }
   }
   return out;

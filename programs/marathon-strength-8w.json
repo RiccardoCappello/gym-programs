@@ -5,10 +5,10 @@
   "weeks": 8,
   "hasSteps": false,
   "phases": [
-    { "id": 1, "name": "S1–S2 · Adattamento & Tendini (70–75% 1RM · RIR 3)", "weeks": [1, 2], "rir": "RIR 3", "rest": "120\"", "mode": "base" },
-    { "id": 2, "name": "S3–S5 · Forza Massimale & Stiffness (80–85% 1RM · RIR 2)", "weeks": [3, 4, 5], "rir": "RIR 2", "rest": "150–180\"", "mode": "upgrade" },
-    { "id": 3, "name": "S6 · Potenza & Reattività (75% esplosivo + Plio)", "weeks": [6], "rir": "Veloce", "rest": "150\"", "mode": "upgrade" },
-    { "id": 4, "name": "S7–S8 · Taper Esponenziale (−50% vol · Zero DOMS · Bosquet)", "weeks": [7, 8], "rir": "RIR 3–4", "rest": "120\"", "mode": "base" }
+    { "id": 1, "name": "S1–S2 · Adattamento & Tendini (70–75% 1RM)", "weeks": [1, 2], "rir": "RIR 3", "rest": "120\"", "mode": "base", "sessionIds": ["MA", "MB"], "schedule": "2 sedute/sett. (Seduta A + B) · es. Mar e Ven · mai il giorno prima di un lungo o ripetute" },
+    { "id": 2, "name": "S3–S5 · Forza Massimale & Stiffness (80–85% 1RM)", "weeks": [3, 4, 5], "rir": "RIR 2", "rest": "150–180\"", "mode": "upgrade", "sessionIds": ["MA", "MB"], "schedule": "2 sedute/sett. (Seduta A + B) · es. Mar e Ven · almeno 3–6h dopo una corsa" },
+    { "id": 3, "name": "S6 · Potenza & Reattività (75% esplosivo + Plio)", "weeks": [6], "rir": "Veloce", "rest": "150\"", "mode": "upgrade", "sessionIds": ["MA", "MB"], "schedule": "2 sedute/sett. (Seduta A + B) · esecuzione rapida e leggera, zero fatica residua" },
+    { "id": 4, "name": "S7–S8 · Scarico Pre-Gara (Taper · −50% volume)", "weeks": [7, 8], "rir": "RIR 3–4", "rest": "120\"", "mode": "base", "sessionIds": ["MTAPER"], "schedule": "Scarico pre-gara: S7 fai 2 sedute leggere · S8 (settimana maratona) 1 seduta a −5 gg o riposo" }
   ],
   "timer": {
     "restPresets": [60, 120, 150, 180],
@@ -154,10 +154,10 @@
     },
     {
       "id": "MTAPER",
-      "tabLabel": "Taper (S7–S8)",
+      "tabLabel": "Scarico Pre-Gara",
       "type": "strength",
-      "title": "Taper Esponenziale · Mantenimento Neurale (S7–S8)",
-      "subtitle": "Bosquet et al. 2007: taglia volume 50%, mantieni carico/velocità, ZERO eccentriche pesanti · 20 min",
+      "title": "Scarico Pre-Gara (Taper) · Mantenimento Neurale",
+      "subtitle": "Volume dimezzato prima della maratona (Bosquet 2007): mantieni gambe brillanti, zero dolori muscolari · 20 min",
       "blocks": [
         {
           "id": "MT_BLOCK",

@@ -3,6 +3,7 @@
   "title": "Gym Split Runner · 3 Giorni",
   "subtitle": "Lower + Push · Lower + Pull · Upper Hypertrophy",
   "weeks": 12,
+  "schedule": "3 sedute/sett.: Gym A (Lower+Push) · Gym B (Lower+Pull) · Gym C (solo Upper, zero fatica gambe)",
   "hasSteps": false,
   "phases": [
     { "id": 1, "name": "Fase 1 · Base Forza (RIR 2)", "weeks": [1, 2, 3, 4], "rir": "2", "rest": "90–120\"", "mode": "base" },

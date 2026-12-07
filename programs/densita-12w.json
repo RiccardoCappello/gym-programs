@@ -3,6 +3,7 @@
   "title": "Funzionale · Densità & Ricomposizione",
   "subtitle": "12 Settimane · 4 Giorni / Settimana",
   "weeks": 12,
+  "schedule": "4 sedute/sett.: Seduta A · Cardio 1 · Seduta B · Cardio 2",
   "hasSteps": false,
   "phases": [
     { "id": 1, "name": "Fase 1 · Fondamenta & Tempo", "weeks": [1, 2, 3, 4], "rir": "2–3", "rest": "60–75\"", "steps": 7500, "mode": "base" },

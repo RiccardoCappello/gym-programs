@@ -3,6 +3,7 @@
   "title": "Simple & Sinister (S&S)",
   "subtitle": "8 Settimane · 5 Giorni / Settimana · Metodo Pavel Tsatsouline (1 Kettlebell)",
   "weeks": 8,
+  "schedule": "4–6 sedute/sett. (Lun–Sab, ~25 min) · usa 'Giorni Corsa' quando hai ripetute o lungo",
   "hasSteps": false,
   "phases": [
     { "id": 1, "name": "S1–S2 · Base · 10×10 Two-Hand/One-Arm Swing + 10 TGU (Timeless)", "weeks": [1, 2], "rir": "Tecnica", "rest": "Talk Test", "mode": "base" },

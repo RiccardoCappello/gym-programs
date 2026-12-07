@@ -184,9 +184,12 @@ function renderWorkoutView(prog, pState) {
   const w = pState.currentWeek;
   const wk = pState.weeks[w];
   const phase = getPhaseForWeek(prog, w, nWeeks);
-  const sessions = prog.sessions || [];
+  const allSessions = prog.sessions || [];
+  const sessions = (phase.sessionIds && phase.sessionIds.length)
+    ? allSessions.filter(s => phase.sessionIds.includes(s.id))
+    : allSessions;
 
-  // Ensure activeTab is a valid workout session
+  // Ensure activeTab is a valid workout session for this week
   const validTabs = sessions.map(s => s.id);
   if (!validTabs.includes(pState.activeTab)) {
     pState.activeTab = validTabs[0] || "";
@@ -198,17 +201,23 @@ function renderWorkoutView(prog, pState) {
     done: !!wk.sessions[s.id]?.completed
   }));
 
+  const schedText = phase.schedule || prog.schedule || `${sessions.length} sedut${sessions.length === 1 ? "a" : "e"} a settimana`;
+
   const weekStripHtml = weekStripOpen ? `
     <div class="week-strip no-scrollbar" style="margin-top:4px">
       ${Array.from({ length: nWeeks }, (_, i) => {
         const wn = i + 1;
         const wObj = pState.weeks[wn];
-        const doneCount = sessions.filter(s => wObj?.sessions?.[s.id]?.completed).length;
+        const wPhase = getPhaseForWeek(prog, wn, nWeeks);
+        const wSess = (wPhase.sessionIds && wPhase.sessionIds.length)
+          ? allSessions.filter(s => wPhase.sessionIds.includes(s.id))
+          : allSessions;
+        const doneCount = wSess.filter(s => wObj?.sessions?.[s.id]?.completed).length;
         return `
           <button type="button" class="week-btn ${wn === w ? "active" : ""}" data-week="${wn}">
             <span>S${wn}</span>
             <span class="week-dots">
-              ${sessions.map((_, idx) => `<span class="${idx < doneCount ? "done" : ""}"></span>`).join("")}
+              ${wSess.map((_, idx) => `<span class="${idx < doneCount ? "done" : ""}"></span>`).join("")}
             </span>
           </button>
         `;
@@ -238,6 +247,10 @@ function renderWorkoutView(prog, pState) {
           ${phase.rir ? `<span>RIR <strong>${esc(phase.rir)}</strong></span>` : ""}
           ${phase.rest ? `<span>Rec <strong>${esc(phase.rest)}</strong></span>` : ""}
         </div>
+      </div>
+
+      <div class="phase-line" style="margin-top:0;color:var(--text-secondary)">
+        <span style="font-size:12px"><strong style="color:var(--text-primary)">Calendario:</strong> ${esc(schedText)}</span>
       </div>
 
       <div style="display:flex;align-items:center;gap:6px">
@@ -333,6 +346,7 @@ function renderStrengthSession(prog, pState, sess) {
 
   if (sess.blocks && sess.blocks.length) {
     html += `<div class="section-label" style="margin:0 4px -10px"><span class="accent">${stepNum++}. Blocchi Forza</span></div>`;
+    let exCounter = 1;
     for (const block of sess.blocks) {
       html += `
         <section class="surface">
@@ -342,6 +356,7 @@ function renderStrengthSession(prog, pState, sess) {
           </div>
           <div>
             ${block.exercises.map(ex => {
+              const exNum = exCounter++;
               const exState = data.exercises[ex.id];
               const hasUpgrade = !!ex.upgrade;
               const isUpg = hasUpgrade && exState.mode === "upgrade";
@@ -352,10 +367,10 @@ function renderStrengthSession(prog, pState, sess) {
                 <div class="ex-item">
                   <div class="ex-top">
                     <div class="ex-info">
-                      ${renderThumb(info.svg, `${ex.id} · ${info.name}`, isUpg ? "UPGRADE" : "BASE", info.cues, ex.planB || "")}
+                      ${renderThumb(info.svg, info.name, isUpg ? "UPGRADE" : "BASE", info.cues, ex.planB || "")}
                       <div style="min-width:0">
                         <div>
-                          <span class="ex-code">${esc(ex.id)}</span>
+                          <span class="ex-code">${String(exNum).padStart(2, "0")}</span>
                           <span class="ex-name">${esc(info.name)}</span>
                         </div>
                         <div class="ex-meta">
@@ -689,7 +704,8 @@ function renderProgCard(meta) {
       <div class="prog-bar"><div class="prog-bar-fill" style="width:${pct}%"></div></div>
       <div class="prog-card-foot">
         <div class="prog-stats">
-          <span>Sedute <strong>${completed}/${total}</strong></span>
+          <span><strong>${meta.sessionsPerWeek || 3}</strong> sedute/sett.</span>
+          <span>Fatto <strong>${completed}/${total}</strong></span>
           <span>S<strong>${curW}</strong>/${nWeeks}</span>
         </div>
         <button type="button" class="btn ${isActive ? "" : "btn-primary"}" data-setup-cycle="${esc(meta.id)}">

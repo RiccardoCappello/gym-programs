@@ -5,14 +5,14 @@
   "weeks": 8,
   "hasSteps": false,
   "phases": [
-    { "id": 1, "name": "S1 · ABC/Press/ABC · 10–12 rnd · 20–30 press", "weeks": [1], "rir": "Tecnica", "rest": "Libero", "mode": "base" },
-    { "id": 2, "name": "S2 · Press/ABC/Press · 12–15 rnd · 30–40 press", "weeks": [2], "rir": "Tecnica", "rest": "60–90\"", "mode": "base" },
-    { "id": 3, "name": "S3 · ABC/Press/ABC · 15–18 rnd · 40–50 press", "weeks": [3], "rir": "Densità", "rest": "60–75\"", "mode": "base" },
-    { "id": 4, "name": "S4 · Press/ABC/Press · 18–20 EMOM · 50–60 press", "weeks": [4], "rir": "EMOM", "rest": "60\"", "mode": "upgrade" },
-    { "id": 5, "name": "S5 · ABC/Press/ABC · 20–22 EMOM · 60–70 press", "weeks": [5], "rir": "EMOM", "rest": "60\"", "mode": "upgrade" },
-    { "id": 6, "name": "S6 · Press/ABC/Press · 24–25 EMOM · 75–80 press", "weeks": [6], "rir": "EMOM", "rest": "60\"", "mode": "upgrade" },
-    { "id": 7, "name": "S7 · TEST ABC · 30 round EMOM (30 min)", "weeks": [7], "rir": "TEST", "rest": "60\"", "mode": "upgrade" },
-    { "id": 8, "name": "S8 · TEST PRESS · 100 Double Press", "weeks": [8], "rir": "TEST", "rest": "30–120\"", "mode": "upgrade" }
+    { "id": 1, "name": "S1 · ABC/Press/ABC · 10–12 rnd · 20–30 press", "weeks": [1], "rir": "Tecnica", "rest": "Libero", "mode": "base", "schedule": "3 sedute/sett.: Lun ABC · Mer Press · Ven ABC" },
+    { "id": 2, "name": "S2 · Press/ABC/Press · 12–15 rnd · 30–40 press", "weeks": [2], "rir": "Tecnica", "rest": "60–90\"", "mode": "base", "schedule": "3 sedute/sett.: Lun Press · Mer ABC · Ven Press" },
+    { "id": 3, "name": "S3 · ABC/Press/ABC · 15–18 rnd · 40–50 press", "weeks": [3], "rir": "Densità", "rest": "60–75\"", "mode": "base", "schedule": "3 sedute/sett.: Lun ABC · Mer Press · Ven ABC" },
+    { "id": 4, "name": "S4 · Press/ABC/Press · 18–20 EMOM · 50–60 press", "weeks": [4], "rir": "EMOM", "rest": "60\"", "mode": "upgrade", "schedule": "3 sedute/sett.: Lun Press · Mer ABC · Ven Press" },
+    { "id": 5, "name": "S5 · ABC/Press/ABC · 20–22 EMOM · 60–70 press", "weeks": [5], "rir": "EMOM", "rest": "60\"", "mode": "upgrade", "schedule": "3 sedute/sett.: Lun ABC · Mer Press · Ven ABC" },
+    { "id": 6, "name": "S6 · Press/ABC/Press · 24–25 EMOM · 75–80 press", "weeks": [6], "rir": "EMOM", "rest": "60\"", "mode": "upgrade", "schedule": "3 sedute/sett.: Lun Press · Mer ABC · Ven Press" },
+    { "id": 7, "name": "S7 · TEST ABC · 30 round EMOM (30 min)", "weeks": [7], "rir": "TEST", "rest": "60\"", "mode": "upgrade", "schedule": "3 sedute/sett.: Lun ABC · Mer Press · Ven TEST 30 round ABC" },
+    { "id": 8, "name": "S8 · TEST PRESS · 100 Double Press", "weeks": [8], "rir": "TEST", "rest": "30–120\"", "mode": "upgrade", "schedule": "3 sedute/sett.: Lun Press · Mer ABC leggero · Ven TEST 100 Press" }
   ],
   "timer": {
     "restPresets": [30, 60, 90, 120],

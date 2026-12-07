@@ -3,6 +3,7 @@
   "title": "Easy Strength · 40-Workout",
   "subtitle": "8 Settimane · 5 Giorni / Settimana · Forza Neurale (Regola del 10)",
   "weeks": 8,
+  "schedule": "5 sedute/sett. (Lun–Ven, 20–30 min) · sempre leggero, zero cedimento",
   "hasSteps": false,
   "phases": [
     { "id": 1, "name": "Blocco 1 (S1–S2) · Base 55–60% 1RM", "weeks": [1, 2], "rir": "4–5 (RPE 5–6)", "rest": "60–120\"", "mode": "base" },

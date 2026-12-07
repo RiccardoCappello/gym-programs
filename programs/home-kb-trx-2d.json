@@ -3,6 +3,7 @@
   "title": "Home Gym Running · KB & TRX",
   "subtitle": "2 Giorni / Settimana · Forza, Pliometria & Stabilità Runner",
   "weeks": 12,
+  "schedule": "2 sedute/sett.: Day A (Lun) + Day B (Gio) · lontano dal lungo",
   "hasSteps": false,
   "phases": [
     { "id": 1, "name": "Fase 1 · Controllo & Contatti Elastici", "weeks": [1, 2, 3, 4], "rir": "2–3", "rest": "60–90\"", "mode": "base" },

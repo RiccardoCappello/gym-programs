@@ -1,0 +1,257 @@
+{
+  "id": "home-kb-trx-2d",
+  "title": "Home Gym Running · KB & TRX",
+  "subtitle": "2 Giorni / Settimana · Forza, Pliometria & Stabilità Runner",
+  "weeks": 12,
+  "hasSteps": false,
+  "phases": [
+    { "id": 1, "name": "Fase 1 · Controllo & Contatti Elastici", "weeks": [1, 2, 3, 4], "rir": "2–3", "rest": "60–90\"", "mode": "base" },
+    { "id": 2, "name": "Fase 2 · Potenza & Stabilità", "weeks": [5, 6, 7, 8], "rir": "2", "rest": "60–90\"", "mode": "base" },
+    { "id": 3, "name": "Fase 3 · Consolidamento Runner", "weeks": [9, 10, 11, 12], "rir": "1–2", "rest": "60–90\"", "mode": "base" }
+  ],
+  "timer": {
+    "restPresets": [20, 45, 60, 90],
+    "intervals": [
+      { "id": "plyo20", "name": "Plyo Primer (20\" rec)", "meta": "4 × 20\" recupero", "rounds": 4, "work": 20, "rest": 20, "stations": ["Single-leg pogos", "Bounds", "Skater jumps", "Split squat jumps"] },
+      { "id": "carry45", "name": "Carries 45\" / 45\"", "meta": "6 giri · 45\" lav / 45\" rec", "rounds": 6, "work": 45, "rest": 45, "stations": ["Carry Dx", "Carry Sx"] }
+    ]
+  },
+  "sessions": [
+    {
+      "id": "A",
+      "tabLabel": "Day A · Mon",
+      "type": "strength",
+      "title": "Day A · Strength + Plyometric Primer",
+      "subtitle": "Lunedì · Forza runner, pliometria reattiva, polpacci & carries",
+      "resetTitle": "Warm-up (8–10 min · 2 giri)",
+      "reset": [
+        { "text": "Bodyweight squats · 10", "svg": "goblet_base", "cues": ["Movimento fluido a corpo libero per scaldare anche e ginocchia."] },
+        { "text": "Reverse lunges · 8 / gamba", "svg": "lunge_rev", "cues": ["Passo indietro controllato, busto eretto."] },
+        { "text": "Hip hinges · 10", "svg": "rdl_base", "cues": ["Cerniera d'anca pulita a schiena neutra."] },
+        { "text": "Glute bridges · 10", "svg": "glute_bridge", "cues": ["Spingi sui talloni e contrai bene i glutei in alto."] },
+        { "text": "Calf raises · 15", "svg": "calf_stand_base", "cues": ["Escursione completa per attivare polpacci e caviglie."] },
+        { "text": "World's Greatest Stretch · 20\" / lato", "svg": "wgs", "cues": ["Affondo lungo e rotazione toracica verso l'alto."] },
+        { "text": "Jog sul posto o skip · 1 min", "svg": "run_walk", "cues": ["Alza leggermente la temperatura prima della pliometria."] }
+      ],
+      "blocks": [
+        {
+          "id": "A_PLYO",
+          "name": "Plyometric Primer (6–8 min)",
+          "location": "Contatti di qualità, non conditioning",
+          "exercises": [
+            {
+              "id": "AP1",
+              "sets": 2,
+              "base": { "name": "Single-leg pogos", "target": "2 × 15 / gamba", "tempo": "Reattivo", "svg": "plyo_jump", "cues": ["Contatti rapidissimi. Pensa a 'rimbalzare'.", "Recupero ~20 s tra le serie."] }
+            },
+            {
+              "id": "AP2",
+              "sets": 2,
+              "base": { "name": "Bounds", "target": "2 × 20–25 m", "tempo": "Potente", "svg": "plyo_jump", "cues": ["Controllati: non cercare la distanza massima. Pensa a 'corsa potente'.", "Torna camminando per recuperare."] }
+            },
+            {
+              "id": "AP3",
+              "sets": 2,
+              "base": { "name": "Skater jumps", "target": "2 × 6 / lato", "tempo": "Esplosivo", "svg": "plyo_jump", "cues": ["Esplodi lateralmente e stabilizza l'atterraggio per ~1 secondo.", "Piedi silenziosi."] }
+            },
+            {
+              "id": "AP4",
+              "sets": 2,
+              "base": { "name": "Split squat jumps", "target": "2 × 5 / gamba", "tempo": "Esplosivo", "svg": "plyo_jump", "cues": ["Esplosivo verso l'alto, atterraggio morbido.", "Recupero completo tra le serie."] }
+            }
+          ]
+        },
+        {
+          "id": "A_PAIR1",
+          "name": "Strength Pair A (30–35 min · Rec 60–90\")",
+          "location": "KB 16 kg + TRX",
+          "exercises": [
+            {
+              "id": "AA1",
+              "sets": 3,
+              "base": { "name": "Goblet Squat (KB)", "target": "3 × 8–10", "tempo": "2-0-1", "svg": "goblet_base", "cues": ["16 kg KB. Recupero 60–90 s.", "Tempo: 2 secondi in discesa, risalita controllata."] }
+            },
+            {
+              "id": "AA2",
+              "sets": 3,
+              "base": { "name": "TRX Rows", "target": "3 × 10–12", "tempo": "Controllato", "svg": "trx_row", "cues": ["Tirata pulita e controllata in superset con il Goblet Squat.", "Corpo teso come un plank, scapole chiuse in alto."] }
+            }
+          ]
+        },
+        {
+          "id": "A_PAIR2",
+          "name": "Strength Pair B",
+          "location": "KB + TRX",
+          "exercises": [
+            {
+              "id": "AB1",
+              "sets": 3,
+              "base": { "name": "Bulgarian Split Squat", "target": "3 × 8 / gamba", "tempo": "2-1-1", "svg": "bulgarian", "cues": ["16 kg KB se comodo, altrimenti a corpo libero.", "Scendi in verticale mantenendo il ginocchio allineato."] }
+            },
+            {
+              "id": "AB2",
+              "sets": 3,
+              "base": { "name": "TRX Hamstring Curl", "target": "3 × 10–12", "tempo": "Eccentrica lenta", "svg": "trx_curl", "cues": ["Tieni i fianchi alti per tutta la ripetizione.", "Rallenta bene la fase eccentrica di distensione."] }
+            }
+          ]
+        },
+        {
+          "id": "A_PAIR3",
+          "name": "Strength Pair C",
+          "location": "KB 16 kg + TRX",
+          "exercises": [
+            {
+              "id": "AC1",
+              "sets": 3,
+              "base": { "name": "Single-leg Romanian Deadlift", "target": "3 × 8 / gamba", "tempo": "3-0-1", "svg": "rdl_kickstand", "cues": ["16 kg KB. Usa leggermente il TRX per equilibrio se serve.", "Bacino dritto senza ruotare l'anca."] }
+            },
+            {
+              "id": "AC2",
+              "sets": 3,
+              "base": { "name": "TRX Fallout / Body Saw", "target": "3 × 8–10", "tempo": "Lento", "svg": "rollout", "cues": ["Movimento lento e controllato.", "Addome e glutei contratti forte (zero inarcamento lombare)."] }
+            }
+          ]
+        },
+        {
+          "id": "A_LOW",
+          "name": "Lower-leg Finisher",
+          "location": "Rialzo / Parete",
+          "exercises": [
+            {
+              "id": "AL1",
+              "sets": 3,
+              "base": { "name": "Single-leg calf raises", "target": "3 × 15 / gamba", "tempo": "3-1-1", "svg": "calf_stand_upg", "cues": ["Fase di discesa lenta di 3 secondi.", "Escursione completa senza rimbalzare."] }
+            },
+            {
+              "id": "AL2",
+              "sets": 3,
+              "base": { "name": "Tibialis raises", "target": "3 × 20", "tempo": "Controllato", "svg": "tibialis", "cues": ["Schiena al muro, solleva le punte in modo lento e controllato.", "Ottimo per prevenire shin splints."] }
+            }
+          ]
+        },
+        {
+          "id": "A_CARRY",
+          "name": "Carries (5–8 min)",
+          "location": "Spazio camminata",
+          "exercises": [
+            {
+              "id": "AK1",
+              "sets": 3,
+              "base": { "name": "Suitcase Carry", "target": "3 × 40–50 m / lato", "tempo": "Postura alta", "svg": "carry", "cues": ["Postura alta e fiera. Non inclinarti dal lato del peso."] }
+            },
+            {
+              "id": "AK2",
+              "sets": 3,
+              "base": { "name": "Farmer Carry", "target": "3 × 50–60 m", "tempo": "Lento", "svg": "carry", "cues": ["Cammina lento, spalle rilassate e basse, core contratto."] }
+            }
+          ]
+        }
+      ],
+      "cooldownTitle": "Cool-down (3–5 min)",
+      "cooldown": [
+        { "text": "Couch stretch", "svg": "stretch_hip", "cues": ["Allungamento quadricipite e flessore dell'anca contro muro/panca."] },
+        { "text": "Hip flexor stretch", "svg": "stretch_hip", "cues": ["Retroversione del bacino senza inarcare la lombare."] },
+        { "text": "Calf stretch", "svg": "calf_stand_base", "cues": ["Allungamento polpaccio a ginocchio teso e flesso."] },
+        { "text": "Deep squat hold", "svg": "goblet_base", "cues": ["Accosciata profonda rilassata aprendo le ginocchia."] },
+        { "text": "Respiri facili per abbassare i battiti", "svg": "breath_9090", "cues": ["Espirazioni lunghe e calme."] }
+      ]
+    },
+    {
+      "id": "B",
+      "tabLabel": "Day B · Thu",
+      "type": "strength",
+      "title": "Day B · Runner Power & Stability",
+      "subtitle": "Giovedì · Running economy, forza reattiva, stabilità anca e controllo rotazionale",
+      "resetTitle": "Warm-up & Plyometric Primer",
+      "reset": [
+        { "text": "General warm-up (2 giri: squat, affondi, hinge, bridge, calf, WGS)", "svg": "wgs", "cues": ["Stessa attivazione di Day A (6–8 min)."] },
+        { "text": "Single-leg pogos · 2 × 15 / gamba", "svg": "plyo_jump", "cues": ["Contatti rapidi ed elastici."] },
+        { "text": "Bounds · 2 × 20–25 m", "svg": "plyo_jump", "cues": ["Corsa potente e controllata."] },
+        { "text": "Broad jumps · 2 × 4–5", "svg": "plyo_jump", "cues": ["Salto in lungo da fermo, atterraggio morbido e stabile."] },
+        { "text": "Snap downs · 2 × 5", "svg": "plyo_jump", "cues": ["Dalla punta dei piedi scendi rapido in posizione atletica bloccando l'atterraggio."] }
+      ],
+      "blocks": [
+        {
+          "id": "B_PAIR1",
+          "name": "Strength Pair A",
+          "location": "KB + TRX",
+          "exercises": [
+            {
+              "id": "BA1",
+              "sets": 3,
+              "base": { "name": "Reverse lunge to knee drive (KB)", "target": "3 × 8 / gamba", "tempo": "Dinamico", "svg": "lunge_rev", "cues": ["Molto specifico per la meccanica di corsa.", "Spingi dal piede anteriore portando su il ginocchio opposto con controllo."] }
+            },
+            {
+              "id": "BA2",
+              "sets": 3,
+              "base": { "name": "TRX single-leg squat", "target": "3 × 8 / gamba", "tempo": "Controllato", "svg": "step_up", "cues": ["Ottimo esercizio di controllo monopodalico.", "Usa il TRX solo per assistenza minima, non tirarti su di braccia."] }
+            }
+          ]
+        },
+        {
+          "id": "B_PAIR2",
+          "name": "Strength Pair B",
+          "location": "KB + TRX",
+          "exercises": [
+            {
+              "id": "BB1",
+              "sets": 3,
+              "base": { "name": "KB Swings", "target": "3 × 15", "tempo": "Potenza", "svg": "kb_swing", "cues": ["Potenza d'anca esplosiva, NON conditioning.", "Recupero sufficiente per mantenere ogni ripetizione secca."] }
+            },
+            {
+              "id": "BB2",
+              "sets": 3,
+              "base": { "name": "TRX Hamstring Curl", "target": "3 × 10", "tempo": "Controllato", "svg": "trx_curl", "cues": ["Anche sollevate e fase eccentrica controllata."] }
+            }
+          ]
+        },
+        {
+          "id": "B_PAIR3",
+          "name": "Strength Pair C",
+          "location": "Rialzo + TRX",
+          "exercises": [
+            {
+              "id": "BC1",
+              "sets": 3,
+              "base": { "name": "Single-leg calf raises", "target": "3 × 15 / gamba", "tempo": "3-1-1", "svg": "calf_stand_upg", "cues": ["Discesa controllata e massima spinta sull'avampiede."] }
+            },
+            {
+              "id": "BC2",
+              "sets": 3,
+              "base": { "name": "TRX Plank / Body Saw", "target": "3 × 30–45\"", "tempo": "Isom. / Lento", "svg": "plank", "cues": ["Core blindato, bacino in retroversione senza cedere con la lombare."] }
+            }
+          ]
+        },
+        {
+          "id": "B_CARRY",
+          "name": "Carries",
+          "location": "Spazio camminata",
+          "exercises": [
+            {
+              "id": "BK1",
+              "sets": 3,
+              "base": { "name": "Front Rack Carry", "target": "3 × 30–40 m / lato", "tempo": "Postura alta", "svg": "carry", "cues": ["KB in posizione rack al petto, gomito stretto, coste chiuse."] }
+            },
+            {
+              "id": "BK2",
+              "sets": 3,
+              "base": { "name": "Suitcase Carry", "target": "3 × 40–50 m / lato", "tempo": "Postura alta", "svg": "carry", "cues": ["Busto perfettamente verticale, resisti alla flessione laterale."] }
+            }
+          ]
+        }
+      ],
+      "cooldownTitle": "Cool-down (3–5 min)",
+      "cooldown": [
+        { "text": "Couch stretch & Hip flexor stretch", "svg": "stretch_hip", "cues": ["30–40\" per lato respirando profondamente."] },
+        { "text": "Calf stretch & Deep squat hold", "svg": "goblet_base", "cues": ["Decompressione caviglie e anche."] },
+        { "text": "Respiri facili", "svg": "breath_9090", "cues": ["Abbassa il tono simpatico a fine seduta."] }
+      ]
+    }
+  ],
+  "rules": [
+    { "title": "1. Pliometria = qualità, non fatica", "body": "Ogni contatto deve essere rapido ed elastico. Non trasformare il primer in un circuito cardio: rispetta i recuperi." },
+    { "title": "2. Scopo di Day B (Giovedì)", "body": "Focus su running economy, forza reattiva, stabilità d'anca e controllo rotazionale con meno DOMS rispetto a Day A." },
+    { "title": "3. KB Swing di potenza", "body": "Esegui gli swing in modo esplosivo e pulito, non a cedimento metabolico." },
+    { "title": "4. Progressione graduale", "body": "Aumenta prima la qualità/controllo (es. su TRX e monopodalici), poi il carico o le ripetizioni." }
+  ]
+}

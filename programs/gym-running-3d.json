@@ -1,0 +1,254 @@
+{
+  "id": "gym-running-3d",
+  "title": "Gym Split Runner · 3 Giorni",
+  "subtitle": "Lower + Push · Lower + Pull · Upper Hypertrophy",
+  "weeks": 12,
+  "hasSteps": false,
+  "phases": [
+    { "id": 1, "name": "Fase 1 · Base Forza (RIR 2)", "weeks": [1, 2, 3, 4], "rir": "2", "rest": "90–120\"", "mode": "base" },
+    { "id": 2, "name": "Fase 2 · Progressione Carichi", "weeks": [5, 6, 7, 8], "rir": "1–2", "rest": "90–120\"", "mode": "base" },
+    { "id": 3, "name": "Fase 3 · Intensità & Upper Volume", "weeks": [9, 10, 11, 12], "rir": "1–2", "rest": "90–120\"", "mode": "base" }
+  ],
+  "timer": {
+    "restPresets": [30, 60, 90, 120],
+    "intervals": [
+      { "id": "primer30", "name": "Primer Elastico (30\" rec)", "meta": "6 serie · 30\" rec", "rounds": 6, "work": 20, "rest": 30, "stations": ["Pogos", "A-skips", "Lateral pogos"] },
+      { "id": "expl60", "name": "Primer Esplosivo (60\" rec)", "meta": "3 × 3 · 60\" rec", "rounds": 3, "work": 15, "rest": 60, "stations": ["CMJ / Split-stance jumps"] }
+    ]
+  },
+  "sessions": [
+    {
+      "id": "A",
+      "tabLabel": "Gym A",
+      "type": "strength",
+      "title": "Gym A · Lower + Push",
+      "subtitle": "Primer esplosivo + forza gambe + spinta upper",
+      "resetTitle": "Primer — before A (8–10 min · scattante, non stancante)",
+      "reset": [
+        { "text": "General activation (2 min): Easy bike/jog 60–90\", Ankle rocks 8/side, Leg swings 8/side, Hip openers 5/side", "svg": "lunge_mob", "cues": ["Scopo: renderti elastico e pronto a livello neurale, non affaticato."] },
+        { "text": "Elastic work (rec ~30\"): Pogos 2×15–20 · A-skips 2×15–20m · Lateral pogos 2×10/side", "svg": "plyo_jump", "cues": ["Contatti rapidi e reattivi, caviglie rigide."] },
+        { "text": "Main explosive (rec 45–60\"): Countermovement jumps · 3 × 3", "svg": "plyo_jump", "cues": ["Ogni ripetizione deve essere secca ed esplosiva. Se i salti rallentano, fermati."] },
+        { "text": "Activation (1 set): Single-leg glute bridge 1×10/side · Calf raises 1×12", "svg": "glute_bridge", "cues": ["Poi vai subito al primo esercizio multiarticolare."] }
+      ],
+      "blocks": [
+        {
+          "id": "GA_LOW",
+          "name": "Lower Body Strength",
+          "location": "Forza Runner · RIR 2",
+          "exercises": [
+            {
+              "id": "GA1",
+              "sets": 3,
+              "base": { "name": "Bulgarian split squat", "target": "3 × 6–8 / gamba", "tempo": "Controllato / Esplosivo", "svg": "bulgarian", "cues": ["RIR 2 inizialmente.", "Eccentrica controllata, spinta decisa verso l'alto."] }
+            },
+            {
+              "id": "GA2",
+              "sets": 3,
+              "base": { "name": "Romanian deadlift", "target": "3 × 6–8", "tempo": "3-1-1", "svg": "rdl_base", "cues": ["RIR 2. Movimento principale di forza per la catena posteriore.", "Schiena neutra e barra/manubri vicini alle gambe."] }
+            },
+            {
+              "id": "GA3",
+              "sets": 3,
+              "base": { "name": "Standing calf raise", "target": "3 × 8–12", "tempo": "2-2-1", "svg": "calf_stand_base", "cues": ["Pausa in allungamento in basso e contrazione di picco controllata in alto."] }
+            }
+          ]
+        },
+        {
+          "id": "GA_PUSH",
+          "name": "Upper Push & Core",
+          "location": "Petto, Spalle & Core",
+          "exercises": [
+            {
+              "id": "GA4",
+              "sets": 3,
+              "base": { "name": "Bench press", "target": "3 × 6–8", "tempo": "2-1-1", "svg": "bench_press", "cues": ["RIR 2. Movimento principale di forza per la parte superiore."] }
+            },
+            {
+              "id": "GA5",
+              "sets": 2,
+              "base": { "name": "Incline DB / cable fly", "target": "2 × 10–15", "tempo": "2-1-1", "svg": "incline_press", "cues": ["RIR 1–2. Stimolo diverso rispetto ad aggiungere altro volume di panca."] }
+            },
+            {
+              "id": "GA6",
+              "sets": 2,
+              "base": { "name": "Overhead press", "target": "2 × 8–10", "tempo": "2-0-1", "svg": "ohp_stand_1arm", "cues": ["Preferibilmente manubri o macchina. RIR ~2."] }
+            },
+            {
+              "id": "GA7",
+              "sets": 2,
+              "base": { "name": "Lateral raise", "target": "2 × 12–20", "tempo": "2-0-1", "svg": "lat_raise", "cues": ["RIR 1–2. Controllo senza slanciare."] }
+            },
+            {
+              "id": "GA8",
+              "sets": 2,
+              "base": { "name": "Core (Ab wheel / Cable crunch / Hanging knee raise)", "target": "2 × 6–15", "tempo": "Controllato", "svg": "rollout", "cues": ["Scegli uno: Ab wheel 2×6–12 · Cable crunch 2×10–15 · Hanging knee raise 2×8–15."] }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "tabLabel": "Gym B",
+      "type": "strength",
+      "title": "Gym B · Lower + Pull",
+      "subtitle": "Primer esplosivo + catena posteriore/soleo + tirata upper",
+      "resetTitle": "Primer — before B (8–10 min · scattante, non stancante)",
+      "reset": [
+        { "text": "General activation (2 min): Easy bike/jog 60–90\", Ankle rocks 8/side, Leg swings 8/side, Hip openers 5/side", "svg": "lunge_mob", "cues": ["Scopo: preparazione elastica e neurale senza accumulare fatica."] },
+        { "text": "Elastic work (rec ~30\"): Pogos 2×15–20 · A-skips 2×15–20m · Lateral pogos 2×10/side", "svg": "plyo_jump", "cues": ["Contatti rapidi e puliti."] },
+        { "text": "Main explosive (rec 45–60\"): Split-stance jumps · 3 × 3 / lato", "svg": "plyo_jump", "cues": ["Recupero completo. Se i salti perdono esplosività, stop."] },
+        { "text": "Activation (1 set): Mini-band lateral walk 1×10/side · Tibialis raises 1×15", "svg": "tibialis", "cues": ["Poi vai subito al primo esercizio multiarticolare."] }
+      ],
+      "blocks": [
+        {
+          "id": "GB_LOW",
+          "name": "Lower Body Strength",
+          "location": "Unilaterale, Glutei & Soleo",
+          "exercises": [
+            {
+              "id": "GB1",
+              "sets": 3,
+              "base": { "name": "Step-up / Single-leg squat variation", "target": "3 × 6–8 / gamba", "tempo": "Controllato / Esplosivo", "svg": "step_up", "cues": ["Preferibile uno step-up abbastanza alto se il ginocchio risponde bene.", "Discesa controllata, salita esplosiva."] }
+            },
+            {
+              "id": "GB2",
+              "sets": 3,
+              "base": { "name": "Hip thrust", "target": "3 × 6–10", "tempo": "2-1-1", "svg": "hip_thrust", "cues": ["Stimolo diverso per la catena posteriore rispetto allo stacco rumeno."] }
+            },
+            {
+              "id": "GB3",
+              "sets": 3,
+              "base": { "name": "Seated / bent-knee calf raise", "target": "3 × 10–15", "tempo": "2-2-1", "svg": "calf_seat_base", "cues": ["Lavoro mirato al soleo (fondamentale per la corsa)."] }
+            }
+          ]
+        },
+        {
+          "id": "GB_PULL",
+          "name": "Upper Pull & Core",
+          "location": "Dorso, Deltoidi posteriori & Core",
+          "exercises": [
+            {
+              "id": "GB4",
+              "sets": 3,
+              "base": { "name": "Pull-ups", "target": "3 × 5–8", "tempo": "2-0-1", "svg": "pullup", "cues": ["Aggiungi zavorra appena 3×8 diventa comodo. Se serve, usa trazioni assistite."] }
+            },
+            {
+              "id": "GB5",
+              "sets": 3,
+              "base": { "name": "Chest-supported row", "target": "3 × 8–12", "tempo": "2-1-1", "svg": "row_1arm", "cues": ["Contrazione forte in chiusura, non trasformarlo in un esercizio per la bassa schiena."] }
+            },
+            {
+              "id": "GB6",
+              "sets": 2,
+              "base": { "name": "Rear-delt fly / reverse pec deck", "target": "2 × 12–20", "tempo": "2-1-1", "svg": "face_pull", "cues": ["Controllo scapolare e tensione costante sui deltoidi posteriori."] }
+            },
+            {
+              "id": "GB7",
+              "sets": 2,
+              "base": { "name": "Optional pullover", "target": "2 × 10–15", "tempo": "2-1-1", "svg": "lat_pulldown", "cues": ["Includilo se ti piace lo stimolo sul dorsale. Prima cosa da tagliare se hai poco tempo."] }
+            },
+            {
+              "id": "GB8",
+              "sets": 2,
+              "base": { "name": "Core (Pallof press / Side plank / Suitcase carry)", "target": "2 set", "tempo": "Controllato", "svg": "pallof", "cues": ["Pallof press 2×10–15/lato · Side plank 2×30–45\"/lato · Suitcase carry 2×30–40m/lato (ottimo carico unilaterale del tronco)."] }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "tabLabel": "Gym C",
+      "type": "strength",
+      "title": "Gym C · Upper Hypertrophy",
+      "subtitle": "Niente squat pesanti, niente hinge pesanti · Focus pienezza parte superiore",
+      "blocks": [
+        {
+          "id": "GC_MAIN",
+          "name": "Chest & Back",
+          "location": "Angoli diversi da Gym A e Gym B",
+          "exercises": [
+            {
+              "id": "GC1",
+              "sets": 3,
+              "base": { "name": "Incline DB press", "target": "3 × 8–12", "tempo": "2-1-1", "svg": "incline_press", "cues": ["Angolo e profilo di resistenza diversi dalla panca piana."] }
+            },
+            {
+              "id": "GC2",
+              "sets": 2,
+              "base": { "name": "Pec deck / cable fly", "target": "2 × 10–15", "tempo": "2-1-1", "svg": "incline_press", "cues": ["Allungamento controllato e chiusura completa."] }
+            },
+            {
+              "id": "GC3",
+              "sets": 3,
+              "base": { "name": "Lat pulldown", "target": "3 × 8–12", "tempo": "3-0-1", "svg": "lat_pulldown", "cues": ["Stimolo di tirata verticale diverso rispetto alle trazioni."] }
+            },
+            {
+              "id": "GC4",
+              "sets": 2,
+              "base": { "name": "One-arm cable row", "target": "2 × 10–12 / lato", "tempo": "2-1-1", "svg": "row_1arm", "cues": ["Unilaterale + linea di tirata diversa dal chest-supported row."] }
+            }
+          ]
+        },
+        {
+          "id": "GC_DELTS",
+          "name": "Delts Focus",
+          "location": "Cavi",
+          "exercises": [
+            {
+              "id": "GC5",
+              "sets": 3,
+              "base": { "name": "Cable lateral raise", "target": "3 × 12–20", "tempo": "2-0-1", "svg": "lat_raise", "cues": ["Alta priorità per ricostruire pienezza e ampiezza delle spalle."] }
+            },
+            {
+              "id": "GC6",
+              "sets": 2,
+              "base": { "name": "Rear-delt cable fly", "target": "2 × 12–20", "tempo": "2-1-1", "svg": "face_pull", "cues": ["Tensione continua sui deltoidi posteriori."] }
+            }
+          ]
+        },
+        {
+          "id": "GC_ARMS1",
+          "name": "Arms Superset 1 (7 + 8)",
+          "location": "Panca inclinata + Cavo",
+          "exercises": [
+            {
+              "id": "GC7",
+              "sets": 2,
+              "base": { "name": "Incline DB curl", "target": "2 × 8–12", "tempo": "2-0-1", "svg": "curl", "cues": ["Puoi eseguirlo in superset con Overhead cable triceps extension."] }
+            },
+            {
+              "id": "GC8",
+              "sets": 2,
+              "base": { "name": "Overhead cable triceps extension", "target": "2 × 10–15", "tempo": "2-0-1", "svg": "pushdown", "cues": ["Massimo allungamento del capo lungo del tricipite (superset con 7)."] }
+            }
+          ]
+        },
+        {
+          "id": "GC_ARMS2",
+          "name": "Arms Superset 2 (9 + 10)",
+          "location": "Manubri + Cavo",
+          "exercises": [
+            {
+              "id": "GC9",
+              "sets": 2,
+              "base": { "name": "Hammer curl", "target": "2 × 10–15", "tempo": "2-0-1", "svg": "curl", "cues": ["Presa neutra (superset con Cable pressdown)."] }
+            },
+            {
+              "id": "GC10",
+              "sets": 2,
+              "base": { "name": "Cable pressdown", "target": "2 × 10–15", "tempo": "2-0-1", "svg": "pushdown", "cues": ["Gomiti fermi ai fianchi, estensione completa (superset con 9)."] }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "rules": [
+    { "title": "1. Regola del Primer (prima di A e B)", "body": "Ogni ripetizione deve essere secca ed esplosiva. Se i salti diventano lenti, fermati: l'obiettivo è attivazione neurale, non stanchezza." },
+    { "title": "2. Gestione RIR per i runner", "body": "Parti con RIR 2 sui fondamentali gambe (Bulgarian, RDL) e panca per stimolare la forza senza compromettere la qualità delle corse." },
+    { "title": "3. Gym C = zero fatica gambe", "body": "Nessuno squat o hinge pesante in Gym C: è dedicata interamente all'ipertrofia upper body e braccia (superset 7+8 e 9+10)." },
+    { "title": "4. Taglio rapido se hai poco tempo", "body": "In Gym B il Pullover (2×10–15) è il primo esercizio opzionale da rimuovere se sei stretto coi tempi." }
+  ]
+}

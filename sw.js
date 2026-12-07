@@ -1,4 +1,4 @@
-const CACHE = "gymprograms-v1";
+const CACHE = "gymprograms-v2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -10,7 +10,9 @@ const ASSETS = [
   "./js/svgs.js",
   "./js/timer.js",
   "./programs/index.json",
-  "./programs/densita-12w.json"
+  "./programs/densita-12w.json",
+  "./programs/home-kb-trx-2d.json",
+  "./programs/gym-running-3d.json"
 ];
 
 self.addEventListener("install", (e) => {

@@ -3,11 +3,29 @@
     {
       "id": "densita-12w",
       "file": "programs/densita-12w.json",
-      "title": "Densità & Ricomposizione",
-      "subtitle": "12 Settimane · 4 Giorni / Settimana",
+      "title": "Funzionale · Densità & Ricomposizione",
+      "subtitle": "12 Settimane · 4 Giorni / Settimana (Forza, Metabolico & Cardio)",
       "weeks": 12,
       "sessionsPerWeek": 4,
-      "tags": ["Full Body", "Forza", "Metabolico", "Cardio"]
+      "tags": ["Funzionale", "Full Body", "Metabolico", "Cardio"]
+    },
+    {
+      "id": "home-kb-trx-2d",
+      "file": "programs/home-kb-trx-2d.json",
+      "title": "Home Gym Running · KB & TRX",
+      "subtitle": "2 Giorni / Settimana · Forza, Pliometria & Stabilità Runner",
+      "weeks": 12,
+      "sessionsPerWeek": 2,
+      "tags": ["Running", "Home Gym", "Kettlebell", "TRX"]
+    },
+    {
+      "id": "gym-running-3d",
+      "file": "programs/gym-running-3d.json",
+      "title": "Gym Split Runner · 3 Giorni",
+      "subtitle": "Lower + Push · Lower + Pull · Upper Hypertrophy",
+      "weeks": 12,
+      "sessionsPerWeek": 3,
+      "tags": ["Running", "Palestra", "3 Giorni", "Upper"]
     }
   ]
 }

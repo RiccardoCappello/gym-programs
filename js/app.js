@@ -1,7 +1,7 @@
 // GymCoach SPA — 4-Tab RunningCoach-style PWA (Allenamento · Libreria · Progressi · Impostazioni)
 import { getExerciseSvg, ICONS } from "./svgs.js";
 import {
-  loadAllData, saveAllData, ensureProgramState, getPhaseForWeek,
+  loadAllData, saveAllData, ensureProgramState, effectiveWeeks, startProgramCycle, getPhaseForWeek,
   allExercisesFlat, calcSessionTonnage, calcWeekTonnage, calcWeekAvgSteps,
   calcProgramProgress, getPrevWeekRef, copyExerciseFromPrevWeek, calcExercisePRs,
   buildCsv, loadCloudConfig, saveCloudConfig, verifyPrivateRepo,
@@ -17,6 +17,7 @@ let allData = loadAllData();
 let currentProgram = null;
 let currentView = "workout"; // "workout" | "library" | "progress" | "settings"
 let weekStripOpen = false;
+let pendingCycleProgramId = null;
 let timer = null;
 
 // ------------------------------------------------------------------ Helpers
@@ -137,7 +138,7 @@ function renderTopbar() {
   if (currentProgram && (currentView === "workout" || currentView === "progress")) {
     const pState = ensureProgramState(allData, currentProgram);
     const prog = calcProgramProgress(currentProgram, pState);
-    rightHtml = `<span class="top-meta">S<strong>${pState.currentWeek}</strong>/${currentProgram.weeks} · <strong>${prog.pct}%</strong></span>`;
+    rightHtml = `<span class="top-meta">S<strong>${pState.currentWeek}</strong>/${prog.weeks} · <strong>${prog.pct}%</strong></span>`;
   } else if (currentView === "library") {
     rightHtml = `<span class="top-meta"><strong>${catalog.length}</strong> schede</span>`;
   } else {
@@ -177,9 +178,10 @@ function renderBottomTabs() {
 
 // ------------------------------------------------------------------ Workout View
 function renderWorkoutView(prog, pState) {
+  const nWeeks = effectiveWeeks(prog, pState);
   const w = pState.currentWeek;
   const wk = pState.weeks[w];
-  const phase = getPhaseForWeek(prog, w);
+  const phase = getPhaseForWeek(prog, w, nWeeks);
   const sessions = prog.sessions || [];
 
   // Ensure activeTab is a valid workout session
@@ -196,7 +198,7 @@ function renderWorkoutView(prog, pState) {
 
   const weekStripHtml = weekStripOpen ? `
     <div class="week-strip no-scrollbar" style="margin-top:4px">
-      ${Array.from({ length: prog.weeks }, (_, i) => {
+      ${Array.from({ length: nWeeks }, (_, i) => {
         const wn = i + 1;
         const wObj = pState.weeks[wn];
         const doneCount = sessions.filter(s => wObj?.sessions?.[s.id]?.completed).length;
@@ -219,11 +221,11 @@ function renderWorkoutView(prog, pState) {
         <div class="wk-pager-center">
           <span class="wk-prog-label">${esc(prog.title)}</span>
           <button type="button" class="wk-week-btn" data-action="toggle-week-strip" title="Scegli settimana">
-            <span class="mono">Settimana ${w}</span>
+            <span class="mono">Settimana ${w}/${nWeeks}</span>
             <span style="font-size:11px;color:var(--accent-fg);font-weight:500">${esc(phase.name.split("·")[0].trim())}</span>
           </button>
         </div>
-        <button type="button" class="wk-nav-btn" data-week-step="1" ${w >= prog.weeks ? "disabled" : ""} aria-label="Settimana successiva">${ICONS.chevronRight}</button>
+        <button type="button" class="wk-nav-btn" data-week-step="1" ${w >= nWeeks ? "disabled" : ""} aria-label="Settimana successiva">${ICONS.chevronRight}</button>
       </div>
 
       ${weekStripHtml}
@@ -630,13 +632,47 @@ function renderLibraryView() {
   if (!catalog.length) {
     return `<div class="surface"><p class="hint">Nessun programma disponibile.</p></div>`;
   }
+
+  let activeCardHtml = "";
+  if (currentProgram) {
+    const pState = ensureProgramState(allData, currentProgram);
+    const pr = calcProgramProgress(currentProgram, pState);
+    activeCardHtml = `
+      <section style="margin-bottom:6px">
+        <div class="section-label"><span class="accent">Ciclo Attivo</span><span class="mono">S${pState.currentWeek} / ${pr.weeks}</span></div>
+        <article class="prog-card" style="border-color:var(--accent-fg)">
+          <div class="prog-card-head">
+            <div>
+              <h2 class="prog-card-title">${esc(currentProgram.title)}</h2>
+              <p class="prog-card-sub">Ciclo di <strong style="color:var(--text-primary)">${pr.weeks} settimane</strong>${pState.startedAt ? ` · iniziato il ${pState.startedAt}` : ""}</p>
+            </div>
+          </div>
+          <div class="prog-bar"><div class="prog-bar-fill" style="width:${pr.pct}%"></div></div>
+          <div class="prog-card-foot" style="flex-wrap:wrap">
+            <div class="prog-stats">
+              <span>Sedute <strong>${pr.completed}/${pr.total}</strong></span>
+              <span>Avanzamento <strong>${pr.pct}%</strong></span>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button type="button" class="btn btn-sm" data-setup-cycle="${esc(currentProgram.id)}">Durata / Reset</button>
+              <button type="button" class="btn btn-sm btn-primary" data-nav="workout">Allenati ${ICONS.chevronRight}</button>
+            </div>
+          </div>
+        </article>
+      </section>
+    `;
+  }
+
   const cards = catalog.map(meta => {
     const pState = allData.programs[meta.id];
     const isActive = currentProgram && currentProgram.id === meta.id;
+    const nWeeks = pState?.cycleWeeks || meta.weeks || 12;
     let completed = 0;
-    const total = (meta.weeks || 12) * (meta.sessionsPerWeek || 4);
+    const total = nWeeks * (meta.sessionsPerWeek || 4);
     if (pState && pState.weeks) {
-      for (const wk of Object.values(pState.weeks)) {
+      for (let w = 1; w <= nWeeks; w++) {
+        const wk = pState.weeks[w];
+        if (!wk) continue;
         for (const sObj of Object.values(wk.sessions || {})) {
           if (sObj.completed) completed++;
         }
@@ -646,22 +682,22 @@ function renderLibraryView() {
     const curW = pState?.currentWeek || 1;
 
     return `
-      <article class="prog-card" style="${isActive ? "border-color:var(--accent-fg)" : ""}">
+      <article class="prog-card">
         <div class="prog-card-head">
           <div>
             <h2 class="prog-card-title">${esc(meta.title)}</h2>
             <p class="prog-card-sub">${esc(meta.subtitle || "")}</p>
           </div>
-          <span class="mono" style="font-size:12px;color:${isActive ? "var(--accent-fg)" : "var(--text-secondary)"}">${isActive ? "ATTIVA" : `S${curW}/${meta.weeks}`}</span>
+          <span class="mono" style="font-size:11px;color:${isActive ? "var(--accent-fg)" : "var(--text-secondary)"}">${isActive ? "ATTIVO" : `${nWeeks} sett.`}</span>
         </div>
         <div class="prog-bar"><div class="prog-bar-fill" style="width:${pct}%"></div></div>
         <div class="prog-card-foot">
           <div class="prog-stats">
             <span>Sedute <strong>${completed}/${total}</strong></span>
-            <span>Avanzamento <strong>${pct}%</strong></span>
+            <span>S<strong>${curW}</strong>/${nWeeks}</span>
           </div>
-          <button type="button" class="btn ${isActive ? "btn-primary" : ""}" data-open-program="${esc(meta.id)}">
-            <span>${completed > 0 ? `Continua S${curW}` : "Apri scheda"}</span>
+          <button type="button" class="btn ${isActive ? "" : "btn-primary"}" data-setup-cycle="${esc(meta.id)}">
+            <span>${isActive ? "Modifica ciclo" : "Scegli e avvia"}</span>
             ${ICONS.chevronRight}
           </button>
         </div>
@@ -671,10 +707,12 @@ function renderLibraryView() {
 
   return `
     <section>
-      <div style="margin-bottom:14px">
-        <h1 class="page-title">Libreria Schede</h1>
-        <p class="page-sub">Ogni programma mantiene il proprio storico indipendente.</p>
-      </div>
+      <h1 class="page-title">Libreria Programmi</h1>
+      <p class="page-sub">Scegli il programma e la durata del ciclo: Allenamento e Progressi tracceranno il ciclo attivo.</p>
+    </section>
+    ${activeCardHtml}
+    <section>
+      <div class="section-label"><span>Tutte le schede (${catalog.length})</span></div>
       <div class="lib-grid">${cards}</div>
     </section>
   `;
@@ -682,10 +720,10 @@ function renderLibraryView() {
 
 // ------------------------------------------------------------------ Progress View
 function renderProgressView(prog, pState) {
+  const nWeeks = effectiveWeeks(prog, pState);
   const progress = calcProgramProgress(prog, pState);
   const curWk = pState.weeks[pState.currentWeek];
   const curTonnage = calcWeekTonnage(prog, curWk);
-  const curSteps = calcWeekAvgSteps(curWk);
   const exercises = allExercisesFlat(prog);
   if (!exercises.some(e => e.id === pState.selectedChartEx) && exercises.length) {
     pState.selectedChartEx = exercises[0].id;
@@ -693,7 +731,7 @@ function renderProgressView(prog, pState) {
   const selEx = exercises.find(e => e.id === pState.selectedChartEx);
   const prs = calcExercisePRs(prog, pState);
 
-  const exPoints = Array.from({ length: prog.weeks }, (_, i) => {
+  const exPoints = Array.from({ length: nWeeks }, (_, i) => {
     const wObj = pState.weeks[i + 1];
     if (!selEx || !wObj) return 0;
     const sets = wObj.sessions?.[selEx.sessionId]?.exercises?.[selEx.id]?.sets || [];
@@ -702,23 +740,16 @@ function renderProgressView(prog, pState) {
   });
   const maxExKg = Math.max(...exPoints, 1);
 
-  const tonPoints = Array.from({ length: prog.weeks }, (_, i) => calcWeekTonnage(prog, pState.weeks[i + 1]));
+  const tonPoints = Array.from({ length: nWeeks }, (_, i) => calcWeekTonnage(prog, pState.weeks[i + 1]));
   const maxTon = Math.max(...tonPoints, 1);
-
-  const stepPoints = Array.from({ length: prog.weeks }, (_, i) => calcWeekAvgSteps(pState.weeks[i + 1]));
-  const maxStep = Math.max(...stepPoints, ...(prog.phases || []).map(p => p.steps || 0), 10000);
 
   return `
     <section class="session-head">
       <div>
-        <h1 class="page-title">Progressi</h1>
-        <p class="page-sub">${esc(prog.title)}</p>
+        <div class="mono" style="font-size:11px;color:var(--accent-fg);text-transform:uppercase;letter-spacing:0.05em">Ciclo attivo · ${nWeeks} settimane</div>
+        <h1 class="page-title" style="margin-top:2px">${esc(prog.title)}</h1>
       </div>
-      ${catalog.length > 1 ? `
-        <select id="select-progress-prog" class="field-select" style="width:auto;max-width:220px">
-          ${catalog.map(m => `<option value="${esc(m.id)}" ${m.id === prog.id ? "selected" : ""}>${esc(m.title)}</option>`).join("")}
-        </select>
-      ` : ""}
+      <button type="button" class="btn btn-sm" data-setup-cycle="${esc(prog.id)}">Cambia durata</button>
     </section>
 
     <section class="kpi-grid">
@@ -727,7 +758,7 @@ function renderProgressView(prog, pState) {
         <div class="kpi-value">${progress.completed}<span class="kpi-unit">/ ${progress.total}</span></div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Aderenza</div>
+        <div class="kpi-label">Aderenza ciclo</div>
         <div class="kpi-value" style="color:var(--status-done)">${progress.pct}<span class="kpi-unit">%</span></div>
       </div>
       <div class="kpi-card">
@@ -735,15 +766,15 @@ function renderProgressView(prog, pState) {
         <div class="kpi-value">${curTonnage.toLocaleString("it-IT")}<span class="kpi-unit">kg</span></div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">${prog.hasSteps ? `Passi S${pState.currentWeek}` : "Record (PR)"}</div>
-        <div class="kpi-value">${prog.hasSteps ? (curSteps ? curSteps.toLocaleString("it-IT") : "–") : prs.length}</div>
+        <div class="kpi-label">Record (PR)</div>
+        <div class="kpi-value">${prs.length}</div>
       </div>
     </section>
 
     ${exercises.length ? `
       <section class="surface">
         <div class="session-head" style="gap:10px">
-          <div class="section-label" style="margin:0"><span class="accent">Carico Max (kg · S1–S${prog.weeks})</span></div>
+          <div class="section-label" style="margin:0"><span class="accent">Carico Max (kg · S1–S${nWeeks})</span></div>
           <select id="select-chart-ex" class="field-select" style="width:auto;max-width:250px">
             ${exercises.map(e => `<option value="${esc(e.id)}" ${e.id === pState.selectedChartEx ? "selected" : ""}>${esc(e.id)} · ${esc(e.base.name)}</option>`).join("")}
           </select>
@@ -767,7 +798,7 @@ function renderProgressView(prog, pState) {
     <section class="surface">
       <div class="section-label" style="margin:0">
         <span>Tonnellaggio Settimanale (kg)</span>
-        <span class="mono">S1–S${prog.weeks}</span>
+        <span class="mono">S1–S${nWeeks}</span>
       </div>
       <div class="chart-wrap">
         ${tonPoints.map((val, idx) => {
@@ -806,29 +837,6 @@ function renderProgressView(prog, pState) {
         </div>
       ` : `<p class="hint">Inserisci i carichi nelle serie per vedere i tuoi record personali qui.</p>`}
     </section>
-
-    ${prog.hasSteps ? `
-      <section class="surface">
-        <div class="section-label" style="margin:0">
-          <span>Media Passi vs Target Fase</span>
-          <span class="mono">S1–S${prog.weeks}</span>
-        </div>
-        <div class="chart-wrap">
-          ${stepPoints.map((val, idx) => {
-            const target = getPhaseForWeek(prog, idx + 1).steps || 8000;
-            const hit = val >= target;
-            const h = val > 0 ? Math.max(8, Math.round((val / maxStep) * 100)) : 3;
-            return `
-              <div class="chart-col">
-                <span class="chart-val">${val > 0 ? (val / 1000).toFixed(1) + "k" : ""}</span>
-                <div class="chart-bar ${val > 0 ? (hit ? "done" : "caution") : "empty"}" style="height:${h}%"></div>
-                <span class="chart-lbl">S${idx + 1}</span>
-              </div>
-            `;
-          }).join("")}
-        </div>
-      </section>
-    ` : ""}
   `;
 }
 
@@ -900,11 +908,12 @@ function renderSettingsView() {
 function buildWhatsAppSummary() {
   const prog = currentProgram;
   const pState = ensureProgramState(allData, prog);
+  const nWeeks = effectiveWeeks(prog, pState);
   const w = pState.currentWeek;
   const wk = pState.weeks[w];
-  const phase = getPhaseForWeek(prog, w);
+  const phase = getPhaseForWeek(prog, w, nWeeks);
   const lines = [
-    `*${prog.title} · Settimana ${w}/${prog.weeks}*`,
+    `*${prog.title} · Settimana ${w}/${nWeeks}*`,
     `${phase.name}${phase.rir ? ` (RIR ${phase.rir})` : ""}`,
     ""
   ];
@@ -917,10 +926,6 @@ function buildWhatsAppSummary() {
     } else {
       lines.push(`- ${s.tabLabel}: ${done}${sObj?.duration ? ` (${sObj.duration} min)` : ""}`);
     }
-  }
-  if (prog.hasSteps) {
-    const avg = calcWeekAvgSteps(wk);
-    lines.push("", `Media Passi: ${avg ? avg.toLocaleString("it-IT") : "–"} / ${(phase.steps || 0).toLocaleString("it-IT")}`);
   }
   return lines.join("\n");
 }
@@ -964,6 +969,24 @@ function openGuideModal() {
   document.getElementById("guide-modal").classList.remove("hidden");
 }
 
+function openCycleModal(programId) {
+  const meta = catalog.find(c => c.id === programId);
+  if (!meta) return;
+  pendingCycleProgramId = programId;
+  const pState = allData.programs[programId];
+  const curWeeks = pState?.cycleWeeks || meta.weeks || 8;
+  document.getElementById("cycle-modal-title").textContent = meta.title;
+  document.getElementById("input-cycle-weeks").value = curWeeks;
+  const resetCb = document.getElementById("input-cycle-reset");
+  const resetWrap = document.getElementById("cycle-reset-wrap");
+  resetCb.checked = false;
+  const hasLogs = pState && Object.values(pState.weeks || {}).some(wk =>
+    Object.values(wk.sessions || {}).some(s => s.completed)
+  );
+  resetWrap.classList.toggle("hidden", !hasLogs);
+  document.getElementById("cycle-modal").classList.remove("hidden");
+}
+
 // ------------------------------------------------------------------ Events
 function bindEvents() {
   document.getElementById("btn-close-svg").innerHTML = ICONS.close;
@@ -980,12 +1003,41 @@ function bindEvents() {
   document.getElementById("guide-modal").addEventListener("click", (e) => {
     if (e.target.id === "guide-modal") document.getElementById("guide-modal").classList.add("hidden");
   });
+  document.getElementById("btn-close-cycle").innerHTML = ICONS.close;
+  document.getElementById("btn-close-cycle").addEventListener("click", () => {
+    document.getElementById("cycle-modal").classList.add("hidden");
+  });
+  document.getElementById("cycle-modal").addEventListener("click", (e) => {
+    if (e.target.id === "cycle-modal") document.getElementById("cycle-modal").classList.add("hidden");
+    const presetBtn = e.target.closest("[data-cycle-preset]");
+    if (presetBtn) {
+      document.getElementById("input-cycle-weeks").value = presetBtn.dataset.cyclePreset;
+    }
+  });
+  document.getElementById("btn-confirm-cycle").addEventListener("click", async () => {
+    if (!pendingCycleProgramId) return;
+    const weeks = parseInt(document.getElementById("input-cycle-weeks").value, 10) || 8;
+    const resetLogs = document.getElementById("input-cycle-reset").checked;
+    const ok = await selectProgram(pendingCycleProgramId, false);
+    if (!ok || !currentProgram) return;
+    startProgramCycle(allData, currentProgram, weeks, resetLogs);
+    persist();
+    document.getElementById("cycle-modal").classList.add("hidden");
+    setView("workout");
+    showToast(`Ciclo attivo: ${currentProgram.title} (${weeks} settimane).`);
+  });
 
   document.addEventListener("click", async (e) => {
     const navBtn = e.target.closest("[data-nav]");
     if (navBtn) {
       e.preventDefault();
       setView(navBtn.dataset.nav);
+      return;
+    }
+
+    const setupCycleBtn = e.target.closest("[data-setup-cycle]");
+    if (setupCycleBtn) {
+      openCycleModal(setupCycleBtn.dataset.setupCycle);
       return;
     }
 
@@ -998,8 +1050,9 @@ function bindEvents() {
     const weekStepBtn = e.target.closest("[data-week-step]");
     if (weekStepBtn && currentProgram) {
       const pState = ensureProgramState(allData, currentProgram);
+      const maxW = effectiveWeeks(currentProgram, pState);
       const next = pState.currentWeek + parseInt(weekStepBtn.dataset.weekStep, 10);
-      if (next >= 1 && next <= currentProgram.weeks) {
+      if (next >= 1 && next <= maxW) {
         pState.currentWeek = next;
         persist();
         render();

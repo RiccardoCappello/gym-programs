@@ -25,15 +25,28 @@ export function saveAllData(data) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 }
 
-export function getPhaseForWeek(program, weekNum) {
-  const found = (program.phases || []).find(p => (p.weeks || []).includes(weekNum));
-  return found || (program.phases && program.phases[0]) || {
-    id: 1, name: `Settimana ${weekNum}`, rir: "2", rest: "60\"", steps: 8000, mode: "base"
-  };
+export function effectiveWeeks(program, pState) {
+  return (pState && pState.cycleWeeks) ? pState.cycleWeeks : (program.weeks || 12);
 }
 
-export function createEmptyWeek(program, weekNum) {
-  const phase = getPhaseForWeek(program, weekNum);
+export function getPhaseForWeek(program, weekNum, totalWeeks = null) {
+  const phases = program.phases || [];
+  if (!phases.length) {
+    return { id: 1, name: `Settimana ${weekNum}`, rir: "2", rest: "60\"", mode: "base" };
+  }
+  const origWeeks = program.weeks || 12;
+  const effWeeks = totalWeeks || origWeeks;
+  if (effWeeks === origWeeks) {
+    const exact = phases.find(p => (p.weeks || []).includes(weekNum));
+    if (exact) return exact;
+  }
+  // Scale phase proportionally to custom cycle duration
+  const idx = Math.min(phases.length - 1, Math.floor(((weekNum - 1) / Math.max(1, effWeeks)) * phases.length));
+  return phases[idx];
+}
+
+export function createEmptyWeek(program, weekNum, totalWeeks = null) {
+  const phase = getPhaseForWeek(program, weekNum, totalWeeks);
   const defaultMode = phase.mode || "base";
   const wk = { sessions: {}, steps: ["", "", "", "", "", "", ""] };
 
@@ -71,19 +84,23 @@ export function ensureProgramState(allData, program) {
   if (!allData.programs[program.id]) {
     allData.programs[program.id] = {
       currentWeek: 1,
-      activeTab: program.sessions[0]?.id || "GUIDE",
+      cycleWeeks: program.weeks || 12,
+      startedAt: new Date().toISOString().slice(0, 10),
+      activeTab: program.sessions[0]?.id || "",
       selectedChartEx: firstExerciseId(program),
       weeks: {}
     };
   }
   const ps = allData.programs[program.id];
+  if (!ps.cycleWeeks) ps.cycleWeeks = program.weeks || 12;
+  if (ps.currentWeek > ps.cycleWeeks) ps.currentWeek = ps.cycleWeeks;
+  if (ps.currentWeek < 1) ps.currentWeek = 1;
   if (!ps.weeks) ps.weeks = {};
-  for (let w = 1; w <= program.weeks; w++) {
+  for (let w = 1; w <= ps.cycleWeeks; w++) {
     if (!ps.weeks[w]) {
-      ps.weeks[w] = createEmptyWeek(program, w);
+      ps.weeks[w] = createEmptyWeek(program, w, ps.cycleWeeks);
     } else {
-      // Ensure any newly added sessions/exercises exist
-      const tpl = createEmptyWeek(program, w);
+      const tpl = createEmptyWeek(program, w, ps.cycleWeeks);
       ps.weeks[w].sessions = ps.weeks[w].sessions || {};
       for (const [sid, sObj] of Object.entries(tpl.sessions)) {
         if (!ps.weeks[w].sessions[sid]) ps.weeks[w].sessions[sid] = sObj;
@@ -94,6 +111,27 @@ export function ensureProgramState(allData, program) {
     }
   }
   return ps;
+}
+
+export function startProgramCycle(allData, program, weeks, resetLogs = false) {
+  const n = Math.max(1, Math.min(24, parseInt(weeks, 10) || program.weeks || 12));
+  if (resetLogs || !allData.programs[program.id]) {
+    allData.programs[program.id] = {
+      currentWeek: 1,
+      cycleWeeks: n,
+      startedAt: new Date().toISOString().slice(0, 10),
+      activeTab: program.sessions[0]?.id || "",
+      selectedChartEx: firstExerciseId(program),
+      weeks: {}
+    };
+  } else {
+    const ps = allData.programs[program.id];
+    ps.cycleWeeks = n;
+    if (!ps.startedAt) ps.startedAt = new Date().toISOString().slice(0, 10);
+    if (ps.currentWeek > n) ps.currentWeek = n;
+  }
+  allData.activeProgramId = program.id;
+  return ensureProgramState(allData, program);
 }
 
 export function firstExerciseId(program) {
@@ -149,10 +187,11 @@ export function calcWeekAvgSteps(wk) {
 }
 
 export function calcProgramProgress(program, pState) {
-  const totalSessions = program.weeks * (program.sessions || []).length;
+  const nWeeks = effectiveWeeks(program, pState);
+  const totalSessions = nWeeks * (program.sessions || []).length;
   let completed = 0;
   if (pState && pState.weeks) {
-    for (let w = 1; w <= program.weeks; w++) {
+    for (let w = 1; w <= nWeeks; w++) {
       const wk = pState.weeks[w];
       if (!wk || !wk.sessions) continue;
       for (const s of program.sessions || []) {
@@ -163,6 +202,7 @@ export function calcProgramProgress(program, pState) {
   return {
     completed,
     total: totalSessions,
+    weeks: nWeeks,
     pct: totalSessions ? Math.round((completed / totalSessions) * 100) : 0
   };
 }
@@ -197,12 +237,13 @@ export function copyExerciseFromPrevWeek(pState, weekNum, sessId, exId) {
 }
 
 export function calcExercisePRs(program, pState) {
+  const nWeeks = effectiveWeeks(program, pState);
   const out = [];
   for (const ex of allExercisesFlat(program)) {
     let bestKg = 0;
     let bestReps = "";
     let bestWeek = 0;
-    for (let w = 1; w <= program.weeks; w++) {
+    for (let w = 1; w <= nWeeks; w++) {
       const sets = pState.weeks[w]?.sessions?.[ex.sessionId]?.exercises?.[ex.id]?.sets || [];
       for (const s of sets) {
         const kg = parseFloat(s.kg);
@@ -222,8 +263,9 @@ export function calcExercisePRs(program, pState) {
 
 // ------------------------------------------------------------------ Export CSV
 export function buildCsv(program, pState) {
+  const nWeeks = effectiveWeeks(program, pState);
   const rows = [["Programma", "Settimana", "Seduta", "Esercizio", "Modalita", "Serie", "Carico_kg", "Ripetizioni", "RIR", "Completata"]];
-  for (let w = 1; w <= program.weeks; w++) {
+  for (let w = 1; w <= nWeeks; w++) {
     const wk = pState.weeks[w];
     if (!wk) continue;
     for (const sess of program.sessions || []) {

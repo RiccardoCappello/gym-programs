@@ -1,4 +1,4 @@
-const CACHE = "carlomartello-058d351a5e";
+const CACHE = "carlomartello-44b8b6e2f7";
 const ASSETS = [
   "./",
   "./index.html",

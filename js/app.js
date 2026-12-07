@@ -18,6 +18,7 @@ let allData = loadAllData();
 let currentProgram = null;
 let currentView = "workout"; // "workout" | "library" | "progress" | "settings"
 let libraryFilter = "all";   // "all" | "running" | "gym" | "home" | "custom"
+let collapsedLibCats = new Set();
 let weekStripOpen = false;
 let pendingCycleProgramId = null;
 let timer = null;
@@ -774,11 +775,17 @@ function renderLibraryView() {
   const availableCats = LIB_CATEGORIES.filter(c => catalog.some(m => catOf(m) === c.id));
 
   const filterPills = `
-    <div class="pills" style="margin-bottom:4px">
-      <button type="button" class="pill ${libraryFilter === "all" ? "active" : ""}" data-lib-cat="all">Tutti (${catalog.length})</button>
+    <div class="lib-filters" role="group" aria-label="Filtra per categoria">
+      <button type="button" class="lib-filter-btn ${libraryFilter === "all" ? "active" : ""}" data-lib-cat="all">
+        <span>Tutti</span><span class="cnt">${catalog.length}</span>
+      </button>
       ${availableCats.map(c => {
         const cnt = catalog.filter(m => catOf(m) === c.id).length;
-        return `<button type="button" class="pill ${libraryFilter === c.id ? "active" : ""}" data-lib-cat="${c.id}">${esc(c.label)} (${cnt})</button>`;
+        return `
+          <button type="button" class="lib-filter-btn ${libraryFilter === c.id ? "active" : ""}" data-lib-cat="${c.id}">
+            <span>${esc(c.label)}</span><span class="cnt">${cnt}</span>
+          </button>
+        `;
       }).join("")}
     </div>
   `;
@@ -790,10 +797,17 @@ function renderLibraryView() {
   const sectionsHtml = groupsToShow.map(c => {
     const items = catalog.filter(m => catOf(m) === c.id);
     if (!items.length) return "";
+    const isCollapsed = libraryFilter === "all" && collapsedLibCats.has(c.id);
     return `
       <section>
-        <div class="section-label"><span>${esc(c.label)}</span><span class="mono">${items.length}</span></div>
-        <div class="lib-grid">${items.map(renderProgCard).join("")}</div>
+        <button type="button" class="lib-cat-head ${isCollapsed ? "collapsed" : ""}" data-lib-toggle="${c.id}" aria-expanded="${!isCollapsed}">
+          <span>${esc(c.label)}</span>
+          <span class="lib-cat-right">
+            <span>${items.length} ${items.length === 1 ? "scheda" : "schede"}</span>
+            <span class="lib-cat-chev">${ICONS.chevronRight}</span>
+          </span>
+        </button>
+        ${isCollapsed ? "" : `<div class="lib-grid">${items.map(renderProgCard).join("")}</div>`}
       </section>
     `;
   }).join("");
@@ -1169,6 +1183,16 @@ function bindEvents() {
     const libCatBtn = e.target.closest("[data-lib-cat]");
     if (libCatBtn) {
       libraryFilter = libCatBtn.dataset.libCat || "all";
+      if (libraryFilter !== "all") collapsedLibCats.delete(libraryFilter);
+      render();
+      return;
+    }
+
+    const libToggleBtn = e.target.closest("[data-lib-toggle]");
+    if (libToggleBtn) {
+      const cid = libToggleBtn.dataset.libToggle;
+      if (collapsedLibCats.has(cid)) collapsedLibCats.delete(cid);
+      else collapsedLibCats.add(cid);
       render();
       return;
     }

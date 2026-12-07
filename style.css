@@ -1562,3 +1562,101 @@ input[type="number"] {
 .block-format.grouped strong {
   color: var(--accent-fg);
 }
+
+/* Library Filter Chips & Collapsible Category Sections */
+.lib-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.lib-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, transform 0.08s;
+}
+
+.lib-filter-btn:hover {
+  border-color: var(--accent-fg);
+}
+
+.lib-filter-btn:active {
+  transform: scale(0.97);
+}
+
+.lib-filter-btn .cnt {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--bg-canvas);
+  color: var(--text-secondary);
+}
+
+.lib-filter-btn.active {
+  background: var(--accent-primary);
+  border-color: var(--accent-fg);
+  color: #FFFFFF;
+}
+
+.lib-filter-btn.active .cnt {
+  background: rgba(11, 11, 13, 0.28);
+  color: #FFFFFF;
+}
+
+.lib-cat-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  text-align: left;
+}
+
+.lib-cat-head:hover {
+  border-color: var(--border-strong);
+}
+
+.lib-cat-head .lib-cat-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.lib-cat-head .lib-cat-chev {
+  display: inline-flex;
+  transition: transform 0.15s ease;
+  transform: rotate(90deg);
+}
+
+.lib-cat-head.collapsed {
+  margin-bottom: 0;
+}
+
+.lib-cat-head.collapsed .lib-cat-chev {
+  transform: rotate(0deg);
+}

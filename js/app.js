@@ -1,6 +1,7 @@
 // GymCoach SPA — 4-Tab RunningCoach-style PWA (Allenamento · Libreria · Progressi · Impostazioni)
 import { getExerciseSvg, ICONS } from "./svgs.js";
 import { getLang, setLang, t } from "./i18n.js";
+import { generateProgram, getSwapCandidates } from "./generator.js";
 import {
   loadAllData, saveAllData, ensureProgramState, effectiveWeeks, startProgramCycle, getPhaseForWeek,
   allExercisesFlat, calcSessionTonnage, calcWeekTonnage, calcWeekAvgSteps,
@@ -22,6 +23,12 @@ let libraryFilter = "all";   // "all" | "running" | "gym" | "home" | "custom"
 let collapsedLibCats = new Set();
 let weekStripOpen = false;
 let pendingCycleProgramId = null;
+let genState = {
+  step: "form",
+  seed: 0,
+  opts: { title: "", weeks: 8, days: 3, split: "full", equipment: "gym", goal: "hypertrophy", level: "intermediate", finisher: "cardio" },
+  draft: null
+};
 let timer = null;
 
 // ------------------------------------------------------------------ Helpers
@@ -800,10 +807,13 @@ function renderProgCard(meta) {
           <span>${t("done_short")} <strong>${completed}/${total}</strong></span>
           <span>S<strong>${curW}</strong>/${nWeeks}</span>
         </div>
-        <button type="button" class="btn ${isActive ? "" : "btn-primary"}" data-setup-cycle="${esc(meta.id)}">
-          <span>${isActive ? t("edit_cycle") : t("choose_start")}</span>
-          ${ICONS.chevronRight}
-        </button>
+        <div style="display:flex;gap:6px">
+          ${meta.custom ? `<button type="button" class="btn btn-sm" data-del-custom="${esc(meta.id)}">${t("delete_prog")}</button>` : ""}
+          <button type="button" class="btn ${isActive ? "" : "btn-primary"}" data-setup-cycle="${esc(meta.id)}">
+            <span>${isActive ? t("edit_cycle") : t("choose_start")}</span>
+            ${ICONS.chevronRight}
+          </button>
+        </div>
       </div>
     </article>
   `;
@@ -887,9 +897,12 @@ function renderLibraryView() {
   }).join("");
 
   return `
-    <section>
-      <h1 class="page-title">${t("lib_title")}</h1>
-      <p class="page-sub">${t("lib_sub")}</p>
+    <section class="session-head" style="gap:12px">
+      <div>
+        <h1 class="page-title">${t("lib_title")}</h1>
+        <p class="page-sub">${t("lib_sub")}</p>
+      </div>
+      <button type="button" class="btn btn-primary" data-open-generator="1">${t("gen_btn")}</button>
     </section>
     ${activeCardHtml}
     ${filterPills}
@@ -1208,8 +1221,156 @@ function openCycleModal(programId) {
   document.getElementById("cycle-modal").classList.remove("hidden");
 }
 
+function openGeneratorModal() {
+  genState.step = "form";
+  genState.draft = null;
+  document.getElementById("gen-modal-badge").textContent = t("gen_badge");
+  document.getElementById("gen-modal-title").textContent = t("gen_title");
+  renderGeneratorModal();
+  document.getElementById("generator-modal").classList.remove("hidden");
+}
+
+function readGenFormIntoState() {
+  const g = (id) => document.getElementById(id)?.value;
+  if (document.getElementById("gen-title")) genState.opts.title = g("gen-title") || "";
+  if (document.getElementById("gen-days")) genState.opts.days = parseInt(g("gen-days"), 10) || 3;
+  if (document.getElementById("gen-weeks")) genState.opts.weeks = parseInt(g("gen-weeks"), 10) || 8;
+  if (document.getElementById("gen-split")) genState.opts.split = g("gen-split") || "full";
+  if (document.getElementById("gen-equip")) genState.opts.equipment = g("gen-equip") || "gym";
+  if (document.getElementById("gen-goal")) genState.opts.goal = g("gen-goal") || "hypertrophy";
+  if (document.getElementById("gen-level")) genState.opts.level = g("gen-level") || "intermediate";
+  if (document.getElementById("gen-fin")) genState.opts.finisher = g("gen-fin") || "cardio";
+}
+
+function renderGeneratorModal() {
+  const body = document.getElementById("gen-modal-body");
+  if (!body) return;
+  const o = genState.opts;
+
+  if (genState.step === "preview" && genState.draft) {
+    const p = genState.draft;
+    const sessHtml = p.sessions.map((s, sIdx) => `
+      <div style="padding:10px 12px;border:1px solid var(--border-subtle);border-radius:var(--radius-md);background:var(--bg-canvas)">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
+          <strong style="font-size:13px;color:var(--text-primary)">${esc(s.title)}</strong>
+          <span class="mono" style="font-size:10px;color:var(--text-muted)">${esc(s.subtitle)}</span>
+        </div>
+        ${s.blocks.map((b, bIdx) => `
+          <div style="margin-top:6px;padding-left:${b.format === "superset" ? "8px" : "0"};border-left:${b.format === "superset" ? "2px solid var(--accent-fg)" : "none"}">
+            <div class="mono" style="font-size:10px;color:${b.format === "superset" ? "var(--accent-fg)" : "var(--text-muted)"};text-transform:uppercase">${b.format === "superset" ? t("fmt_superset_tag") : t("fmt_seq_tag")}</div>
+            ${b.exercises.map((ex, eIdx) => `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--border-subtle)">
+                <div style="min-width:0">
+                  <div style="font-size:12px;font-weight:500;color:var(--text-primary)">${esc(ex.base.name)}</div>
+                  <div class="mono" style="font-size:10px;color:var(--text-secondary)">${esc(ex.base.target)}</div>
+                </div>
+                <button type="button" class="btn btn-sm" data-gen-swap="1" data-sidx="${sIdx}" data-bidx="${bIdx}" data-eidx="${eIdx}" title="Swap">↻</button>
+              </div>
+            `).join("")}
+          </div>
+        `).join("")}
+        ${s.metabolic ? `<div class="mono" style="margin-top:6px;font-size:10px;color:var(--text-secondary)">+ ${esc(s.metabolic.title)}</div>` : ""}
+      </div>
+    `).join("");
+
+    body.innerHTML = `
+      <div>
+        <div style="font-weight:600;font-size:15px;color:var(--text-primary)">${esc(p.title)}</div>
+        <div class="hint" style="margin-top:2px">${esc(p.subtitle)}</div>
+        <div class="hint" style="margin-top:4px;color:var(--accent-fg)">${t("gen_swap_hint")}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow-y:auto;padding-right:2px">
+        ${sessHtml}
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn" data-gen-back="1">${t("gen_back_opts")}</button>
+        <button type="button" class="btn" data-gen-reroll="1">↻ ${t("gen_reroll")}</button>
+        <button type="button" class="btn btn-primary" data-gen-save="1" style="flex:1">${t("gen_save_start")}</button>
+      </div>
+    `;
+    return;
+  }
+
+  body.innerHTML = `
+    <div>
+      <label class="field-label" for="gen-title">${t("gen_name_lbl")}</label>
+      <input id="gen-title" type="text" class="field-input text-mode" value="${esc(o.title)}" placeholder="${t("gen_name_ph")}" />
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div>
+        <label class="field-label" for="gen-days">${t("gen_days")}</label>
+        <select id="gen-days" class="field-select">
+          ${[2, 3, 4, 5].map(n => `<option value="${n}" ${o.days === n ? "selected" : ""}>${n}</option>`).join("")}
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="gen-weeks">${t("gen_weeks")}</label>
+        <select id="gen-weeks" class="field-select">
+          ${[4, 6, 8, 12].map(n => `<option value="${n}" ${o.weeks === n ? "selected" : ""}>${n} ${t("weeks_short")}</option>`).join("")}
+        </select>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div>
+        <label class="field-label" for="gen-split">${t("gen_split")}</label>
+        <select id="gen-split" class="field-select">
+          <option value="full" ${o.split === "full" ? "selected" : ""}>${t("gen_split_full")}</option>
+          <option value="upper_lower" ${o.split === "upper_lower" ? "selected" : ""}>${t("gen_split_ul")}</option>
+          <option value="ppl" ${o.split === "ppl" ? "selected" : ""}>${t("gen_split_ppl")}</option>
+          <option value="runner" ${o.split === "runner" ? "selected" : ""}>${t("gen_split_runner")}</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="gen-equip">${t("gen_equip")}</label>
+        <select id="gen-equip" class="field-select">
+          <option value="gym" ${o.equipment === "gym" ? "selected" : ""}>${t("gen_eq_gym")}</option>
+          <option value="home" ${o.equipment === "home" ? "selected" : ""}>${t("gen_eq_home")}</option>
+          <option value="kb" ${o.equipment === "kb" ? "selected" : ""}>${t("gen_eq_kb")}</option>
+          <option value="bw" ${o.equipment === "bw" ? "selected" : ""}>${t("gen_eq_bw")}</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div>
+        <label class="field-label" for="gen-goal">${t("gen_goal")}</label>
+        <select id="gen-goal" class="field-select">
+          <option value="strength" ${o.goal === "strength" ? "selected" : ""}>${t("gen_goal_str")}</option>
+          <option value="hypertrophy" ${o.goal === "hypertrophy" ? "selected" : ""}>${t("gen_goal_hyp")}</option>
+          <option value="density" ${o.goal === "density" ? "selected" : ""}>${t("gen_goal_den")}</option>
+          <option value="runner" ${o.goal === "runner" ? "selected" : ""}>${t("gen_goal_run")}</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="gen-level">${t("gen_level")}</label>
+        <select id="gen-level" class="field-select">
+          <option value="beginner" ${o.level === "beginner" ? "selected" : ""}>${t("gen_lvl_beg")}</option>
+          <option value="intermediate" ${o.level === "intermediate" ? "selected" : ""}>${t("gen_lvl_int")}</option>
+          <option value="advanced" ${o.level === "advanced" ? "selected" : ""}>${t("gen_lvl_adv")}</option>
+        </select>
+      </div>
+    </div>
+    <div>
+      <label class="field-label" for="gen-fin">${t("gen_fin")}</label>
+      <select id="gen-fin" class="field-select">
+        <option value="cardio" ${o.finisher === "cardio" ? "selected" : ""}>${t("gen_fin_cardio")}</option>
+        <option value="metabolic" ${o.finisher === "metabolic" ? "selected" : ""}>${t("gen_fin_met")}</option>
+        <option value="core" ${o.finisher === "core" ? "selected" : ""}>${t("gen_fin_core")}</option>
+        <option value="none" ${o.finisher === "none" ? "selected" : ""}>${t("gen_fin_none")}</option>
+      </select>
+    </div>
+    <button type="button" class="btn btn-primary" data-gen-preview="1" style="width:100%;padding:10px">${t("gen_preview_btn")}</button>
+  `;
+}
+
 // ------------------------------------------------------------------ Events
 function bindEvents() {
+  document.getElementById("btn-close-gen").innerHTML = ICONS.close;
+  document.getElementById("btn-close-gen").addEventListener("click", () => {
+    document.getElementById("generator-modal").classList.add("hidden");
+  });
+  document.getElementById("generator-modal").addEventListener("click", (e) => {
+    if (e.target.id === "generator-modal") document.getElementById("generator-modal").classList.add("hidden");
+  });
   document.getElementById("btn-close-svg").innerHTML = ICONS.close;
   document.getElementById("btn-close-svg").addEventListener("click", () => {
     document.getElementById("svg-modal").classList.add("hidden");
@@ -1265,6 +1426,104 @@ function bindEvents() {
     const openProgBtn = e.target.closest("[data-open-program]");
     if (openProgBtn) {
       await selectProgram(openProgBtn.dataset.openProgram, true);
+      return;
+    }
+
+    if (e.target.closest("[data-open-generator]")) {
+      openGeneratorModal();
+      return;
+    }
+
+    if (e.target.closest("[data-gen-preview]")) {
+      readGenFormIntoState();
+      genState.seed = 0;
+      genState.draft = generateProgram(genState.opts, getLang(), genState.seed);
+      genState.step = "preview";
+      renderGeneratorModal();
+      return;
+    }
+
+    if (e.target.closest("[data-gen-reroll]")) {
+      genState.seed += 1;
+      genState.draft = generateProgram(genState.opts, getLang(), genState.seed);
+      renderGeneratorModal();
+      return;
+    }
+
+    if (e.target.closest("[data-gen-back]")) {
+      genState.step = "form";
+      renderGeneratorModal();
+      return;
+    }
+
+    const swapBtn = e.target.closest("[data-gen-swap]");
+    if (swapBtn && genState.draft) {
+      const sIdx = parseInt(swapBtn.dataset.sidx, 10);
+      const bIdx = parseInt(swapBtn.dataset.bidx, 10);
+      const eIdx = parseInt(swapBtn.dataset.eidx, 10);
+      const ex = genState.draft.sessions[sIdx]?.blocks[bIdx]?.exercises[eIdx];
+      if (ex && ex.pattern) {
+        const cands = getSwapCandidates(ex.pattern, genState.opts.equipment, ex.libId);
+        if (cands.length) {
+          const next = cands[Math.floor(Math.random() * cands.length)];
+          const lang = getLang();
+          const loc = next[lang] || next.it;
+          const cues = [...loc.cues];
+          let advNote = "";
+          if (genState.opts.level === "advanced" && next.adv) {
+            advNote = next.adv[lang] || next.adv.it;
+            cues.push((lang === "fr" ? "Technique avancée : " : "Tecnica avanzata: ") + advNote);
+          }
+          ex.libId = next.id;
+          ex.base.name = loc.name + (advNote && genState.opts.goal !== "strength" ? ` · ${advNote}` : "");
+          ex.base.svg = next.svg;
+          ex.base.cues = cues;
+          renderGeneratorModal();
+        }
+      }
+      return;
+    }
+
+    if (e.target.closest("[data-gen-save]") && genState.draft) {
+      const prog = genState.draft;
+      allData.customPrograms = (allData.customPrograms || []).filter(p => p.id !== prog.id);
+      allData.customPrograms.push(prog);
+      programCache[`${getLang()}:${prog.id}`] = prog;
+      programCache[prog.id] = prog;
+      catalog.push({
+        id: prog.id,
+        category: "custom",
+        title: prog.title,
+        subtitle: prog.subtitle,
+        weeks: prog.weeks,
+        sessionsPerWeek: prog.sessionsPerWeek,
+        custom: true
+      });
+      startProgramCycle(allData, prog, prog.weeks, false);
+      currentProgram = prog;
+      persist();
+      timer.setProgramPresets(prog.timer);
+      document.getElementById("generator-modal").classList.add("hidden");
+      setView("workout");
+      showToast(t("gen_created"));
+      return;
+    }
+
+    const delCustomBtn = e.target.closest("[data-del-custom]");
+    if (delCustomBtn) {
+      const id = delCustomBtn.dataset.delCustom;
+      allData.customPrograms = (allData.customPrograms || []).filter(p => p.id !== id);
+      catalog = catalog.filter(c => c.id !== id);
+      delete programCache[id];
+      delete programCache[`it:${id}`];
+      delete programCache[`fr:${id}`];
+      if (currentProgram && currentProgram.id === id) {
+        currentProgram = null;
+        allData.activeProgramId = catalog[0]?.id || null;
+        if (allData.activeProgramId) selectProgram(allData.activeProgramId, false);
+      }
+      persist();
+      render();
       return;
     }
 

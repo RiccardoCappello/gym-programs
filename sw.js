@@ -1,4 +1,4 @@
-const CACHE = "carlomartello-84bb094a9c";
+const CACHE = "carlomartello-527ca67707";
 const ASSETS = [
   "./",
   "./index.html",
@@ -9,6 +9,7 @@ const ASSETS = [
   "./icon-512.png",
   "./apple-touch-icon.png",
   "./js/app.js",
+  "./js/generator.js",
   "./js/i18n.js",
   "./js/store.js",
   "./js/svgs.js",

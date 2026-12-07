@@ -1526,3 +1526,39 @@ input[type="number"] {
   color: var(--text-secondary);
   margin: 0;
 }
+
+/* Block Execution Format (Superset / Triset / In sequenza) */
+.surface.is-grouped {
+  border-left: 2px solid var(--accent-fg);
+}
+
+.block-format {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  font-weight: 500;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  color: var(--text-secondary);
+}
+
+.block-format.grouped {
+  border-color: var(--accent-fg);
+  background: var(--accent-subtle);
+  color: var(--text-primary);
+}
+
+.block-format strong {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.block-format.grouped strong {
+  color: var(--accent-fg);
+}

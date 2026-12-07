@@ -287,6 +287,20 @@ function renderWorkoutView(prog, pState) {
   return headerHtml + bodyHtml;
 }
 
+function getBlockFormatInfo(block) {
+  const n = (block.exercises || []).length;
+  if (n <= 1) return null;
+  const raw = (block.format || "").toLowerCase();
+  const text = `${block.name || ""} ${block.location || ""}`.toLowerCase();
+  if (raw === "triset" || raw === "circuit" || /triset|circuit/.test(text)) {
+    return { grouped: true, tag: "TRISET", hint: "Esegui gli esercizi di fila, poi recupera" };
+  }
+  if (raw === "superset" || /superset|super-set|\bpair\b/.test(text)) {
+    return { grouped: true, tag: "SUPERSET", hint: "Alterna 1 serie per esercizio, poi recupera" };
+  }
+  return { grouped: false, tag: "IN SEQUENZA", hint: "Finisci tutte le serie di un esercizio, poi passa al successivo" };
+}
+
 function renderStrengthSession(prog, pState, sess) {
   const wk = pState.weeks[pState.currentWeek];
   const data = wk.sessions[sess.id];
@@ -348,10 +362,14 @@ function renderStrengthSession(prog, pState, sess) {
     html += `<div class="section-label" style="margin:0 4px -10px"><span class="accent">${stepNum++}. Blocchi Forza</span></div>`;
     let exCounter = 1;
     for (const block of sess.blocks) {
+      const fmt = getBlockFormatInfo(block);
       html += `
-        <section class="surface">
+        <section class="surface ${fmt?.grouped ? "is-grouped" : ""}">
           <div class="block-head">
-            <h3 class="block-title">${esc(block.name)}</h3>
+            <div>
+              <h3 class="block-title">${esc(block.name)}</h3>
+              ${fmt ? `<div class="block-format ${fmt.grouped ? "grouped" : ""}"><strong>${fmt.tag}</strong><span>${fmt.hint}</span></div>` : ""}
+            </div>
             ${block.location ? `<span class="block-loc">${esc(block.location)}</span>` : ""}
           </div>
           <div>

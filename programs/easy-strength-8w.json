@@ -1,0 +1,130 @@
+{
+  "id": "easy-strength-8w",
+  "title": "Easy Strength · 40-Workout",
+  "subtitle": "8 Settimane · 5 Giorni / Settimana · Forza Neurale (Regola del 10)",
+  "weeks": 8,
+  "hasSteps": false,
+  "phases": [
+    { "id": 1, "name": "Blocco 1 (S1–S2) · Base 55–60% 1RM", "weeks": [1, 2], "rir": "4–5 (RPE 5–6)", "rest": "60–120\"", "mode": "base" },
+    { "id": 2, "name": "Blocco 2 (S3–S4) · Same, but different", "weeks": [3, 4], "rir": "4–5 (RPE 5–6)", "rest": "60–120\"", "mode": "base" },
+    { "id": 3, "name": "Blocco 3 (S5–S6) · +2,5/5 kg se facile", "weeks": [5, 6], "rir": "4–5 (RPE 5–6)", "rest": "60–120\"", "mode": "base" },
+    { "id": 4, "name": "Blocco 4 (S7–S8) · Picco neurale & Test", "weeks": [7, 8], "rir": "Test 5-3-2", "rest": "90–180\"", "mode": "base" }
+  ],
+  "timer": {
+    "restPresets": [60, 90, 120, 180],
+    "intervals": []
+  },
+  "sessions": [
+    {
+      "id": "D1",
+      "tabLabel": "Lun",
+      "type": "strength",
+      "title": "Lunedì · 2 × 5 (Base)",
+      "subtitle": "Giorno 1 (dispari) / Giorno 6 (pari) · Carico facile RPE 5–6",
+      "blocks": [
+        {
+          "id": "ES_D1",
+          "name": "I 5 Movimenti · Schema 2 × 5",
+          "location": "15–25 min · Mai a cedimento",
+          "exercises": [
+            { "id": "D1_PUSH", "sets": 2, "base": { "name": "Spinta (Military / Panca piana o inclinata)", "target": "2 × 5", "tempo": "Veloce & pulito", "svg": "bench_press", "cues": ["Carico facile RPE 5–6 (come una seconda serie di riscaldamento).", "Sett. pari: aumenta leggermente solo se sembra leggerissimo."] } },
+            { "id": "D1_PULL", "sets": 2, "base": { "name": "Tirata (Trazioni / Rematore)", "target": "2 × 5", "tempo": "Pulito", "svg": "pullup", "cues": ["Trazioni (Pull-up / Chin-up) o Rematore bilanciere/KB.", "Zero fatica residua."] } },
+            { "id": "D1_HINGE", "sets": 2, "base": { "name": "Hinge (Stacco / Trap Bar o KB Swing)", "target": "2 × 5 (o 25–50 Swing)", "tempo": "Esplosivo", "svg": "rdl_base", "cues": ["Stacco da terra / Trap Bar 2×5 oppure KB Swing 25–50 rep leggere (eccezione alla regola del 10)."] } },
+            { "id": "D1_SQUAT", "sets": 2, "base": { "name": "Squat (Front / Goblet / Back Squat)", "target": "2 × 5", "tempo": "Controllato", "svg": "goblet_base", "cues": ["Tecnica impeccabile in ogni ripetizione."] } },
+            { "id": "D1_CARRY", "sets": 2, "base": { "name": "Loaded Carry / Core (Farmer / Suitcase / Ab Wheel)", "target": "1–2 × 20–40 m / 5–10", "tempo": "Controllato", "svg": "carry", "cues": ["Farmer's Walk, Suitcase Carry (1–2 tratti 20–40 m) oppure Ab Wheel (1×5–10 controllate)."] } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "tabLabel": "Mar",
+      "type": "strength",
+      "title": "Martedì · 2×5 (dispari) / 6×1 (pari)",
+      "subtitle": "Giorno 2: 2×5 esplosivo · Giorno 7 (sett. pari): 6×1 singole progressive",
+      "blocks": [
+        {
+          "id": "ES_D2",
+          "name": "I 5 Movimenti · Base 2×5 · Upgrade 6×1",
+          "location": "Sett. dispari = Base · Sett. pari = Upgrade",
+          "exercises": [
+            { "id": "D2_PUSH", "sets": 3, "base": { "name": "Spinta (2 × 5 esplosivo)", "target": "2 × 5", "tempo": "Esplosivo", "svg": "bench_press", "cues": ["Stesso carico di Lunedì: esecuzione esplosiva e identica in ogni rep."] }, "upgrade": { "name": "Spinta (6 × 1 singole a salire)", "target": "6 × 1", "tempo": "Neurale", "svg": "bench_press", "cues": ["6 singole progressive per attivazione neurale, mai tirate al limite."] } },
+            { "id": "D2_PULL", "sets": 3, "base": { "name": "Tirata (2 × 5 esplosivo)", "target": "2 × 5", "tempo": "Esplosivo", "svg": "pullup", "cues": ["Ripetizioni secche e tecnicamente identiche."] }, "upgrade": { "name": "Tirata (6 × 1 singole a salire)", "target": "6 × 1", "tempo": "Neurale", "svg": "pullup", "cues": ["Singole progressive pulite, mai sporche."] } },
+            { "id": "D2_HINGE", "sets": 3, "base": { "name": "Hinge (2 × 5 o KB Swing)", "target": "2 × 5", "tempo": "Esplosivo", "svg": "rdl_base", "cues": ["Stesso carico di Lunedì con massima velocità."] }, "upgrade": { "name": "Hinge (6 × 1 singole a salire)", "target": "6 × 1", "tempo": "Neurale", "svg": "rdl_base", "cues": ["6 singole progressive pulite e veloci."] } },
+            { "id": "D2_SQUAT", "sets": 3, "base": { "name": "Squat (2 × 5 esplosivo)", "target": "2 × 5", "tempo": "Esplosivo", "svg": "goblet_base", "cues": ["Ogni ripetizione veloce e controllata."] }, "upgrade": { "name": "Squat (6 × 1 singole a salire)", "target": "6 × 1", "tempo": "Neurale", "svg": "goblet_base", "cues": ["Attivazione neurale con singole facili a salire."] } },
+            { "id": "D2_CARRY", "sets": 2, "base": { "name": "Loaded Carry / Core", "target": "1–2 tratti / 5–10", "tempo": "Controllato", "svg": "carry", "cues": ["Farmer / Suitcase Carry 20–40 m o Ab Wheel."] } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "tabLabel": "Mer",
+      "type": "strength",
+      "title": "Mercoledì · 5-3-2 (dispari) / 1×10 (pari)",
+      "subtitle": "Giorno 3: Test day 5-3-2 · Giorno 8 (sett. pari): Scarico tonico 1×10 (~40% 1RM)",
+      "blocks": [
+        {
+          "id": "ES_D3",
+          "name": "I 5 Movimenti · Base 5-3-2 · Upgrade 1×10",
+          "location": "Sett. dispari = Test 5-3-2 · Sett. pari = Scarico 1×10",
+          "exercises": [
+            { "id": "D3_PUSH", "sets": 3, "base": { "name": "Spinta · Test 5-3-2", "target": "5 / 3 / 2", "tempo": "A salire", "svg": "bench_press", "cues": ["5 rep col peso del 2×5, aggiungi peso per 3 rep, aggiungi peso per 2 rep."] }, "upgrade": { "name": "Spinta · Giorno tonico 1 × 10", "target": "1 × 10 (~40%)", "tempo": "Leggerissimo", "svg": "bench_press", "cues": ["1 serie leggerissima (~40% 1RM) per recuperare."] } },
+            { "id": "D3_PULL", "sets": 3, "base": { "name": "Tirata · Test 5-3-2", "target": "5 / 3 / 2", "tempo": "A salire", "svg": "pullup", "cues": ["5 rep base, aggiungi peso per 3, aggiungi peso per 2."] }, "upgrade": { "name": "Tirata · Giorno tonico 1 × 10", "target": "1 × 10 (~40%)", "tempo": "Leggerissimo", "svg": "pullup", "cues": ["Recupero attivo leggero."] } },
+            { "id": "D3_HINGE", "sets": 3, "base": { "name": "Hinge · Test 5-3-2", "target": "5 / 3 / 2", "tempo": "A salire", "svg": "rdl_base", "cues": ["Se la doppia sale veloce, è il segnale per aumentare il carico base nel blocco successivo."] }, "upgrade": { "name": "Hinge · Giorno tonico 1 × 10", "target": "1 × 10 (~40%)", "tempo": "Leggerissimo", "svg": "rdl_base", "cues": ["1 serie leggera per flusso sanguigno e recupero."] } },
+            { "id": "D3_SQUAT", "sets": 3, "base": { "name": "Squat · Test 5-3-2", "target": "5 / 3 / 2", "tempo": "A salire", "svg": "goblet_base", "cues": ["5 rep base, 3 medio, 2 pesante ma sempre pulito."] }, "upgrade": { "name": "Squat · Giorno tonico 1 × 10", "target": "1 × 10 (~40%)", "tempo": "Leggerissimo", "svg": "goblet_base", "cues": ["Leggerissimo, zero fatica."] } },
+            { "id": "D3_CARRY", "sets": 2, "base": { "name": "Loaded Carry / Core", "target": "1–2 tratti / 5–10", "tempo": "Controllato", "svg": "carry", "cues": ["Farmer / Suitcase Carry o Ab Wheel."] } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "tabLabel": "Gio",
+      "type": "strength",
+      "title": "Giovedì · 2 × 5 (Base)",
+      "subtitle": "Giorno 4 (dispari) / Giorno 9 (pari) · Ritorno al carico base",
+      "blocks": [
+        {
+          "id": "ES_D4",
+          "name": "I 5 Movimenti · Schema 2 × 5",
+          "location": "Ritorno al carico base della settimana",
+          "exercises": [
+            { "id": "D4_PUSH", "sets": 2, "base": { "name": "Spinta", "target": "2 × 5", "tempo": "Pulito", "svg": "bench_press", "cues": ["Ritorno al carico base della settimana, tecnica impeccabile."] } },
+            { "id": "D4_PULL", "sets": 2, "base": { "name": "Tirata", "target": "2 × 5", "tempo": "Pulito", "svg": "pullup", "cues": ["Ritorno al carico base."] } },
+            { "id": "D4_HINGE", "sets": 2, "base": { "name": "Hinge", "target": "2 × 5 (o Swing)", "tempo": "Pulito", "svg": "rdl_base", "cues": ["Ritorno al carico base."] } },
+            { "id": "D4_SQUAT", "sets": 2, "base": { "name": "Squat", "target": "2 × 5", "tempo": "Pulito", "svg": "goblet_base", "cues": ["Ritorno al carico base."] } },
+            { "id": "D4_CARRY", "sets": 2, "base": { "name": "Loaded Carry / Core", "target": "1–2 tratti / 5–10", "tempo": "Controllato", "svg": "carry", "cues": ["Farmer / Suitcase Carry o Ab Wheel."] } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D5",
+      "tabLabel": "Ven",
+      "type": "strength",
+      "title": "Venerdì · 2×5 (dispari) / 5-3-2 (pari)",
+      "subtitle": "Giorno 5: 2×5 pulito · Giorno 10 (sett. pari): Test day finale del blocco 5-3-2",
+      "blocks": [
+        {
+          "id": "ES_D5",
+          "name": "I 5 Movimenti · Base 2×5 · Upgrade 5-3-2 Test",
+          "location": "Sett. dispari = 2×5 · Sett. pari = Test finale blocco",
+          "exercises": [
+            { "id": "D5_PUSH", "sets": 3, "base": { "name": "Spinta (2 × 5 base)", "target": "2 × 5", "tempo": "Pulito", "svg": "bench_press", "cues": ["Carico base, tecnica pulita e zero fatica residua."] }, "upgrade": { "name": "Spinta · Test finale blocco 5-3-2", "target": "5 / 3 / 2", "tempo": "Test", "svg": "bench_press", "cues": ["Verifica i progressi prima del blocco successivo!"] } },
+            { "id": "D5_PULL", "sets": 3, "base": { "name": "Tirata (2 × 5 base)", "target": "2 × 5", "tempo": "Pulito", "svg": "pullup", "cues": ["Carico base pulito."] }, "upgrade": { "name": "Tirata · Test finale blocco 5-3-2", "target": "5 / 3 / 2", "tempo": "Test", "svg": "pullup", "cues": ["Test 5-3-2 a fine blocco di 2 settimane."] } },
+            { "id": "D5_HINGE", "sets": 3, "base": { "name": "Hinge (2 × 5 base)", "target": "2 × 5", "tempo": "Pulito", "svg": "rdl_base", "cues": ["Carico base pulito."] }, "upgrade": { "name": "Hinge · Test finale blocco 5-3-2", "target": "5 / 3 / 2", "tempo": "Test", "svg": "rdl_base", "cues": ["Test 5-3-2 prima del blocco successivo."] } },
+            { "id": "D5_SQUAT", "sets": 3, "base": { "name": "Squat (2 × 5 base)", "target": "2 × 5", "tempo": "Pulito", "svg": "goblet_base", "cues": ["Carico base pulito."] }, "upgrade": { "name": "Squat · Test finale blocco 5-3-2", "target": "5 / 3 / 2", "tempo": "Test", "svg": "goblet_base", "cues": ["Test 5-3-2 prima del blocco successivo."] } },
+            { "id": "D5_CARRY", "sets": 2, "base": { "name": "Loaded Carry / Core", "target": "1–2 tratti / 5–10", "tempo": "Controllato", "svg": "carry", "cues": ["Farmer / Suitcase Carry o Ab Wheel."] } }
+          ]
+        }
+      ]
+    }
+  ],
+  "rules": [
+    { "title": "1. La Regola del 10", "body": "Massimo 10 ripetizioni totali per esercizio a seduta (eccetto KB Swing: 25–50 rep leggere), eseguite con velocità e precisione senza mai avvicinarsi al cedimento." },
+    { "title": "2. Onda di 2 settimane (× 4 blocchi)", "body": "Sett. dispari: 2×5 · 2×5 · 5-3-2 · 2×5 · 2×5. Sett. pari: 2×5 · 6×1 · 1×10 (40%) · 2×5 · 5-3-2." },
+    { "title": "3. Come aumentare il carico", "body": "Parti ~55–60% 1RM sul 2×5. Aggiungi +2,5 o +5 kg solo quando la doppia del 5-3-2 sale veloce e il 2×5 ti sembra quasi banale." },
+    { "title": "4. Same, but different & 3–4 giorni", "body": "Puoi variare angolo/attrezzo all'inizio di un nuovo blocco (S3, S5, S7). Se 5 gg/sett sono troppi, mantieni la sequenza dei 10 giorni distribuendola su più settimane fino a 40 sedute." }
+  ]
+}

@@ -26,6 +26,24 @@
       "weeks": 12,
       "sessionsPerWeek": 3,
       "tags": ["Running", "Palestra", "3 Giorni", "Upper"]
+    },
+    {
+      "id": "armor-building-8w",
+      "file": "programs/armor-building-8w.json",
+      "title": "Armor Building Formula (ABF)",
+      "subtitle": "8 Settimane · 3 Giorni / Settimana · Metodo Dan John (2 KB)",
+      "weeks": 8,
+      "sessionsPerWeek": 3,
+      "tags": ["Dan John", "Kettlebell", "EMOM", "Ipertrofia"]
+    },
+    {
+      "id": "easy-strength-8w",
+      "file": "programs/easy-strength-8w.json",
+      "title": "Easy Strength · 40-Workout",
+      "subtitle": "8 Settimane · 5 Giorni / Settimana · Forza Neurale (Regola del 10)",
+      "weeks": 8,
+      "sessionsPerWeek": 5,
+      "tags": ["Dan John", "Forza", "5 Giorni", "Neurale"]
     }
   ]
 }

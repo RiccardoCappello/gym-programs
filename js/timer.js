@@ -157,6 +157,7 @@ export class GymTimer {
 
     // Phase ended (handle catch-up if screen was locked across multiple phases)
     playBeep(1046, 0.25);
+    try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch {}
 
     if (this.state.mode === "rest") {
       this.stop();
@@ -222,8 +223,19 @@ export class GymTimer {
     const drawer = document.getElementById("timer-drawer");
     const tabRest = document.getElementById("tab-timer-rest");
     const tabEmom = document.getElementById("tab-timer-emom");
+    const tabPlates = document.getElementById("tab-timer-plates");
     const panelRest = document.getElementById("panel-timer-rest");
     const panelEmom = document.getElementById("panel-timer-emom");
+    const panelPlates = document.getElementById("panel-timer-plates");
+
+    const showTab = (which) => {
+      panelRest?.classList.toggle("hidden", which !== "rest");
+      panelEmom?.classList.toggle("hidden", which !== "emom");
+      panelPlates?.classList.toggle("hidden", which !== "plates");
+      tabRest?.classList.toggle("btn-primary", which === "rest");
+      tabEmom?.classList.toggle("btn-primary", which === "emom");
+      tabPlates?.classList.toggle("btn-primary", which === "plates");
+    };
 
     document.getElementById("btn-expand-timer")?.addEventListener("click", () => {
       drawer.classList.toggle("hidden");
@@ -241,19 +253,41 @@ export class GymTimer {
       });
     }
 
-    tabRest?.addEventListener("click", () => {
-      panelRest.classList.remove("hidden");
-      panelEmom.classList.add("hidden");
-      tabRest.classList.add("btn-primary");
-      tabEmom.classList.remove("btn-primary");
-    });
+    tabRest?.addEventListener("click", () => showTab("rest"));
+    tabEmom?.addEventListener("click", () => showTab("emom"));
+    tabPlates?.addEventListener("click", () => showTab("plates"));
 
-    tabEmom?.addEventListener("click", () => {
-      panelEmom.classList.remove("hidden");
-      panelRest.classList.add("hidden");
-      tabEmom.classList.add("btn-primary");
-      tabRest.classList.remove("btn-primary");
-    });
+    // Plate calculator
+    const updatePlates = () => {
+      const total = parseFloat(document.getElementById("plate-total")?.value);
+      const bar = parseFloat(document.getElementById("plate-bar")?.value) || 20;
+      const out = document.getElementById("plate-result");
+      if (!out) return;
+      if (isNaN(total) || total <= 0) {
+        out.textContent = "Inserisci il peso totale (kg).";
+        return;
+      }
+      if (total <= bar) {
+        out.textContent = `Solo bilanciere (${bar} kg).`;
+        return;
+      }
+      let perSide = Math.round(((total - bar) / 2) * 100) / 100;
+      const plates = [25, 20, 15, 10, 5, 2.5, 1.25];
+      const used = [];
+      for (const p of plates) {
+        while (perSide >= p - 0.001) {
+          used.push(p);
+          perSide = Math.round((perSide - p) * 100) / 100;
+        }
+      }
+      const list = used.length ? used.join(" + ") + " kg" : "–";
+      out.textContent = perSide > 0.01
+        ? `Per lato: ${list} (resto ${perSide} kg)`
+        : `Per lato: ${list}`;
+    };
+    document.getElementById("plate-total")?.addEventListener("input", updatePlates);
+    document.getElementById("plate-bar")?.addEventListener("change", updatePlates);
+    updatePlates();
 
     drawer?.addEventListener("click", (e) => {
       const rBtn = e.target.closest("[data-rest]");

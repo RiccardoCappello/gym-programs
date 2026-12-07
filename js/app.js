@@ -251,6 +251,13 @@ function renderWorkoutView(prog, pState) {
         <button type="button" class="btn btn-sm" data-action="open-guide" title="Guida e regole del programma" aria-label="Guida">${ICONS.info}</button>
         <button type="button" class="btn btn-sm" data-action="share-whatsapp" title="Copia riepilogo WhatsApp" aria-label="Condividi">${ICONS.share}</button>
       </div>
+
+      ${(sessions.length && sessions.every(s => wk.sessions[s.id]?.completed) && w < nWeeks) ? `
+        <div class="phase-line" style="margin-top:0;border-color:var(--status-done)">
+          <span style="color:var(--status-done);font-weight:600;font-size:12px">Settimana ${w} completata</span>
+          <button type="button" class="btn btn-sm btn-primary" data-week="${w + 1}">Passa a S${w + 1} ${ICONS.chevronRight}</button>
+        </div>
+      ` : ""}
     </section>
   `;
 
@@ -273,6 +280,10 @@ function renderStrengthSession(prog, pState, sess) {
   const canCopySess = hasPrevWeekSessionData(pState, pState.currentWeek, sess.id);
   let stepNum = 1;
 
+  const durText = data.durationMin
+    ? `${data.durationMin} min`
+    : (data.startedAt && !data.completed ? `${Math.max(1, Math.round((Date.now() - data.startedAt) / 60000))} min` : "");
+
   let html = `
     <section class="surface session-head">
       <div>
@@ -281,7 +292,7 @@ function renderStrengthSession(prog, pState, sess) {
       </div>
       <div class="session-kpis" style="flex-wrap:wrap">
         <div style="text-align:right">
-          <div class="kpi-mini-label">Tonnellaggio</div>
+          <div class="kpi-mini-label">Tonnellaggio${durText ? ` · ${durText}` : ""}</div>
           <div class="kpi-mini-val" id="live-tonnage">${tonnage.toLocaleString("it-IT")} kg</div>
         </div>
         ${canCopySess ? `
@@ -384,7 +395,11 @@ function renderStrengthSession(prog, pState, sess) {
                       </div>
                     `).join("")}
                   </div>
-                  <input type="text" class="field-input text-mode" style="margin-top:8px;font-size:12px;padding:6px 10px" placeholder="Nota / variante (es. Panca inclinata, Piano B...)" value="${esc(exState.note || "")}" data-ex-note="1" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}" />
+                  <div style="display:flex;align-items:center;gap:8px;margin-top:8px">
+                    <input type="text" class="field-input text-mode" style="flex:1;font-size:12px;padding:6px 10px" placeholder="Nota / variante (es. Panca inclinata, Piano B...)" value="${esc(exState.note || "")}" data-ex-note="1" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}" />
+                    <button type="button" class="btn btn-sm" data-add-set="1" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}" title="Aggiungi una serie">+ Serie</button>
+                    ${exState.sets.length > 1 ? `<button type="button" class="btn btn-sm" data-rem-set="1" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}" title="Rimuovi ultima serie">−</button>` : ""}
+                  </div>
                 </div>
               `;
             }).join("")}
@@ -957,7 +972,8 @@ function buildWhatsAppSummary() {
     const done = sObj?.completed ? "Completata" : "In corso";
     if (s.type === "strength") {
       const ton = calcSessionTonnage(wk, s.id);
-      lines.push(`- ${s.tabLabel}: ${done}${ton ? ` (${ton.toLocaleString("it-IT")} kg)` : ""}`);
+      const dur = sObj?.durationMin ? ` · ${sObj.durationMin} min` : "";
+      lines.push(`- ${s.tabLabel}: ${done}${ton ? ` (${ton.toLocaleString("it-IT")} kg${dur})` : (dur ? ` (${sObj.durationMin} min)` : "")}`);
     } else {
       lines.push(`- ${s.tabLabel}: ${done}${sObj?.duration ? ` (${sObj.duration} min)` : ""}`);
     }
@@ -1148,12 +1164,37 @@ function bindEvents() {
       return;
     }
 
+    const addSetBtn = e.target.closest("[data-add-set]");
+    if (addSetBtn && currentProgram) {
+      const pState = ensureProgramState(allData, currentProgram);
+      const sets = pState.weeks[pState.currentWeek].sessions[addSetBtn.dataset.sess].exercises[addSetBtn.dataset.ex].sets;
+      const last = sets[sets.length - 1] || { kg: "", reps: "", rir: "" };
+      sets.push({ kg: last.kg, reps: last.reps, rir: last.rir, done: false });
+      persist();
+      render();
+      return;
+    }
+
+    const remSetBtn = e.target.closest("[data-rem-set]");
+    if (remSetBtn && currentProgram) {
+      const pState = ensureProgramState(allData, currentProgram);
+      const sets = pState.weeks[pState.currentWeek].sessions[remSetBtn.dataset.sess].exercises[remSetBtn.dataset.ex].sets;
+      if (sets.length > 1) {
+        sets.pop();
+        persist();
+        render();
+      }
+      return;
+    }
+
     const setDoneBtn = e.target.closest("[data-set-done]");
     if (setDoneBtn && currentProgram) {
       const pState = ensureProgramState(allData, currentProgram);
       const { sess, ex, sidx } = setDoneBtn.dataset;
-      const s = pState.weeks[pState.currentWeek].sessions[sess].exercises[ex].sets[parseInt(sidx, 10)];
+      const sObj = pState.weeks[pState.currentWeek].sessions[sess];
+      const s = sObj.exercises[ex].sets[parseInt(sidx, 10)];
       s.done = !s.done;
+      if (s.done && !sObj.startedAt) sObj.startedAt = Date.now();
       persist();
       render();
       if (s.done && allData.settings?.autoTimer !== false) {
@@ -1210,6 +1251,10 @@ function bindEvents() {
       const pState = ensureProgramState(allData, currentProgram);
       const sObj = pState.weeks[pState.currentWeek].sessions[actionBtn.dataset.sess];
       sObj.completed = !sObj.completed;
+      if (sObj.completed && sObj.startedAt && !sObj.durationMin) {
+        const mins = Math.round((Date.now() - sObj.startedAt) / 60000);
+        if (mins >= 1 && mins <= 180) sObj.durationMin = mins;
+      }
       persist();
       render();
     } else if (act === "toggle-auto-timer") {

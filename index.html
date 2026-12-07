@@ -9,14 +9,14 @@
   <meta name="apple-mobile-web-app-title" content="GymCoach" />
   <meta name="mobile-web-app-capable" content="yes" />
   <title>GymCoach</title>
-  <link rel="manifest" href="manifest.webmanifest?v=652f0e82c8" />
+  <link rel="manifest" href="manifest.webmanifest?v=72fff27bad" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=652f0e82c8" />
+  <link rel="stylesheet" href="style.css?v=72fff27bad" />
 </head>
 <body>
 
@@ -30,11 +30,12 @@
   <div id="timer-dock" class="timer-dock hidden">
     <div id="timer-drawer" class="timer-drawer hidden">
       <div class="timer-drawer-head">
-        <div style="display:flex;gap:6px">
-          <button type="button" id="tab-timer-rest" class="btn btn-sm btn-primary">Recupero</button>
+        <div style="display:flex;gap:5px">
+          <button type="button" id="tab-timer-rest" class="btn btn-sm btn-primary">Rec</button>
           <button type="button" id="tab-timer-emom" class="btn btn-sm">EMOM</button>
+          <button type="button" id="tab-timer-plates" class="btn btn-sm">Dischi</button>
         </div>
-        <div style="display:flex;gap:6px">
+        <div style="display:flex;gap:5px">
           <button type="button" id="btn-toggle-sound" class="btn btn-sm"></button>
           <button type="button" id="btn-close-timer" class="btn btn-sm">Chiudi</button>
         </div>
@@ -44,6 +45,17 @@
       </div>
       <div id="panel-timer-emom" class="hidden">
         <div class="preset-grid-int" id="timer-int-presets"></div>
+      </div>
+      <div id="panel-timer-plates" class="hidden" style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:grid;grid-template-columns:1fr 110px;gap:8px">
+          <input id="plate-total" type="number" step="2.5" inputmode="decimal" class="field-input" value="60" placeholder="Peso totale (kg)" />
+          <select id="plate-bar" class="field-select">
+            <option value="20" selected>Bil. 20 kg</option>
+            <option value="15">Bil. 15 kg</option>
+            <option value="10">Bil. 10 kg</option>
+          </select>
+        </div>
+        <div id="plate-result" class="mono" style="font-size:12px;color:var(--text-primary)">Per lato: 20 kg</div>
       </div>
     </div>
 
@@ -136,6 +148,6 @@
   <!-- Toast -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script type="module" src="js/app.js?v=652f0e82c8"></script>
+  <script type="module" src="js/app.js?v=72fff27bad"></script>
 </body>
 </html>

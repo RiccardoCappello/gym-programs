@@ -1,5 +1,6 @@
 // GymCoach SPA — 4-Tab RunningCoach-style PWA (Allenamento · Libreria · Progressi · Impostazioni)
 import { getExerciseSvg, ICONS } from "./svgs.js";
+import { getLang, setLang, t } from "./i18n.js";
 import {
   loadAllData, saveAllData, ensureProgramState, effectiveWeeks, startProgramCycle, getPhaseForWeek,
   allExercisesFlat, calcSessionTonnage, calcWeekTonnage, calcWeekAvgSteps,
@@ -136,6 +137,38 @@ function render() {
   }
 }
 
+function applyStaticI18n() {
+  document.documentElement.lang = getLang();
+  const map = {
+    "tab-timer-rest": t("timer_rest_tab"),
+    "tab-timer-emom": t("timer_emom_tab"),
+    "tab-timer-plates": t("timer_plates_tab"),
+    "btn-close-timer": t("timer_close"),
+    "btn-timer-reset": t("timer_reset"),
+    "timer-badge": t("timer_badge_rest"),
+    "timer-substatus": t("timer_tap_preset"),
+    "btn-confirm-cycle": t("modal_cycle_confirm")
+  };
+  for (const [id, text] of Object.entries(map)) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  }
+  const startBtn = document.getElementById("btn-timer-start");
+  if (startBtn && (!timer || !timer.running)) startBtn.textContent = t("timer_start");
+  const cuesLbl = document.querySelector("#svg-modal .section-label .accent");
+  if (cuesLbl) cuesLbl.textContent = t("modal_cues_title");
+  const guideBadge = document.querySelector("#guide-modal .mono");
+  if (guideBadge) guideBadge.textContent = t("modal_guide_badge");
+  const guideTitle = document.getElementById("guide-modal-title");
+  if (guideTitle) guideTitle.textContent = t("modal_guide_title");
+  const cycleBadge = document.querySelector("#cycle-modal .mono");
+  if (cycleBadge) cycleBadge.textContent = t("modal_cycle_badge");
+  const cycleDur = document.querySelector("#cycle-modal .field-label");
+  if (cycleDur) cycleDur.textContent = t("modal_cycle_dur");
+  const cycleReset = document.querySelector("#cycle-reset-wrap .hint");
+  if (cycleReset) cycleReset.textContent = t("modal_cycle_reset");
+}
+
 function renderTopbar() {
   let rightHtml = "";
   if (currentProgram && (currentView === "workout" || currentView === "progress")) {
@@ -143,11 +176,14 @@ function renderTopbar() {
     const prog = calcProgramProgress(currentProgram, pState);
     rightHtml = `<span class="top-meta">S<strong>${pState.currentWeek}</strong>/${prog.weeks} · <strong>${prog.pct}%</strong></span>`;
   } else if (currentView === "library") {
-    rightHtml = `<span class="top-meta"><strong>${catalog.length}</strong> schede</span>`;
+    rightHtml = `<span class="top-meta"><strong>${catalog.length}</strong> ${t("meta_programs")}</span>`;
   } else {
     const cfg = loadCloudConfig();
-    rightHtml = `<span class="top-meta">${cfg?.repo ? "Cloud attivo" : "Solo locale"}</span>`;
+    rightHtml = `<span class="top-meta">${cfg?.repo ? t("meta_cloud_on") : t("meta_cloud_off")}</span>`;
   }
+
+  const lang = getLang();
+  const nextLang = lang === "it" ? "fr" : "it";
 
   document.getElementById("topbar").innerHTML = `
     <div class="wrap topbar-inner">
@@ -156,7 +192,10 @@ function renderTopbar() {
           <img src="icon.svg" alt="" class="brand-icon" />
           <span class="brand-title">Carlo Martello</span>
         </a>
-        ${rightHtml}
+        <div style="display:flex;align-items:center;gap:8px">
+          ${rightHtml}
+          <button type="button" class="btn btn-sm mono" data-set-lang="${nextLang}" title="${t("lang_label")}" style="padding:4px 7px;font-size:11px">${lang.toUpperCase()}</button>
+        </div>
       </div>
     </div>
   `;
@@ -166,10 +205,10 @@ function renderBottomTabs() {
   const nav = document.getElementById("bottom-tabs");
   if (!nav) return;
   const items = [
-    { id: "workout", label: "Allenamento", icon: ICONS.dumbbell },
-    { id: "library", label: "Libreria", icon: ICONS.library },
-    { id: "progress", label: "Progressi", icon: ICONS.progress },
-    { id: "settings", label: "Impostazioni", icon: ICONS.settings }
+    { id: "workout", label: t("nav_workout"), icon: ICONS.dumbbell },
+    { id: "library", label: t("nav_library"), icon: ICONS.library },
+    { id: "progress", label: t("nav_progress"), icon: ICONS.progress },
+    { id: "settings", label: t("nav_settings"), icon: ICONS.settings }
   ];
   nav.innerHTML = items.map(it => `
     <button type="button" class="bottom-tab ${currentView === it.id ? "on" : ""}" data-nav="${it.id}">
@@ -202,7 +241,7 @@ function renderWorkoutView(prog, pState) {
     done: !!wk.sessions[s.id]?.completed
   }));
 
-  const schedText = phase.schedule || prog.schedule || `${sessions.length} sedut${sessions.length === 1 ? "a" : "e"} a settimana`;
+  const schedText = phase.schedule || prog.schedule || (sessions.length === 1 ? t("sessions_per_week_1") : t("sessions_per_week_n", { n: sessions.length }));
 
   const weekStripHtml = weekStripOpen ? `
     <div class="week-strip no-scrollbar" style="margin-top:4px">
@@ -232,8 +271,8 @@ function renderWorkoutView(prog, pState) {
         <button type="button" class="wk-nav-btn" data-week-step="-1" ${w <= 1 ? "disabled" : ""} aria-label="Settimana precedente">${ICONS.chevLeft}</button>
         <div class="wk-pager-center">
           <span class="wk-prog-label">${esc(prog.title)}</span>
-          <button type="button" class="wk-week-btn" data-action="toggle-week-strip" title="Scegli settimana">
-            <span class="mono">Settimana ${w}/${nWeeks}</span>
+          <button type="button" class="wk-week-btn" data-action="toggle-week-strip" title="${t("week")}">
+            <span class="mono">${t("week")} ${w}/${nWeeks}</span>
             <span style="font-size:11px;color:var(--accent-fg);font-weight:500">${esc(phase.name.split("·")[0].trim())}</span>
           </button>
         </div>
@@ -251,7 +290,7 @@ function renderWorkoutView(prog, pState) {
       </div>
 
       <div class="phase-line" style="margin-top:0;color:var(--text-secondary)">
-        <span style="font-size:12px"><strong style="color:var(--text-primary)">Calendario:</strong> ${esc(schedText)}</span>
+        <span style="font-size:12px"><strong style="color:var(--text-primary)">${t("calendar")}:</strong> ${esc(schedText)}</span>
       </div>
 
       <div style="display:flex;align-items:center;gap:6px">
@@ -263,14 +302,14 @@ function renderWorkoutView(prog, pState) {
             </button>
           `).join("")}
         </div>
-        <button type="button" class="btn btn-sm" data-action="open-guide" title="Guida e regole del programma" aria-label="Guida">${ICONS.info}</button>
-        <button type="button" class="btn btn-sm" data-action="share-whatsapp" title="Copia riepilogo WhatsApp" aria-label="Condividi">${ICONS.share}</button>
+        <button type="button" class="btn btn-sm" data-action="open-guide" title="${t("modal_guide_title")}" aria-label="${t("modal_guide_title")}">${ICONS.info}</button>
+        <button type="button" class="btn btn-sm" data-action="share-whatsapp" title="WhatsApp" aria-label="WhatsApp">${ICONS.share}</button>
       </div>
 
       ${(sessions.length && sessions.every(s => wk.sessions[s.id]?.completed) && w < nWeeks) ? `
         <div class="phase-line" style="margin-top:0;border-color:var(--status-done)">
-          <span style="color:var(--status-done);font-weight:600;font-size:12px">Settimana ${w} completata</span>
-          <button type="button" class="btn btn-sm btn-primary" data-week="${w + 1}">Passa a S${w + 1} ${ICONS.chevronRight}</button>
+          <span style="color:var(--status-done);font-weight:600;font-size:12px">${t("week_done", { w })}</span>
+          <button type="button" class="btn btn-sm btn-primary" data-week="${w + 1}">${t("go_next_week", { w: w + 1 })} ${ICONS.chevronRight}</button>
         </div>
       ` : ""}
     </section>
@@ -294,12 +333,12 @@ function getBlockFormatInfo(block) {
   const raw = (block.format || "").toLowerCase();
   const text = `${block.name || ""} ${block.location || ""}`.toLowerCase();
   if (raw === "triset" || raw === "circuit" || /triset|circuit/.test(text)) {
-    return { grouped: true, tag: "TRISET", hint: "Esegui gli esercizi di fila, poi recupera" };
+    return { grouped: true, tag: t("fmt_triset_tag"), hint: t("fmt_triset_hint") };
   }
   if (raw === "superset" || /superset|super-set|\bpair\b/.test(text)) {
-    return { grouped: true, tag: "SUPERSET", hint: "Alterna 1 serie per esercizio, poi recupera" };
+    return { grouped: true, tag: t("fmt_superset_tag"), hint: t("fmt_superset_hint") };
   }
-  return { grouped: false, tag: "IN SEQUENZA", hint: "Finisci tutte le serie di un esercizio, poi passa al successivo" };
+  return { grouped: false, tag: t("fmt_seq_tag"), hint: t("fmt_seq_hint") };
 }
 
 function renderStrengthSession(prog, pState, sess) {
@@ -321,16 +360,16 @@ function renderStrengthSession(prog, pState, sess) {
       </div>
       <div class="session-kpis" style="flex-wrap:wrap">
         <div style="text-align:right">
-          <div class="kpi-mini-label">Tonnellaggio${durText ? ` · ${durText}` : ""}</div>
+          <div class="kpi-mini-label">${t("tonnage")}${durText ? ` · ${durText}` : ""}</div>
           <div class="kpi-mini-val" id="live-tonnage">${tonnage.toLocaleString("it-IT")} kg</div>
         </div>
         ${canCopySess ? `
-          <button type="button" class="btn btn-sm" data-copy-session="${esc(sess.id)}" title="Copia tutti i pesi dalla settimana precedente">
-            ${ICONS.copy}<span>Copia S${pState.currentWeek - 1}</span>
+          <button type="button" class="btn btn-sm" data-copy-session="${esc(sess.id)}" title="${t("copy_prev", { w: pState.currentWeek - 1 })}">
+            ${ICONS.copy}<span>${t("copy_prev", { w: pState.currentWeek - 1 })}</span>
           </button>
         ` : ""}
         <button type="button" class="btn ${data.completed ? "btn-done" : "btn-primary"}" data-action="toggle-session-done" data-sess="${esc(sess.id)}">
-          ${data.completed ? `${ICONS.check}<span>Completata</span>` : "Segna Completata"}
+          ${data.completed ? `${ICONS.check}<span>${t("done")}</span>` : t("mark_done")}
         </button>
       </div>
     </section>
@@ -360,7 +399,7 @@ function renderStrengthSession(prog, pState, sess) {
   }
 
   if (sess.blocks && sess.blocks.length) {
-    html += `<div class="section-label" style="margin:0 4px -10px"><span class="accent">${stepNum++}. Blocchi Forza</span></div>`;
+    html += `<div class="section-label" style="margin:0 4px -10px"><span class="accent">${stepNum++}. ${t("strength_blocks")}</span></div>`;
     let exCounter = 1;
     for (const block of sess.blocks) {
       const fmt = getBlockFormatInfo(block);
@@ -414,25 +453,25 @@ function renderStrengthSession(prog, pState, sess) {
 
                   <div class="set-table">
                     <div class="set-head">
-                      <div>Serie</div>
-                      <div>Carico (kg)</div>
-                      <div>Rip</div>
-                      <div>RIR</div>
-                      <div style="text-align:center">OK</div>
+                      <div>${t("col_set")}</div>
+                      <div>${t("col_load")}</div>
+                      <div>${t("col_reps")}</div>
+                      <div>${t("col_rir")}</div>
+                      <div style="text-align:center">${t("col_ok")}</div>
                     </div>
                     ${exState.sets.map((s, sIdx) => `
                       <div class="set-row ${s.done ? "done" : ""}">
                         <div class="set-num">#${sIdx + 1}</div>
                         <input type="number" step="0.5" inputmode="decimal" placeholder="kg" value="${esc(s.kg)}" class="field-input" data-set-input="kg" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}" data-sidx="${sIdx}" />
-                        <input type="number" inputmode="numeric" placeholder="rip" value="${esc(s.reps)}" class="field-input" data-set-input="reps" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}" data-sidx="${sIdx}" />
+                        <input type="number" inputmode="numeric" placeholder="${t("col_reps").toLowerCase()}" value="${esc(s.reps)}" class="field-input" data-set-input="reps" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}" data-sidx="${sIdx}" />
                         <input type="number" step="0.5" inputmode="decimal" placeholder="RIR" value="${esc(s.rir)}" class="field-input" data-set-input="rir" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}" data-sidx="${sIdx}" />
-                        <button type="button" class="set-check ${s.done ? "done" : ""}" data-set-done="1" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}" data-sidx="${sIdx}" aria-label="Serie completata">${ICONS.check}</button>
+                        <button type="button" class="set-check ${s.done ? "done" : ""}" data-set-done="1" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}" data-sidx="${sIdx}" aria-label="OK">${ICONS.check}</button>
                       </div>
                     `).join("")}
                   </div>
                   <div style="display:flex;align-items:center;gap:8px;margin-top:8px">
-                    <input type="text" class="field-input text-mode" style="flex:1;font-size:12px;padding:6px 10px" placeholder="Nota / variante (es. Panca inclinata, Piano B...)" value="${esc(exState.note || "")}" data-ex-note="1" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}" />
-                    <button type="button" class="btn btn-sm" data-add-set="1" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}" title="Aggiungi una serie">+ Serie</button>
+                    <input type="text" class="field-input text-mode" style="flex:1;font-size:12px;padding:6px 10px" placeholder="${t("note_placeholder")}" value="${esc(exState.note || "")}" data-ex-note="1" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}" />
+                    <button type="button" class="btn btn-sm" data-add-set="1" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}" title="${t("add_set")}">${t("add_set")}</button>
                     ${exState.sets.length > 1 ? `<button type="button" class="btn btn-sm" data-rem-set="1" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}" title="Rimuovi ultima serie">−</button>` : ""}
                   </div>
                 </div>
@@ -687,10 +726,10 @@ function renderGuideView(prog) {
 
 // ------------------------------------------------------------------ Library View
 const LIB_CATEGORIES = [
-  { id: "running", label: "Running" },
-  { id: "gym", label: "Palestra & Ipertrofia" },
-  { id: "home", label: "Casa & Kettlebell" },
-  { id: "custom", label: "Personalizzati" }
+  { id: "running", key: "cat_running" },
+  { id: "gym", key: "cat_gym" },
+  { id: "home", key: "cat_home" },
+  { id: "custom", key: "cat_custom" }
 ];
 
 function renderProgCard(meta) {
@@ -718,17 +757,17 @@ function renderProgCard(meta) {
           <h2 class="prog-card-title">${esc(meta.title)}</h2>
           <p class="prog-card-sub">${esc(meta.subtitle || "")}</p>
         </div>
-        <span class="mono" style="font-size:11px;color:${isActive ? "var(--accent-fg)" : "var(--text-secondary)"}">${isActive ? "ATTIVO" : `${nWeeks} sett.`}</span>
+        <span class="mono" style="font-size:11px;color:${isActive ? "var(--accent-fg)" : "var(--text-secondary)"}">${isActive ? t("active_badge") : `${nWeeks} ${t("weeks_short")}`}</span>
       </div>
       <div class="prog-bar"><div class="prog-bar-fill" style="width:${pct}%"></div></div>
       <div class="prog-card-foot">
         <div class="prog-stats">
-          <span><strong>${meta.sessionsPerWeek || 3}</strong> sedute/sett.</span>
-          <span>Fatto <strong>${completed}/${total}</strong></span>
+          <span><strong>${meta.sessionsPerWeek || 3}</strong> ${t("sessions_wk_short")}</span>
+          <span>${t("done_short")} <strong>${completed}/${total}</strong></span>
           <span>S<strong>${curW}</strong>/${nWeeks}</span>
         </div>
         <button type="button" class="btn ${isActive ? "" : "btn-primary"}" data-setup-cycle="${esc(meta.id)}">
-          <span>${isActive ? "Modifica ciclo" : "Scegli e avvia"}</span>
+          <span>${isActive ? t("edit_cycle") : t("choose_start")}</span>
           ${ICONS.chevronRight}
         </button>
       </div>
@@ -738,7 +777,7 @@ function renderProgCard(meta) {
 
 function renderLibraryView() {
   if (!catalog.length) {
-    return `<div class="surface"><p class="hint">Nessun programma disponibile.</p></div>`;
+    return `<div class="surface"><p class="hint">${t("lib_empty")}</p></div>`;
   }
 
   let activeCardHtml = "";
@@ -747,23 +786,23 @@ function renderLibraryView() {
     const pr = calcProgramProgress(currentProgram, pState);
     activeCardHtml = `
       <section style="margin-bottom:6px">
-        <div class="section-label"><span class="accent">Ciclo Attivo</span><span class="mono">S${pState.currentWeek} / ${pr.weeks}</span></div>
+        <div class="section-label"><span class="accent">${t("active_cycle")}</span><span class="mono">S${pState.currentWeek} / ${pr.weeks}</span></div>
         <article class="prog-card" style="border-color:var(--accent-fg)">
           <div class="prog-card-head">
             <div>
               <h2 class="prog-card-title">${esc(currentProgram.title)}</h2>
-              <p class="prog-card-sub">Ciclo di <strong style="color:var(--text-primary)">${pr.weeks} settimane</strong>${pState.startedAt ? ` · iniziato il ${pState.startedAt}` : ""}</p>
+              <p class="prog-card-sub"><strong style="color:var(--text-primary)">${t("cycle_of_weeks", { n: pr.weeks })}</strong>${pState.startedAt ? ` · ${t("started_on", { d: pState.startedAt })}` : ""}</p>
             </div>
           </div>
           <div class="prog-bar"><div class="prog-bar-fill" style="width:${pr.pct}%"></div></div>
           <div class="prog-card-foot" style="flex-wrap:wrap">
             <div class="prog-stats">
-              <span>Sedute <strong>${pr.completed}/${pr.total}</strong></span>
-              <span>Avanzamento <strong>${pr.pct}%</strong></span>
+              <span>${t("sessions_lbl")} <strong>${pr.completed}/${pr.total}</strong></span>
+              <span>${t("progress_lbl")} <strong>${pr.pct}%</strong></span>
             </div>
             <div style="display:flex;gap:8px">
-              <button type="button" class="btn btn-sm" data-setup-cycle="${esc(currentProgram.id)}">Durata / Reset</button>
-              <button type="button" class="btn btn-sm btn-primary" data-nav="workout">Allenati ${ICONS.chevronRight}</button>
+              <button type="button" class="btn btn-sm" data-setup-cycle="${esc(currentProgram.id)}">${t("duration_reset")}</button>
+              <button type="button" class="btn btn-sm btn-primary" data-nav="workout">${t("train_now")} ${ICONS.chevronRight}</button>
             </div>
           </div>
         </article>
@@ -775,15 +814,15 @@ function renderLibraryView() {
   const availableCats = LIB_CATEGORIES.filter(c => catalog.some(m => catOf(m) === c.id));
 
   const filterPills = `
-    <div class="lib-filters" role="group" aria-label="Filtra per categoria">
+    <div class="lib-filters" role="group" aria-label="${t("lib_title")}">
       <button type="button" class="lib-filter-btn ${libraryFilter === "all" ? "active" : ""}" data-lib-cat="all">
-        <span>Tutti</span><span class="cnt">${catalog.length}</span>
+        <span>${t("cat_all")}</span><span class="cnt">${catalog.length}</span>
       </button>
       ${availableCats.map(c => {
         const cnt = catalog.filter(m => catOf(m) === c.id).length;
         return `
           <button type="button" class="lib-filter-btn ${libraryFilter === c.id ? "active" : ""}" data-lib-cat="${c.id}">
-            <span>${esc(c.label)}</span><span class="cnt">${cnt}</span>
+            <span>${esc(t(c.key))}</span><span class="cnt">${cnt}</span>
           </button>
         `;
       }).join("")}
@@ -798,12 +837,13 @@ function renderLibraryView() {
     const items = catalog.filter(m => catOf(m) === c.id);
     if (!items.length) return "";
     const isCollapsed = libraryFilter === "all" && collapsedLibCats.has(c.id);
+    const unit = items.length === 1 ? t("unit_prog_1") : t("unit_prog_n");
     return `
       <section>
         <button type="button" class="lib-cat-head ${isCollapsed ? "collapsed" : ""}" data-lib-toggle="${c.id}" aria-expanded="${!isCollapsed}">
-          <span>${esc(c.label)}</span>
+          <span>${esc(t(c.key))}</span>
           <span class="lib-cat-right">
-            <span>${items.length} ${items.length === 1 ? "scheda" : "schede"}</span>
+            <span>${items.length} ${unit}</span>
             <span class="lib-cat-chev">${ICONS.chevronRight}</span>
           </span>
         </button>
@@ -814,8 +854,8 @@ function renderLibraryView() {
 
   return `
     <section>
-      <h1 class="page-title">Libreria Programmi</h1>
-      <p class="page-sub">Scegli il programma e la durata del ciclo: Allenamento e Progressi tracceranno il ciclo attivo.</p>
+      <h1 class="page-title">${t("lib_title")}</h1>
+      <p class="page-sub">${t("lib_sub")}</p>
     </section>
     ${activeCardHtml}
     ${filterPills}
@@ -851,27 +891,27 @@ function renderProgressView(prog, pState) {
   return `
     <section class="session-head">
       <div>
-        <div class="mono" style="font-size:11px;color:var(--accent-fg);text-transform:uppercase;letter-spacing:0.05em">Ciclo attivo · ${nWeeks} settimane</div>
+        <div class="mono" style="font-size:11px;color:var(--accent-fg);text-transform:uppercase;letter-spacing:0.05em">${t("active_cycle")} · ${t("cycle_of_weeks", { n: nWeeks })}</div>
         <h1 class="page-title" style="margin-top:2px">${esc(prog.title)}</h1>
       </div>
-      <button type="button" class="btn btn-sm" data-setup-cycle="${esc(prog.id)}">Cambia durata</button>
+      <button type="button" class="btn btn-sm" data-setup-cycle="${esc(prog.id)}">${t("duration_reset")}</button>
     </section>
 
     <section class="kpi-grid">
       <div class="kpi-card">
-        <div class="kpi-label">Sedute fatte</div>
+        <div class="kpi-label">${t("kpi_sessions")}</div>
         <div class="kpi-value">${progress.completed}<span class="kpi-unit">/ ${progress.total}</span></div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Aderenza ciclo</div>
+        <div class="kpi-label">${t("kpi_adherence")}</div>
         <div class="kpi-value" style="color:var(--status-done)">${progress.pct}<span class="kpi-unit">%</span></div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Tonnellaggio S${pState.currentWeek}</div>
+        <div class="kpi-label">${t("kpi_tonnage")} S${pState.currentWeek}</div>
         <div class="kpi-value">${curTonnage.toLocaleString("it-IT")}<span class="kpi-unit">kg</span></div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Record (PR)</div>
+        <div class="kpi-label">${t("kpi_prs")}</div>
         <div class="kpi-value">${prs.length}</div>
       </div>
     </section>
@@ -879,9 +919,9 @@ function renderProgressView(prog, pState) {
     ${exercises.length ? `
       <section class="surface">
         <div class="session-head" style="gap:10px">
-          <div class="section-label" style="margin:0"><span class="accent">Carico Max (kg · S1–S${nWeeks})</span></div>
+          <div class="section-label" style="margin:0"><span class="accent">${t("chart_max_load")} (S1–S${nWeeks})</span></div>
           <select id="select-chart-ex" class="field-select" style="width:auto;max-width:250px">
-            ${exercises.map(e => `<option value="${esc(e.id)}" ${e.id === pState.selectedChartEx ? "selected" : ""}>${esc(e.id)} · ${esc(e.base.name)}</option>`).join("")}
+            ${exercises.map(e => `<option value="${esc(e.id)}" ${e.id === pState.selectedChartEx ? "selected" : ""}>${esc(e.base.name)}</option>`).join("")}
           </select>
         </div>
         <div class="chart-wrap">
@@ -902,7 +942,7 @@ function renderProgressView(prog, pState) {
 
     <section class="surface">
       <div class="section-label" style="margin:0">
-        <span>Tonnellaggio Settimanale (kg)</span>
+        <span>${t("chart_weekly_ton")} (kg)</span>
         <span class="mono">S1–S${nWeeks}</span>
       </div>
       <div class="chart-wrap">
@@ -921,17 +961,17 @@ function renderProgressView(prog, pState) {
     </section>
 
     <section class="surface">
-      <div class="section-label"><span class="accent">Record Personali (PR & e1RM)</span><span class="mono">${prs.length} esercizi</span></div>
+      <div class="section-label"><span class="accent">${t("pr_title")}</span><span class="mono">${prs.length}</span></div>
       ${prs.length ? `
         <div style="overflow-x:auto">
           <table class="data-table">
             <thead>
-              <tr><th>Esercizio</th><th>Max kg</th><th>Rip</th><th>e1RM</th><th>Sett.</th></tr>
+              <tr><th>${t("pr_col_ex")}</th><th>Max kg</th><th>${t("col_reps")}</th><th>${t("pr_col_e1rm")}</th><th>S</th></tr>
             </thead>
             <tbody>
               ${prs.map(r => `
                 <tr>
-                  <td><span class="ex-code">${esc(r.id)}</span>${esc(r.name)}</td>
+                  <td>${esc(r.name)}</td>
                   <td class="num" style="font-weight:600;color:var(--text-primary)">${r.kg} kg</td>
                   <td class="num">${esc(r.reps || "–")}</td>
                   <td class="num" style="color:var(--accent-fg)">${r.e1rm} kg</td>
@@ -941,12 +981,12 @@ function renderProgressView(prog, pState) {
             </tbody>
           </table>
         </div>
-      ` : `<p class="hint">Inserisci i carichi nelle serie per vedere i tuoi record personali e la stima 1RM.</p>`}
+      ` : `<p class="hint">${t("pr_empty")}</p>`}
     </section>
 
     ${(allData.history && allData.history.length) ? `
       <section class="surface">
-        <div class="section-label"><span>Storico Cicli Completati</span><span class="mono">${allData.history.length}</span></div>
+        <div class="section-label"><span>${t("history_title")}</span><span class="mono">${allData.history.length}</span></div>
         <div>
           ${allData.history.map(h => `
             <div class="rule-row">
@@ -976,34 +1016,48 @@ function renderProgressView(prog, pState) {
 function renderSettingsView() {
   const cfg = loadCloudConfig();
   const autoTimer = allData.settings?.autoTimer !== false;
+  const lang = getLang();
   const ghStatus = cfg?.repo
-    ? (cfg.lastBackup ? `Connesso a ${cfg.repo} · ultimo backup ${cfg.lastBackup.slice(0, 16).replace("T", " ")}` : `Connesso a ${cfg.repo}`)
-    : "Non connesso. I dati restano solo su questo dispositivo.";
+    ? (cfg.lastBackup ? `${cfg.repo} · ${cfg.lastBackup.slice(0, 16).replace("T", " ")}` : `${cfg.repo}`)
+    : t("meta_cloud_off");
 
   return `
     <section>
-      <h1 class="page-title">Impostazioni</h1>
-      <p class="page-sub">Preferenze allenamento, backup GitHub e gestione dati.</p>
+      <h1 class="page-title">${t("set_title")}</h1>
+      <p class="page-sub">${t("set_sub")}</p>
     </section>
 
     <section class="surface">
-      <div class="section-label"><span class="accent">Allenamento</span></div>
+      <div class="section-label"><span class="accent">${t("lang_label")}</span></div>
       <div class="setting-row">
         <div>
-          <div style="font-weight:500">Auto-avvio timer recupero</div>
-          <p class="hint">Avvia automaticamente il countdown quando spunti una serie (✓).</p>
+          <div style="font-weight:500">${lang === "fr" ? "Français" : "Italiano"}</div>
+          <p class="hint">${t("lang_hint")}</p>
+        </div>
+        <div class="seg-toggle">
+          <button type="button" class="seg-btn ${lang === "it" ? "active" : ""}" data-set-lang="it">Italiano</button>
+          <button type="button" class="seg-btn ${lang === "fr" ? "active" : ""}" data-set-lang="fr">Français</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="surface">
+      <div class="section-label"><span class="accent">${t("timer_prefs")}</span></div>
+      <div class="setting-row">
+        <div>
+          <div style="font-weight:500">${t("auto_timer_lbl")}</div>
         </div>
         <button type="button" class="toggle-switch ${autoTimer ? "on" : ""}" data-action="toggle-auto-timer" aria-pressed="${autoTimer}"></button>
       </div>
     </section>
 
     <section class="surface" style="display:flex;flex-direction:column;gap:12px">
-      <div class="section-label" style="margin:0"><span class="accent">Backup automatico GitHub (repo privata)</span></div>
+      <div class="section-label" style="margin:0"><span class="accent">${t("backup_title")}</span></div>
       <p class="hint">
-        Salva i tuoi allenamenti in una repository privata GitHub (stesso sistema di RunningCoach). Usa un Fine-grained Token con permesso <code>Contents: Read and write</code> solo su quella repo.
+        Fine-grained Token → <code>Contents: Read and write</code>
       </p>
       <div>
-        <label class="field-label" for="input-gh-repo">Repository privata (owner/repo)</label>
+        <label class="field-label" for="input-gh-repo">Repository (owner/repo)</label>
         <input id="input-gh-repo" type="text" class="field-input text-mode" value="${esc(cfg?.repo || "")}" placeholder="RiccardoCappello/gym-backup" autocomplete="off" />
       </div>
       <div>
@@ -1011,25 +1065,25 @@ function renderSettingsView() {
         <input id="input-gh-token" type="password" class="field-input text-mode" value="${esc(cfg?.token || "")}" placeholder="github_pat_..." autocomplete="off" />
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px">
-        <button type="button" class="btn btn-primary" data-action="gh-backup" style="flex:1">Salva su GitHub</button>
-        <button type="button" class="btn" data-action="gh-restore">Ripristina</button>
-        ${cfg?.repo ? `<button type="button" class="btn" data-action="gh-disconnect">Disconnetti</button>` : ""}
+        <button type="button" class="btn btn-primary" data-action="gh-backup" style="flex:1">Backup GitHub</button>
+        <button type="button" class="btn" data-action="gh-restore">Restore</button>
+        ${cfg?.repo ? `<button type="button" class="btn" data-action="gh-disconnect">Disconnect</button>` : ""}
       </div>
       <div id="gh-status-msg" class="hint mono" style="font-size:11px">${esc(ghStatus)}</div>
     </section>
 
     <section class="surface" style="display:flex;flex-direction:column;gap:10px">
-      <div class="section-label" style="margin:0"><span>File locali & Schede</span></div>
+      <div class="section-label" style="margin:0"><span>${t("data_title")}</span></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-        <button type="button" class="btn" data-action="export-json">${ICONS.download}<span>Esporta JSON</span></button>
-        <button type="button" class="btn" data-action="export-csv" ${!currentProgram ? "disabled" : ""}>${ICONS.download}<span>Esporta CSV</span></button>
+        <button type="button" class="btn" data-action="export-json">${ICONS.download}<span>${t("export_json")}</span></button>
+        <button type="button" class="btn" data-action="export-csv" ${!currentProgram ? "disabled" : ""}>${ICONS.download}<span>${t("export_csv")}</span></button>
       </div>
       <label class="btn" style="border-style:dashed;cursor:pointer">
-        ${ICONS.upload}<span>Importa Backup JSON</span>
+        ${ICONS.upload}<span>${t("import_json")}</span>
         <input id="input-import-json" type="file" accept=".json" class="hidden" />
       </label>
       <label class="btn" style="border-style:dashed;cursor:pointer">
-        ${ICONS.upload}<span>Aggiungi Scheda JSON alla Libreria</span>
+        ${ICONS.upload}<span>${t("import_prog")}</span>
         <input id="input-import-program" type="file" accept=".json" class="hidden" />
       </label>
     </section>
@@ -1177,6 +1231,15 @@ function bindEvents() {
     const openProgBtn = e.target.closest("[data-open-program]");
     if (openProgBtn) {
       await selectProgram(openProgBtn.dataset.openProgram, true);
+      return;
+    }
+
+    const langBtn = e.target.closest("[data-set-lang]");
+    if (langBtn) {
+      setLang(langBtn.dataset.setLang);
+      applyStaticI18n();
+      render();
+      showToast(t("lang_switched"));
       return;
     }
 
@@ -1564,6 +1627,7 @@ async function boot() {
     backupToGitHub(cfg.repo, cfg.token, allData).catch(() => {});
   }
 
+  applyStaticI18n();
   render();
 }
 

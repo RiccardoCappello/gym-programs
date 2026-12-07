@@ -887,7 +887,7 @@ input[type="number"] {
 .set-head,
 .set-row {
   display: grid;
-  grid-template-columns: 36px 1fr 1fr 0.85fr 34px;
+  grid-template-columns: 36px 1fr 1fr 40px;
   gap: 8px;
   align-items: center;
 }
@@ -1659,4 +1659,74 @@ input[type="number"] {
 
 .lib-cat-head.collapsed .lib-cat-chev {
   transform: rotate(0deg);
+}
+
+/* Exercise Feel Selector & Auto Load Suggestion */
+.feel-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.feel-group {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.feel-btn {
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.feel-btn.active.easy {
+  background: var(--status-done-subtle);
+  border-color: var(--status-done);
+  color: var(--status-done);
+}
+
+.feel-btn.active.ok {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.feel-btn.active.hard {
+  background: var(--accent-subtle);
+  border-color: var(--accent-fg);
+  color: var(--accent-fg);
+}
+
+.load-suggest {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  color: var(--text-secondary);
+}
+
+.load-suggest.up {
+  border-color: var(--status-done);
+  background: var(--status-done-subtle);
+  color: var(--status-done);
+}
+
+.load-suggest.down {
+  border-color: var(--accent-fg);
+  background: var(--accent-subtle);
+  color: var(--accent-fg);
 }

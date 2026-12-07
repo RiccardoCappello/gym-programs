@@ -4,7 +4,7 @@ import { getLang, setLang, t } from "./i18n.js";
 import {
   loadAllData, saveAllData, ensureProgramState, effectiveWeeks, startProgramCycle, getPhaseForWeek,
   allExercisesFlat, calcSessionTonnage, calcWeekTonnage, calcWeekAvgSteps,
-  calcProgramProgress, getPrevWeekRef, copyExerciseFromPrevWeek, hasPrevWeekSessionData,
+  calcProgramProgress, getPrevWeekRef, computeLoadSuggestion, copyExerciseFromPrevWeek, hasPrevWeekSessionData,
   copySessionFromPrevWeek, calcExercisePRs,
   buildCsv, loadCloudConfig, saveCloudConfig, verifyPrivateRepo,
   backupToGitHub, restoreFromGitHub, isDailyBackupDue
@@ -419,7 +419,16 @@ function renderStrengthSession(prog, pState, sess) {
               const hasUpgrade = !!ex.upgrade;
               const isUpg = hasUpgrade && exState.mode === "upgrade";
               const info = isUpg ? ex.upgrade : ex.base;
-              const prevRef = getPrevWeekRef(pState, pState.currentWeek, sess.id, ex.id);
+              const prevRef = getPrevWeekRef(pState, pState.currentWeek, sess.id, ex.id, info.target);
+              const sug = computeLoadSuggestion(exState, info.target);
+              const feel = exState.feel || "";
+              const sugHtml = sug ? (
+                sug.dir === "up"
+                  ? `<div class="load-suggest up">↑ ${t("suggest_up", { kg: sug.nextKg })}</div>`
+                  : sug.dir === "down"
+                    ? `<div class="load-suggest down">↓ ${t("suggest_down", { top: sug.topKg, kg: sug.nextKg })}</div>`
+                    : `<div class="load-suggest">= ${t("suggest_keep", { kg: sug.nextKg })}</div>`
+              ) : "";
 
               return `
                 <div class="ex-item">
@@ -456,7 +465,6 @@ function renderStrengthSession(prog, pState, sess) {
                       <div>${t("col_set")}</div>
                       <div>${t("col_load")}</div>
                       <div>${t("col_reps")}</div>
-                      <div>${t("col_rir")}</div>
                       <div style="text-align:center">${t("col_ok")}</div>
                     </div>
                     ${exState.sets.map((s, sIdx) => `
@@ -464,10 +472,17 @@ function renderStrengthSession(prog, pState, sess) {
                         <div class="set-num">#${sIdx + 1}</div>
                         <input type="number" step="0.5" inputmode="decimal" placeholder="kg" value="${esc(s.kg)}" class="field-input" data-set-input="kg" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}" data-sidx="${sIdx}" />
                         <input type="number" inputmode="numeric" placeholder="${t("col_reps").toLowerCase()}" value="${esc(s.reps)}" class="field-input" data-set-input="reps" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}" data-sidx="${sIdx}" />
-                        <input type="number" step="0.5" inputmode="decimal" placeholder="RIR" value="${esc(s.rir)}" class="field-input" data-set-input="rir" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}" data-sidx="${sIdx}" />
                         <button type="button" class="set-check ${s.done ? "done" : ""}" data-set-done="1" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}" data-sidx="${sIdx}" aria-label="OK">${ICONS.check}</button>
                       </div>
                     `).join("")}
+                  </div>
+                  <div class="feel-row">
+                    <div class="feel-group" role="group">
+                      <button type="button" class="feel-btn easy ${feel === "easy" ? "active" : ""}" data-ex-feel="easy" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}">${t("feel_easy")}</button>
+                      <button type="button" class="feel-btn ok ${feel === "ok" ? "active" : ""}" data-ex-feel="ok" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}">${t("feel_ok")}</button>
+                      <button type="button" class="feel-btn hard ${feel === "hard" ? "active" : ""}" data-ex-feel="hard" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}">${t("feel_hard")}</button>
+                    </div>
+                    ${sugHtml}
                   </div>
                   <div style="display:flex;align-items:center;gap:8px;margin-top:8px">
                     <input type="text" class="field-input text-mode" style="flex:1;font-size:12px;padding:6px 10px" placeholder="${t("note_placeholder")}" value="${esc(exState.note || "")}" data-ex-note="1" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}" />
@@ -1313,6 +1328,17 @@ function bindEvents() {
         render();
         showToast(`Copiati pesi da S${pState.currentWeek - 1}.`);
       }
+      return;
+    }
+
+    const exFeelBtn = e.target.closest("[data-ex-feel]");
+    if (exFeelBtn && currentProgram) {
+      const pState = ensureProgramState(allData, currentProgram);
+      const { sess, ex, exFeel } = exFeelBtn.dataset;
+      const exObj = pState.weeks[pState.currentWeek].sessions[sess].exercises[ex];
+      exObj.feel = exObj.feel === exFeel ? "" : exFeel;
+      persist();
+      render();
       return;
     }
 

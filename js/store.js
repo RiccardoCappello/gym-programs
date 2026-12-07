@@ -240,7 +240,49 @@ export function calcProgramProgress(program, pState) {
   };
 }
 
-export function getPrevWeekRef(pState, weekNum, sessId, exId) {
+export function parseTargetReps(targetStr) {
+  const s = String(targetStr || "");
+  // Match patterns like "4 × 8–10", "3 x 10", "4×4-5"
+  const m = s.match(/[×x]\s*(\d+)(?:\s*[–\-]\s*(\d+))?/i);
+  if (!m) return null;
+  const min = parseInt(m[1], 10);
+  const max = m[2] ? parseInt(m[2], 10) : min;
+  if (!min || isNaN(min)) return null;
+  return { min, max: Math.max(min, max) };
+}
+
+export function computeLoadSuggestion(exState, targetStr) {
+  if (!exState || !exState.sets) return null;
+  const filled = exState.sets
+    .map(s => ({ kg: parseFloat(s.kg), reps: parseFloat(s.reps), done: !!s.done }))
+    .filter(s => !isNaN(s.kg) && s.kg > 0 && !isNaN(s.reps) && s.reps > 0);
+  if (!filled.length) return null;
+
+  const feel = exState.feel || ""; // "easy" | "ok" | "hard"
+  const allDone = exState.sets.length > 0 && exState.sets.every(s => s.done);
+  // Show suggestion once user rates feel OR completes all sets of the exercise
+  if (!feel && !allDone) return null;
+
+  const topKg = Math.max(...filled.map(s => s.kg));
+  const step = topKg >= 20 ? 2.5 : (topKg >= 10 ? 2 : 1);
+  const round1 = (v) => Math.round(v * 10) / 10;
+  const minRepsDone = Math.min(...filled.map(s => s.reps));
+  const avgReps = filled.reduce((a, b) => a + b.reps, 0) / filled.length;
+  const tgt = parseTargetReps(targetStr);
+
+  if (feel === "hard" || (tgt && allDone && avgReps < tgt.min - 1)) {
+    return { dir: "down", topKg, nextKg: Math.max(1, round1(topKg - step)) };
+  }
+  if (feel === "easy" && (!tgt || avgReps >= tgt.min)) {
+    return { dir: "up", topKg, nextKg: round1(topKg + step) };
+  }
+  if (tgt && allDone && minRepsDone >= tgt.max && feel !== "hard") {
+    return { dir: "up", topKg, nextKg: round1(topKg + step) };
+  }
+  return { dir: "keep", topKg, nextKg: topKg };
+}
+
+export function getPrevWeekRef(pState, weekNum, sessId, exId, targetStr = "") {
   if (weekNum <= 1) return null;
   const prev = pState.weeks[weekNum - 1]?.sessions?.[sessId]?.exercises?.[exId];
   if (!prev) return null;
@@ -248,7 +290,10 @@ export function getPrevWeekRef(pState, weekNum, sessId, exId) {
   if (!valid.length) return null;
   const maxKg = Math.max(...valid.map(s => parseFloat(s.kg)));
   const first = valid[0];
-  return `Sett. ${weekNum - 1}: ${maxKg} kg (${first.reps || "–"} rip${first.rir !== "" ? `, RIR ${first.rir}` : ""})`;
+  const baseRef = `S${weekNum - 1}: ${maxKg} kg${first.reps ? ` × ${first.reps}` : ""}`;
+  const sug = computeLoadSuggestion(prev, targetStr);
+  if (sug && sug.dir === "up") return `${baseRef} → ↑ ${sug.nextKg} kg`;
+  return baseRef;
 }
 
 export function copyExerciseFromPrevWeek(pState, weekNum, sessId, exId) {

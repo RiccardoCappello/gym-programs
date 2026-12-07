@@ -57,6 +57,14 @@ export const EXERCISE_LIB = [
   { id: "pull_through", pattern: "hinge", equip: ["gym"], svg: "rdl_base",
     it: { name: "Pull-Through al cavo basso", cues: ["Cerniera d'anca pura, zero tensione su collo e spalle."] },
     fr: { name: "Pull-Through poulie basse", cues: ["Charnière de hanche pure, zéro tension sur le cou et les épaules."] } },
+  { id: "leg_curl_mach", pattern: "hinge", equip: ["gym"], svg: "trx_curl",
+    it: { name: "Leg Curl sdraiato", cues: ["Bacino incollato alla panca, pausa 1\" in contrazione, discesa lenta 3\"."] },
+    fr: { name: "Leg Curl allongé", cues: ["Bassin collé au banc, pause 1\" en haut, descente lente 3\"."] },
+    adv: { it: "Ultima serie: Drop Set −25%", fr: "Dernière série : Drop Set −25%" } },
+  { id: "leg_ext", pattern: "squat", equip: ["gym"], svg: "calf_seat_base",
+    it: { name: "Leg Extension", cues: ["Estensione completa con 1\" di fermo in alto, discesa controllata."] },
+    fr: { name: "Leg Extension", cues: ["Extension complète avec 1\" de pause en haut, descente maîtrisée."] },
+    adv: { it: "Stripping finale (2 scarichi)", fr: "Stripping final (2 décharges)" } },
 
   // ---- PUSH HORIZONTAL ----
   { id: "bench_press", pattern: "push_h", equip: ["gym"], svg: "bench_press",
@@ -122,14 +130,25 @@ export const EXERCISE_LIB = [
     it: { name: "Alzate Laterali (manubri / cavi)", cues: ["Gomiti morbidi, sali fino all'altezza delle spalle senza slanci."] },
     fr: { name: "Élévations Latérales (haltères / poulie)", cues: ["Coudes souples, monte à hauteur d'épaules sans élan."] },
     adv: { it: "Stripping finale (3 pesi a scalare)", fr: "Stripping final (3 charges dégressives)" } },
+  { id: "rear_delt", pattern: "delts", equip: ["gym", "home"], svg: "face_pull",
+    it: { name: "Alzate Posteriori / Reverse Pec Deck", cues: ["Spalle basse, apri portando i gomiti indietro senza chiudere il trapezio."] },
+    fr: { name: "Oiseau / Reverse Pec Deck", cues: ["Épaules basses, ouvre les bras sans hausser les trapèzes."] },
+    adv: { it: "Rest-Pause finale 15\"", fr: "Rest-Pause final 15\"" } },
   { id: "bicep_curl", pattern: "arms", equip: ["gym", "home", "kb"], svg: "curl",
     it: { name: "Curl Bicipiti (manubri / martello)", cues: ["Gomiti fermi ai fianchi, controlla bene la discesa in 2–3\"."] },
     fr: { name: "Curl Biceps (haltères / marteau)", cues: ["Coudes fixes aux flancs, contrôle la descente sur 2–3\"."] },
     adv: { it: "Ultima serie: Drop Set −30%", fr: "Dernière série : Drop Set −30%" } },
+  { id: "incline_curl", pattern: "arms", equip: ["gym", "home"], svg: "curl",
+    it: { name: "Curl Inclinato manubri (panca 45°)", cues: ["Braccia dietro al busto per massimo allungamento del bicipite."] },
+    fr: { name: "Curl Incliné haltères (banc 45°)", cues: ["Bras derrière le buste pour un étirement maximal du biceps."] } },
   { id: "tricep_push", pattern: "arms", equip: ["gym", "home"], svg: "pushdown",
     it: { name: "Pushdown Tricipiti / French Press", cues: ["Gomiti bloccati, estensione completa con 1\" di contrazione in chiusura."] },
     fr: { name: "Extensions Triceps (poulie / haltères)", cues: ["Coudes verrouillés, extension complète avec 1\" de contraction."] },
     adv: { it: "Ultima serie: Drop Set −30%", fr: "Dernière série : Drop Set −30%" } },
+  { id: "oh_tricep", pattern: "arms", equip: ["gym", "home"], svg: "pushdown",
+    it: { name: "Overhead Triceps Extension (cavo / manubrio)", cues: ["Massimo allungamento del capo lungo del tricipite, gomiti stretti."] },
+    fr: { name: "Extensions Triceps au-dessus de la tête", cues: ["Étirement maximal du chef long du triceps, coudes serrés."] },
+    adv: { it: "Ultima serie: Drop Set −25%", fr: "Dernière série : Drop Set −25%" } },
   { id: "calf_stand", pattern: "calves", equip: ["gym", "home", "kb", "bw"], svg: "calf_stand_upg",
     it: { name: "Calf Raise in piedi (gastrocnemio)", cues: ["Ginocchio teso su rialzo, discesa lenta 3\" e fermo 1\" in punta."] },
     fr: { name: "Mollets debout (gastrocnémien)", cues: ["Genou tendu sur marche, descente lente 3\" et pause 1\" en haut."] } },
@@ -369,6 +388,26 @@ function buildFinisher(finisherType, lang) {
   };
 }
 
+function expandPatternsForGoal(patterns, focus, goal, level) {
+  const out = [...patterns];
+  if (goal === "strength" || goal === "runner" || level === "beginner") {
+    return out; // 5 exercises: crisp, zero junk volume
+  }
+  // Hypertrophy / Density: Intermediate -> 6 exercises, Advanced -> 7-8 exercises
+  const extrasByFocus = {
+    lower: ["calves", "hinge", "core"],
+    upper: ["delts", "arms", "arms"],
+    full: ["delts", "arms", "calves"]
+  };
+  const extras = extrasByFocus[focus] || extrasByFocus.full;
+  const targetLen = level === "advanced" ? 7 : 6;
+  let i = 0;
+  while (out.length < targetLen && i < extras.length) {
+    out.push(extras[i++]);
+  }
+  return out;
+}
+
 export function generateProgram(opts, lang = "it", seed = 0) {
   const fr = lang === "fr";
   const weeks = Math.max(4, Math.min(16, parseInt(opts.weeks, 10) || 8));
@@ -385,7 +424,8 @@ export function generateProgram(opts, lang = "it", seed = 0) {
 
   const sessions = splitDefs.map((sd, sIdx) => {
     const usedSess = new Set();
-    const chosen = sd.patterns.map((pat, pIdx) => {
+    const fullPatterns = expandPatternsForGoal(sd.patterns, sd.focus, goal, level);
+    const chosen = fullPatterns.map((pat, pIdx) => {
       const ex = pickEx(pat, equipment, usedGlobal, seed + sIdx + pIdx);
       if (ex) usedSess.add(ex.id);
       return makeExerciseEntry(ex, goal, level, lang, `${sd.id}${pIdx + 1}`);
@@ -408,12 +448,29 @@ export function generateProgram(opts, lang = "it", seed = 0) {
         format: "superset",
         exercises: chosen.slice(2, 4)
       });
-      if (chosen.length > 4) {
+      if (chosen.length >= 6) {
+        blocks.push({
+          id: `${sd.id}_B3`,
+          name: fr ? "Bloc 3 · Superset Isolation" : "Blocco 3 · Superset Isolamento",
+          location: fr ? "Volume ciblé (bras / épaules / mollets)" : "Volume mirato (braccia / spalle / polpacci)",
+          format: "superset",
+          exercises: chosen.slice(4, 6)
+        });
+        if (chosen.length > 6) {
+          blocks.push({
+            id: `${sd.id}_B4`,
+            name: fr ? "Bloc 4 · Finition & Stabilité" : "Blocco 4 · Rifinitura & Stabilità",
+            location: fr ? "Contrôle & posture" : "Controllo & postura",
+            format: "straight",
+            exercises: chosen.slice(6)
+          });
+        }
+      } else if (chosen.length > 4) {
         blocks.push({
           id: `${sd.id}_B3`,
           name: fr ? "Bloc 3 · Finition & Stabilité" : "Blocco 3 · Rifinitura & Stabilità",
           location: fr ? "Contrôle & posture" : "Controllo & postura",
-          format: chosen.length === 6 && level === "advanced" ? "superset" : "straight",
+          format: "straight",
           exercises: chosen.slice(4)
         });
       }

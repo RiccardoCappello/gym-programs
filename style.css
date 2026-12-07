@@ -100,19 +100,22 @@ input[type="number"] {
 .wrap {
   max-width: 880px;
   margin: 0 auto;
-  padding: 0 16px;
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
 }
 
 @media (min-width: 640px) {
   .wrap {
-    padding: 0 24px;
+    padding-left: max(24px, env(safe-area-inset-left));
+    padding-right: max(24px, env(safe-area-inset-right));
   }
 }
 
-/* Header (RunningCoach sibling style: clean, single row, never bulky) */
+/* Header (RunningCoach sibling style: clean, single row, respects iPhone notch / Dynamic Island) */
 .topbar {
   background: var(--bg-canvas);
   border-bottom: 1px solid var(--border-subtle);
+  padding-top: env(safe-area-inset-top);
 }
 
 .topbar-inner {

@@ -1,0 +1,242 @@
+{
+  "id": "densita-12w",
+  "title": "Fonctionnel · Densité & Recomposition",
+  "subtitle": "12 Semaines · 4 Séances / Semaine",
+  "weeks": 12,
+  "schedule": "4 séances/sem. : Séance A · Cardio 1 · Séance B · Cardio 2",
+  "hasSteps": false,
+  "phases": [
+    { "id": 1, "name": "Phase 1 · Fondations & Tempo", "weeks": [1, 2, 3, 4], "rir": "2–3", "rest": "60–75\"", "steps": 7500, "mode": "base" },
+    { "id": 2, "name": "Phase 2 · Densité & Variantes", "weeks": [5, 6, 7, 8], "rir": "2", "rest": "45–60\"", "steps": 9000, "mode": "upgrade" },
+    { "id": 3, "name": "Phase 3 · Intensité & Complexes", "weeks": [9, 10, 11, 12], "rir": "1–2", "rest": "45\"", "steps": 10000, "mode": "upgrade" }
+  ],
+  "timer": {
+    "restPresets": [45, 60, 75, 90],
+    "intervals": [
+      { "id": "emom12", "name": "EMOM 12' (Base)", "meta": "3 tours · 4 ateliers", "rounds": 12, "work": 60, "rest": 0, "stations": ["Min 1 : KB Swing", "Min 2 : Pompes", "Min 3 : Suitcase Carry", "Min 4 : Rameur"] },
+      { "id": "emom16", "name": "EMOM 16' (Upgrade)", "meta": "4 tours · 4 ateliers", "rounds": 16, "work": 60, "rest": 0, "stations": ["Min 1 : Complexe KB", "Min 2 : Pompes", "Min 3 : Farmer's Walk", "Min 4 : Rameur"] },
+      { "id": "dens12", "name": "Densité Base", "meta": "3t · 40\"/20\" + 60\"", "rounds": 9, "work": 40, "rest": 20, "stations": ["Atel. 1 : SkiErg", "Atel. 2 : Goblet Squat", "Atel. 3 : Bear Plank"] },
+      { "id": "dens16", "name": "Densité Upgrade", "meta": "4t · 45\"/15\" + 45\"", "rounds": 12, "work": 45, "rest": 15, "stations": ["Atel. 1 : SkiErg", "Atel. 2 : Goblet Squat", "Atel. 3 : Mountain Climber"] },
+      { "id": "rwBase", "name": "Run / Walk Base", "meta": "6 × (1' / 1')", "rounds": 6, "work": 60, "rest": 60, "stations": ["Course légère"] },
+      { "id": "rwUpg", "name": "Run / Walk Upgrade", "meta": "6 × (1'30\" / 30\")", "rounds": 6, "work": 90, "rest": 30, "stations": ["Course soutenue"] }
+    ]
+  },
+  "sessions": [
+    {
+      "id": "A",
+      "tabLabel": "Séance A",
+      "type": "strength",
+      "title": "Séance A · Full Body",
+      "subtitle": "Squat, Poussée Horizontale & Mollets debout",
+      "resetTitle": "Reset & Activation (6–7' · 2 tours)",
+      "reset": [
+        { "text": "World's greatest stretch · 4 par côté", "svg": "wgs", "cues": ["Fente longue, main intérieure au sol près du pied.", "Ouvre le thorax vers le plafond en suivant la main du regard."] },
+        { "text": "Pont fessier au sol · 12 (maintien 2\")", "svg": "glute_bridge", "cues": ["Pousse par les talons et contracte les fessiers 2 secondes en haut."] },
+        { "text": "Dead bug · 8 par côté (lombaires au sol)", "svg": "dead_bug", "cues": ["Garde le bas du dos collé au sol pendant toute la série."] },
+        { "text": "Wall angels · 15", "svg": "wall_angels", "cues": ["Dos, tête et mains contre le mur sans cambrer les lombaires."] }
+      ],
+      "blocks": [
+        {
+          "id": "A1",
+          "name": "Bloc A1 · Superset (4 tours)",
+          "location": "Banc + Haltères",
+          "format": "superset",
+          "exercises": [
+            { "id": "A1a", "sets": 4, "base": { "name": "Goblet squat sur box / banc", "target": "4 × 10", "tempo": "3-1-1", "svg": "goblet_base", "cues": ["Haltère collé à la poitrine, coudes bas.", "Descends en 3\", effleure le banc sans t'asseoir et remonte franc."] }, "upgrade": { "name": "Goblet squat 1¼", "target": "4 × 8", "tempo": "3-1-1", "svg": "goblet_upg", "cues": ["Descends au parallèle, remonte d'un quart, redescends puis remonte complet."] }, "planB": "Presse à cuisses" },
+            { "id": "A1b", "sets": 4, "base": { "name": "Développé incliné haltères 30°", "target": "4 × 10", "tempo": "3-0-1", "svg": "incline_press", "cues": ["Omoplates serrées et basses sur le banc.", "Coudes à 45°, descente contrôlée en 3\"."] }, "upgrade": { "name": "Développé incliné 30° pause 2\" en bas", "target": "4 × 10", "tempo": "3-2-1", "svg": "incline_press_pause", "cues": ["Arrêt net de 2 secondes en bas poitrine ouverte, puis poussée franche."] }, "planB": "Chest press" }
+          ]
+        },
+        {
+          "id": "A2",
+          "name": "Bloc A2 · Triset (3 tours)",
+          "location": "Même banc + Haltères",
+          "format": "triset",
+          "exercises": [
+            { "id": "A2a", "sets": 3, "base": { "name": "Soulevé de terre roumain (RDL) haltères", "target": "3 × 10", "tempo": "3-0-1", "svg": "rdl_base", "cues": ["Genoux souples, hanches en arrière, dos neutre.", "Haltères collés aux cuisses jusqu'à mi-tibia."] }, "upgrade": { "name": "RDL Kickstand", "target": "3 × 8/côté", "tempo": "3-0-1", "svg": "rdl_kickstand", "cues": ["Un pied en appui pointe derrière (80% du poids devant)."] }, "planB": "Leg curl" },
+            { "id": "A2b", "sets": 3, "base": { "name": "Rowing 1 bras sur banc", "target": "3 × 10–12/côté", "tempo": "2-1-1", "svg": "row_1arm", "cues": ["Tire l'haltère vers la hanche, buste parallèle et fixe."] }, "upgrade": { "name": "Rowing 1 bras pause 2\" en haut", "target": "3 × 10–12/côté", "tempo": "2-2-1", "svg": "row_1arm", "cues": ["Maintien net de 2 secondes en haut en serrant le dorsal."] }, "planB": "Tirage horizontal" },
+            { "id": "A2c", "sets": 3, "base": { "name": "Extensions mollets debout sur marche", "target": "3 × 12–15", "tempo": "2-2-1", "svg": "calf_stand_base", "cues": ["Genoux tendus (gastrocnémiens), pause 2\" en bas et 1\" en haut."] }, "upgrade": { "name": "Extensions mollets 1 jambe sur marche", "target": "3 × 10–12/côté", "tempo": "2-2-1", "svg": "calf_stand_upg", "cues": ["Amplitude complète sans rebondir sur le tendon d'Achille."] }, "planB": "Mollets à la presse" }
+          ]
+        },
+        {
+          "id": "A3",
+          "name": "Bloc A3 · Triset (3 tours)",
+          "location": "Haltères debout + Tapis",
+          "format": "triset",
+          "exercises": [
+            { "id": "A3a", "sets": 3, "base": { "name": "Élévations latérales haltères", "target": "3 × 12–15", "tempo": "2-0-1", "svg": "lat_raise", "cues": ["Coudes légèrement fléchis, monte à hauteur d'épaules sans élan."] }, "upgrade": { "name": "Élévations latérales assis pause 1\"", "target": "3 × 12–15", "tempo": "2-1-1", "svg": "lat_raise", "cues": ["Assis sur banc pour supprimer tout élan, pause 1\" en haut."] }, "planB": "Élévations poulie" },
+            { "id": "A3b", "sets": 3, "base": { "name": "Curl biceps marteau", "target": "3 × 10–12", "tempo": "2-0-1", "svg": "curl", "cues": ["Prise neutre, coudes fixes au corps, descente contrôlée."] }, "upgrade": { "name": "Curl alterné excentrique 3\"", "target": "3 × 10–12", "tempo": "3-0-1", "svg": "curl", "cues": ["Supination à la montée et freinage de 3 secondes à la descente."] }, "planB": "Curl poulie" },
+            { "id": "A3c", "sets": 3, "base": { "name": "Planche", "target": "3 × 40\"", "tempo": "Isom.", "svg": "plank", "cues": ["Corps aligné, fessiers et abdos contractés, souffle fluide."] }, "upgrade": { "name": "Planche touches épaules / Pallof press", "target": "3 × 10/côté", "tempo": "2-1-1", "svg": "pallof", "cues": ["Résiste à la rotation en gardant le bassin fixe."] }, "planB": "Dead bug haltère" }
+          ]
+        }
+      ],
+      "metabolic": {
+        "title": "Bloc Métabolique · EMOM (RPE 7–8 · Damper Rameur 4–6)",
+        "baseTitle": "Base : 12' (3 tours × 4 min)",
+        "upgradeTitle": "Upgrade : 16' (4 tours × 4 min)",
+        "stations": [
+          { "label": "Min 1", "base": "KB Swing 16–20 kg × 15", "upgrade": "Complexe 2 KB (5 RDL + 5 Rowings + 5 Goblets)", "baseSvg": "kb_swing", "upgradeSvg": "kb_complex", "baseCues": ["Impulsion explosive des hanches, dos neutre."], "upgradeCues": ["Enchaîne 5+5+5 sans poser les poids."] },
+          { "label": "Min 2", "base": "Pompes surélevées × 10–12", "upgrade": "Pompes au sol (2-1-1) × 10–12", "baseSvg": "pushup_elev", "upgradeSvg": "pushup_floor", "baseCues": ["Corps gainé en planche."], "upgradeCues": ["Descente 2\", pause 1\" au sol, poussée franche."] },
+          { "label": "Min 3", "base": "Suitcase carry 20\" D + 20\" G", "upgrade": "Farmer's walk lourd 40\"", "baseSvg": "carry", "upgradeSvg": "carry", "baseCues": ["Reste parfaitement droit sans pencher."], "upgradeCues": ["Poitrine ouverte, épaules basses, pas rapides."] },
+          { "label": "Min 4", "base": "Rameur 40\" (24–26 spm)", "upgrade": "Rameur 45\" rythme soutenu", "baseSvg": "rower", "upgradeSvg": "rower", "baseCues": ["Damper 4–6. Jambes, dos, puis bras."], "upgradeCues": ["Puissance constante pendant 45\"."] }
+        ],
+        "fields": [
+          { "key": "rounds", "label": "Tours", "placeholder": "3" },
+          { "key": "load", "label": "KB/Halt (kg)", "placeholder": "16" },
+          { "key": "rpe", "label": "RPE", "placeholder": "7.5" }
+        ]
+      },
+      "finisher": {
+        "title": "Finisher Cardio · Run / Walk (Tapis pente 1–2%)",
+        "baseDesc": "6 × (1' course légère + 1' marche rapide) = 12'",
+        "upgradeDesc": "6–8 × (1'30\" course + 30\" marche) = 12–16'",
+        "baseSvg": "run_walk",
+        "upgradeSvg": "run_walk",
+        "baseCues": ["Pente 1–2% pour réduire l'impact.", "Course souple à pas courts, récupère en marchant vite."],
+        "upgradeCues": ["Allonge à 1'30\" de course en gardant une cadence fluide."],
+        "fields": [
+          { "key": "duration", "label": "Durée (min)", "placeholder": "12" },
+          { "key": "runSpeed", "label": "Course (km/h)", "placeholder": "8.5" },
+          { "key": "walkSpeed", "label": "Marche (km/h)", "placeholder": "5.2" },
+          { "key": "incline", "label": "Pente (%)", "placeholder": "1.5" },
+          { "key": "rpe", "label": "RPE", "placeholder": "7" }
+        ]
+      },
+      "cooldownTitle": "Retour au calme (4')",
+      "cooldown": [
+        { "text": "Fléchisseurs de hanche · 40\" par côté", "svg": "stretch_hip", "cues": ["Rétroversion du bassin sans cambrer."] },
+        { "text": "Petit pectoral au cadre · 40\" par côté", "svg": "stretch_pec", "cues": ["Ouvre doucement la poitrine en respirant profondément."] },
+        { "text": "Respiration 90/90 · 5 cycles (4\" in / 8\" out)", "svg": "breath_9090", "cues": ["Pieds au mur à 90°, expiration longue pour redescendre la FC."] }
+      ]
+    },
+    {
+      "id": "C1",
+      "tabLabel": "Cardio 1",
+      "type": "cardio",
+      "title": "Cardio Pur 1 · Base Aérobie Z2",
+      "subtitle": "Endurance continue à faible impact",
+      "baseDesc": "Phase 1 : 35–40' continus en Zone 2 (marche pente 8–10% à 5–5,5 km/h, elliptique, vélo ou mix Rameur/SkiErg facile).",
+      "upgradeDesc": "Phase 2–3 : 45–50' en Zone 2 (ou 35' Z2 + 10' progression à RPE 7).",
+      "baseSvg": "cardio_z2",
+      "upgradeSvg": "cardio_z2",
+      "baseCues": ["Allure conversationnelle : tu dois pouvoir parler par phrases courtes."],
+      "upgradeCues": ["Allonge la durée ou ajoute 10' progressifs à la fin."],
+      "fields": [
+        { "key": "modality", "label": "Machine / Modalité", "placeholder": "Tapis 9%", "type": "text" },
+        { "key": "duration", "label": "Durée (min)", "placeholder": "40", "type": "number" },
+        { "key": "distance", "label": "Distance / Pente", "placeholder": "3.5 km · 9%", "type": "text" },
+        { "key": "hr", "label": "FC Moy (bpm)", "placeholder": "128", "type": "number" },
+        { "key": "rpe", "label": "RPE (1–10)", "placeholder": "6", "type": "number" }
+      ]
+    },
+    {
+      "id": "B",
+      "tabLabel": "Séance B",
+      "type": "strength",
+      "title": "Séance B · Full Body",
+      "subtitle": "Hinge, Tirage, Poussée Verticale & Mollets assis",
+      "resetTitle": "Reset & Activation (6–7' · 2 tours)",
+      "reset": [
+        { "text": "Cat-cow / mobilité thoracique · 8 reps lentes", "svg": "cat_cow", "cues": ["Alterne dos rond et extension douce vertèbre par vertèbre."] },
+        { "text": "Fente statique en mobilité · 8 par côté", "svg": "lunge_mob", "cues": ["Avance le genou en gardant le talon au sol."] },
+        { "text": "Scapular push-up · 10", "svg": "scap_pushup", "cues": ["Bras tendus, rapproche et éloigne les omoplates."] },
+        { "text": "Bird dog · 8 par côté (maintien 2\")", "svg": "bird_dog", "cues": ["Allonge bras et jambe opposés sans tourner le bassin."] }
+      ],
+      "blocks": [
+        {
+          "id": "B1",
+          "name": "Bloc B1 · Superset (4 tours)",
+          "location": "Zone Haltères / Rack",
+          "format": "superset",
+          "exercises": [
+            { "id": "B1a", "sets": 4, "base": { "name": "Soulevé de terre roumain lourd (Haltères / Trap Bar)", "target": "4 × 8–10", "tempo": "3-1-1", "svg": "rdl_base", "cues": ["Charnière de hanche propre, dos plat, descente 3\", pause 1\"."] }, "upgrade": { "name": "RDL pause 2\" au genou", "target": "4 × 8", "tempo": "3-2-1", "svg": "rdl_base", "cues": ["Arrêt isométrique 2\" au niveau des genoux, zéro élan."] }, "planB": "KB swing lourd" },
+            { "id": "B1b", "sets": 4, "base": { "name": "Développé épaules haltères à demi-genou", "target": "4 × 10", "tempo": "2-1-1", "svg": "ohp_kneel", "cues": ["Un genou au sol, fessier serré pour verrouiller les lombaires."] }, "upgrade": { "name": "Développé debout 1 bras", "target": "4 × 8–10/côté", "tempo": "2-1-1", "svg": "ohp_stand_1arm", "cues": ["Debout, gainage strict sans pencher sur le côté."] }, "planB": "Shoulder press assis" }
+          ]
+        },
+        {
+          "id": "B2",
+          "name": "Bloc B2 · Triset (3 tours)",
+          "location": "Poulie Haute",
+          "format": "triset",
+          "exercises": [
+            { "id": "B2a", "sets": 3, "base": { "name": "Tirage vertical prise neutre", "target": "3 × 10", "tempo": "3-0-1", "svg": "lat_pulldown", "cues": ["Abaisse les omoplates avant de plier les coudes, retour en 3\"."] }, "upgrade": { "name": "Tirage vertical lourd / Tractions assistées", "target": "4 × 8", "tempo": "3-0-1", "svg": "lat_pulldown", "cues": ["Charge plus lourde en amplitude complète sans se balancer."] }, "planB": "Tirage poulie haute" },
+            { "id": "B2b", "sets": 3, "base": { "name": "Fentes arrière haltères", "target": "3 × 8–10/jambe", "tempo": "2-1-1", "svg": "lunge_rev", "cues": ["Pas en arrière maîtrisé, pousse par le talon avant."] }, "upgrade": { "name": "Fentes bulgares", "target": "3 × 8/jambe", "tempo": "2-1-1", "svg": "bulgarian", "cues": ["Pied arrière sur banc, descente verticale."] }, "planB": "Step-up sur box" },
+            { "id": "B2c", "sets": 3, "base": { "name": "Mollets assis haltères sur genoux", "target": "3 × 15", "tempo": "2-2-1", "svg": "calf_seat_base", "cues": ["Genoux à 90° (soléaire), pause 2\" en haut."] }, "upgrade": { "name": "Mollets assis 1 jambe", "target": "3 × 12/côté", "tempo": "2-2-1", "svg": "calf_seat_upg", "cues": ["Pause 2\" en pointe, descente complète."] }, "planB": "Machine mollets assis" }
+          ]
+        },
+        {
+          "id": "B3",
+          "name": "Bloc B3 · Triset (3 tours)",
+          "location": "Même Poulie Haute",
+          "format": "triset",
+          "exercises": [
+            { "id": "B3a", "sets": 3, "base": { "name": "Extensions triceps poulie", "target": "3 × 12", "tempo": "2-0-1", "svg": "pushdown", "cues": ["Coudes collés aux flancs, extension complète."] }, "upgrade": { "name": "Extensions corde pause 1\" en bas", "target": "3 × 12", "tempo": "2-1-1", "svg": "pushdown", "cues": ["Écarte la corde en bas et tiens 1\" en contraction maximale."] }, "planB": "Barre au front haltères" },
+            { "id": "B3b", "sets": 3, "base": { "name": "Face pull à la poulie", "target": "3 × 15", "tempo": "2-1-1", "svg": "face_pull", "cues": ["Tire vers le front en ouvrant les coudes, pause 1\"."] }, "upgrade": { "name": "Face pull + rotation externe / Y-raise", "target": "3 × 15", "tempo": "2-2-1", "svg": "face_pull", "cues": ["Rotation externe en fin de tirage, pause 2\"."] }, "planB": "Oiseau haltères" },
+            { "id": "B3c", "sets": 3, "base": { "name": "Crunch à la poulie haute", "target": "3 × 12", "tempo": "2-1-1", "svg": "cable_crunch", "cues": ["Bassin fixe, enroule la colonne en expirant."] }, "upgrade": { "name": "Roll-out sur fitball / roue", "target": "3 × 8–10", "tempo": "3-0-1", "svg": "rollout", "cues": ["Fessiers serrés, rétroversion du bassin, lombaires neutres."] }, "planB": "Dead bug haltère" }
+          ]
+        }
+      ],
+      "metabolic": {
+        "title": "Bloc Métabolique · Densité SkiErg (Damper 4–6)",
+        "baseTitle": "Base : 12' (3 tours · 40\" trav / 20\" change + 60\" pause)",
+        "upgradeTitle": "Upgrade : 16' (4 tours · 45\" trav / 15\" change + 45\" pause)",
+        "stations": [
+          { "label": "Atel. 1", "base": "SkiErg · 40\" (damper 4–6)", "upgrade": "SkiErg · 45\" rythme puissant", "baseSvg": "skierg", "upgradeSvg": "skierg", "baseCues": ["Engage les abdos à chaque tirage, damper 4–6."], "upgradeCues": ["Cadence régulière et puissante sur 45\"."] },
+          { "label": "Atel. 2", "base": "Goblet squat continu (léger/moyen) · 40\"", "upgrade": "Goblet squat continu moyen · 45\"", "baseSvg": "goblet_base", "upgradeSvg": "goblet_upg", "baseCues": ["Rythme régulier sans pause longue en haut."], "upgradeCues": ["Profondeur constante et buste droit."] },
+          { "label": "Atel. 3", "base": "Bear plank touches épaules · 40\"", "upgrade": "Mountain climber lents contrôlés · 45\"", "baseSvg": "bear_plank", "upgradeSvg": "mountain_climber", "baseCues": ["Genoux à 2 cm du sol, bassin immobile."], "upgradeCues": ["Amène le genou vers la poitrine en contrôle."] }
+        ],
+        "fields": [
+          { "key": "rounds", "label": "Tours", "placeholder": "3" },
+          { "key": "load", "label": "Goblet (kg)", "placeholder": "12" },
+          { "key": "meters", "label": "SkiErg (m)", "placeholder": "650" },
+          { "key": "rpe", "label": "RPE", "placeholder": "8" }
+        ]
+      },
+      "finisher": {
+        "title": "Finisher Cardio · Escaliers (StairMaster)",
+        "baseDesc": "Escaliers rythme constant Z2–Z3 pendant 12' (buste droit)",
+        "upgradeDesc": "Intervalles escaliers : 6 × (1' soutenu + 1' lent) = 12–15'",
+        "baseSvg": "stairs",
+        "upgradeSvg": "stairs",
+        "baseCues": ["Buste droit, ne t'appuie pas sur les rampes."],
+        "upgradeCues": ["Appuie fort sur la minute rapide (RPE 8), récupère sans t'arrêter."],
+        "fields": [
+          { "key": "duration", "label": "Durée (min)", "placeholder": "12" },
+          { "key": "level", "label": "Niv. / Étages", "placeholder": "Niv 7" },
+          { "key": "rpe", "label": "RPE", "placeholder": "7.5" }
+        ]
+      },
+      "cooldownTitle": "Retour au calme (4')",
+      "cooldown": [
+        { "text": "Fessier figure 4 · 40\" par côté", "svg": "stretch_fig4", "cues": ["Sur le dos, cheville sur le genou opposé, relâche les épaules."] },
+        { "text": "Étirement dorsaux en appui · 40\" par côté", "svg": "stretch_pec", "cues": ["Pousse le bassin en arrière en respirant dans les côtes."] },
+        { "text": "Respiration 90/90 · 5 cycles (4\" in / 8\" out)", "svg": "breath_9090", "cues": ["Relâche mâchoire et trapèzes sur l'expiration longue."] }
+      ]
+    },
+    {
+      "id": "C2",
+      "tabLabel": "Cardio 2",
+      "type": "cardio",
+      "title": "Cardio Pur 2 · Intervalles / Mix Ergos",
+      "subtitle": "Travail au seuil, Run/Walk long, Escaliers ou ergomètres",
+      "baseDesc": "Phase 1 : 30' — 5' échauffement + 10 × (1' RPE 7,5 + 1' RPE 4) sur Rameur, SkiErg, vélo, Escaliers ou Run/Walk + 5' retour au calme.",
+      "upgradeDesc": "Phase 2–3 : 35–40' — 5' échauffement + 4 × (4' RPE 7,5–8 + 2' récup active) ou Run/Walk progressif + 5' retour au calme.",
+      "baseSvg": "cardio_int",
+      "upgradeSvg": "cardio_int",
+      "baseCues": ["Ne pars pas à bloc sur les 2 premiers intervalles : gère ton allure."],
+      "upgradeCues": ["Blocs de 4' au seuil soutenu mais répétable. Damper 4–6 sur ergos."],
+      "fields": [
+        { "key": "modality", "label": "Machine / Modalité", "placeholder": "Rameur / Run-Walk", "type": "text" },
+        { "key": "duration", "label": "Durée (min)", "placeholder": "30", "type": "number" },
+        { "key": "distance", "label": "Distance / Split", "placeholder": "5200 m", "type": "text" },
+        { "key": "rpe", "label": "RPE (1–10)", "placeholder": "8", "type": "number" }
+      ]
+    }
+  ],
+  "rules": [
+    { "title": "1. Qualité avant la charge", "body": "Jamais à l'échec sale. Garde 2–3 reps de marge en Phase 1, puis 1–2 en Phase 3." },
+    { "title": "2. Tempo sous tension (ex. 3-1-1)", "body": "3 secondes de descente maîtrisée, 1 seconde d'arrêt en bas, 1 seconde de montée franche." },
+    { "title": "3. Règle du poste unique", "body": "Chaque bloc de force reste sur un seul espace (banc + haltères ou une poulie) pour éviter de courir dans la salle." },
+    { "title": "4. Damper Concept2 (Rameur & SkiErg)", "body": "Règle toujours le levier entre 4 et 6, jamais à 10." },
+    { "title": "5. Critère de progression (+2,5–5%)", "body": "Augmente la charge uniquement quand toutes les séries et reps sont validées proprement." }
+  ]
+}

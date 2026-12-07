@@ -81,16 +81,27 @@ async function loadCatalog() {
 }
 
 async function selectProgram(id, switchToWorkout = false) {
-  let prog = programCache[id];
+  const lang = getLang();
+  const cacheKey = `${lang}:${id}`;
+  let prog = programCache[cacheKey] || programCache[id];
   if (!prog) {
     const meta = catalog.find(c => c.id === id);
     if (!meta || !meta.file) return false;
-    try {
-      const res = await fetch(meta.file, { cache: "no-cache" });
-      prog = await res.json();
-      programCache[id] = prog;
-    } catch {
-      showToast("Impossibile caricare la scheda.");
+    const urls = lang === "fr"
+      ? [`programs/fr/${id}.json`, meta.file]
+      : [meta.file];
+    for (const url of urls) {
+      try {
+        const res = await fetch(url, { cache: "no-cache" });
+        if (res.ok) {
+          prog = await res.json();
+          programCache[cacheKey] = prog;
+          break;
+        }
+      } catch {}
+    }
+    if (!prog) {
+      showToast(lang === "fr" ? "Impossible de charger le programme." : "Impossibile caricare la scheda.");
       return false;
     }
   }
@@ -747,6 +758,14 @@ const LIB_CATEGORIES = [
   { id: "custom", key: "cat_custom" }
 ];
 
+function metaTitle(meta) {
+  return (getLang() === "fr" && meta.title_fr) ? meta.title_fr : meta.title;
+}
+
+function metaSub(meta) {
+  return (getLang() === "fr" && meta.subtitle_fr) ? meta.subtitle_fr : (meta.subtitle || "");
+}
+
 function renderProgCard(meta) {
   const pState = allData.programs[meta.id];
   const isActive = currentProgram && currentProgram.id === meta.id;
@@ -769,8 +788,8 @@ function renderProgCard(meta) {
     <article class="prog-card">
       <div class="prog-card-head">
         <div>
-          <h2 class="prog-card-title">${esc(meta.title)}</h2>
-          <p class="prog-card-sub">${esc(meta.subtitle || "")}</p>
+          <h2 class="prog-card-title">${esc(metaTitle(meta))}</h2>
+          <p class="prog-card-sub">${esc(metaSub(meta))}</p>
         </div>
         <span class="mono" style="font-size:11px;color:${isActive ? "var(--accent-fg)" : "var(--text-secondary)"}">${isActive ? t("active_badge") : `${nWeeks} ${t("weeks_short")}`}</span>
       </div>
@@ -1253,7 +1272,11 @@ function bindEvents() {
     if (langBtn) {
       setLang(langBtn.dataset.setLang);
       applyStaticI18n();
-      render();
+      if (currentProgram) {
+        selectProgram(currentProgram.id, false);
+      } else {
+        render();
+      }
       showToast(t("lang_switched"));
       return;
     }

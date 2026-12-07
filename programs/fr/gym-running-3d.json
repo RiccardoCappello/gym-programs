@@ -1,0 +1,153 @@
+{
+  "id": "gym-running-3d",
+  "title": "Split Salle Coureur · 3 Jours",
+  "subtitle": "Bas + Poussée · Bas + Tirage · Haut Hypertrophie",
+  "weeks": 12,
+  "schedule": "3 séances/sem. : Salle A (Bas+Poussée) · Salle B (Bas+Tirage) · Salle C (Haut seul, zéro fatigue jambes)",
+  "hasSteps": false,
+  "phases": [
+    { "id": 1, "name": "Phase 1 · Base Force (RIR 2)", "weeks": [1, 2, 3, 4], "rir": "2", "rest": "90–120\"", "mode": "base" },
+    { "id": 2, "name": "Phase 2 · Progression Charges", "weeks": [5, 6, 7, 8], "rir": "1–2", "rest": "90–120\"", "mode": "base" },
+    { "id": 3, "name": "Phase 3 · Intensité & Volume Haut", "weeks": [9, 10, 11, 12], "rir": "1–2", "rest": "90–120\"", "mode": "base" }
+  ],
+  "timer": {
+    "restPresets": [30, 60, 90, 120],
+    "intervals": [
+      { "id": "primer30", "name": "Primer Élastique (30\" repos)", "meta": "6 séries · 30\" repos", "rounds": 6, "work": 20, "rest": 30, "stations": ["Pogos", "A-skips", "Pogos latéraux"] },
+      { "id": "expl60", "name": "Primer Explosif (60\" repos)", "meta": "3 × 3 · 60\" repos", "rounds": 3, "work": 15, "rest": 60, "stations": ["CMJ / Sauts fente"] }
+    ]
+  },
+  "sessions": [
+    {
+      "id": "A",
+      "tabLabel": "Salle A",
+      "type": "strength",
+      "title": "Salle A · Bas + Poussée",
+      "subtitle": "Primer explosif + force jambes + poussée haut du corps",
+      "resetTitle": "Primer — avant A (8–10 min · tonique, pas fatigant)",
+      "reset": [
+        { "text": "Activation générale (2 min) : Vélo/jogging facile 60–90\", mobilité chevilles 8/côté, balancers jambes 8/côté, ouvertures hanches 5/côté", "svg": "lunge_mob", "cues": ["But : te rendre élastique et prêt nerveusement, pas fatigué."] },
+        { "text": "Travail élastique (repos ~30\") : Pogos 2×15–20 · A-skips 2×15–20m · Pogos latéraux 2×10/côté", "svg": "plyo_jump", "cues": ["Contacts rapides et réactifs, chevilles toniques."] },
+        { "text": "Explosif principal (repos 45–60\") : Sauts verticaux (CMJ) · 3 × 3", "svg": "plyo_jump", "cues": ["Chaque saut doit être sec et explosif. Si ça ralentit, stop."] },
+        { "text": "Activation (1 série) : Pont fessier 1 jambe 1×10/côté · Mollets 1×12", "svg": "glute_bridge", "cues": ["Enchaîne directement sur le premier mouvement de force."] }
+      ],
+      "blocks": [
+        {
+          "id": "GA_LOW",
+          "name": "Force Bas du Corps",
+          "location": "Force Coureur · RIR 2",
+          "exercises": [
+            { "id": "GA1", "sets": 3, "base": { "name": "Fentes bulgares", "target": "3 × 6–8 / jambe", "tempo": "Contrôlé / Explosif", "svg": "bulgarian", "cues": ["RIR 2 au départ.", "Descente contrôlée, poussée franche vers le haut."] } },
+            { "id": "GA2", "sets": 3, "base": { "name": "Soulevé de terre roumain (RDL)", "target": "3 × 6–8", "tempo": "3-1-1", "svg": "rdl_base", "cues": ["RIR 2. Mouvement principal de chaîne postérieure.", "Dos neutre, barre/haltères collés aux cuisses."] } },
+            { "id": "GA3", "sets": 3, "base": { "name": "Extensions mollets debout", "target": "3 × 8–12", "tempo": "2-2-1", "svg": "calf_stand_base", "cues": ["Pause en étirement en bas et contraction contrôlée en haut."] } }
+          ]
+        },
+        {
+          "id": "GA_PUSH",
+          "name": "Poussée Haut & Gainage",
+          "location": "Pectoraux, Épaules & Gainage",
+          "exercises": [
+            { "id": "GA4", "sets": 3, "base": { "name": "Développé couché", "target": "3 × 6–8", "tempo": "2-1-1", "svg": "bench_press", "cues": ["RIR 2. Mouvement principal de force du haut du corps."] } },
+            { "id": "GA5", "sets": 2, "base": { "name": "Écartés inclinés haltères / poulie", "target": "2 × 10–15", "tempo": "2-1-1", "svg": "incline_press", "cues": ["RIR 1–2. Stimulus différent d'un volume supplémentaire de développé."] } },
+            { "id": "GA6", "sets": 2, "base": { "name": "Développé épaules", "target": "2 × 8–10", "tempo": "2-0-1", "svg": "ohp_stand_1arm", "cues": ["Haltères ou machine de préférence. RIR ~2."] } },
+            { "id": "GA7", "sets": 2, "base": { "name": "Élévations latérales", "target": "2 × 12–20", "tempo": "2-0-1", "svg": "lat_raise", "cues": ["RIR 1–2. Contrôle strict sans élan."] } },
+            { "id": "GA8", "sets": 2, "base": { "name": "Gainage (Ab wheel / Crunch poulie / Relevé genoux)", "target": "2 × 6–15", "tempo": "Contrôlé", "svg": "rollout", "cues": ["Au choix : Ab wheel 2×6–12 · Crunch poulie 2×10–15 · Relevé genoux 2×8–15."] } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "tabLabel": "Salle B",
+      "type": "strength",
+      "title": "Salle B · Bas + Tirage",
+      "subtitle": "Primer explosif + chaîne postérieure/soléaire + tirage haut",
+      "resetTitle": "Primer — avant B (8–10 min · tonique, pas fatigant)",
+      "reset": [
+        { "text": "Activation générale (2 min) : Vélo/jogging facile 60–90\", chevilles 8/côté, balancers jambes 8/côté, hanches 5/côté", "svg": "lunge_mob", "cues": ["Préparation élastique et neurale sans fatigue."] },
+        { "text": "Travail élastique (repos ~30\") : Pogos 2×15–20 · A-skips 2×15–20m · Pogos latéraux 2×10/côté", "svg": "plyo_jump", "cues": ["Contacts rapides et propres."] },
+        { "text": "Explosif principal (repos 45–60\") : Sauts en fente · 3 × 3 / côté", "svg": "plyo_jump", "cues": ["Repos complet. Si les sauts ralentissent, stop."] },
+        { "text": "Activation (1 série) : Marche latérale mini-bande 1×10/côté · Tibialis raises 1×15", "svg": "tibialis", "cues": ["Passe directement au premier mouvement de force."] }
+      ],
+      "blocks": [
+        {
+          "id": "GB_LOW",
+          "name": "Force Bas du Corps",
+          "location": "Unilatéral, Fessiers & Soléaire",
+          "exercises": [
+            { "id": "GB1", "sets": 3, "base": { "name": "Step-up / Squat unilatéral", "target": "3 × 6–8 / jambe", "tempo": "Contrôlé / Explosif", "svg": "step_up", "cues": ["Step-up assez haut si le genou répond bien.", "Descente contrôlée, montée explosive."] } },
+            { "id": "GB2", "sets": 3, "base": { "name": "Hip Thrust", "target": "3 × 6–10", "tempo": "2-1-1", "svg": "hip_thrust", "cues": ["Stimulus complémentaire au RDL pour les fessiers."] } },
+            { "id": "GB3", "sets": 3, "base": { "name": "Mollets assis genou fléchi (Soléaire)", "target": "3 × 10–15", "tempo": "2-2-1", "svg": "calf_seat_base", "cues": ["Cible le soléaire, essentiel pour la course de fond."] } }
+          ]
+        },
+        {
+          "id": "GB_PULL",
+          "name": "Tirage Haut & Gainage",
+          "location": "Dos, Deltoïdes postérieurs & Gainage",
+          "exercises": [
+            { "id": "GB4", "sets": 3, "base": { "name": "Tractions (Pull-ups)", "target": "3 × 5–8", "tempo": "2-0-1", "svg": "pullup", "cues": ["Leste dès que 3×8 est fluide. Tractions assistées si besoin."] } },
+            { "id": "GB5", "sets": 3, "base": { "name": "Rowing poitrine en appui", "target": "3 × 8–12", "tempo": "2-1-1", "svg": "row_1arm", "cues": ["Contraction forte en haut sans fatiguer les lombaires."] } },
+            { "id": "GB6", "sets": 2, "base": { "name": "Oiseau / Reverse pec deck", "target": "2 × 12–20", "tempo": "2-1-1", "svg": "face_pull", "cues": ["Contrôle scapulaire et tension continue sur l'arrière d'épaule."] } },
+            { "id": "GB7", "sets": 2, "base": { "name": "Pullover (optionnel)", "target": "2 × 10–15", "tempo": "2-1-1", "svg": "lat_pulldown", "cues": ["Premier exercice à couper si tu manques de temps."] } },
+            { "id": "GB8", "sets": 2, "base": { "name": "Gainage (Pallof press / Planche latérale / Suitcase carry)", "target": "2 séries", "tempo": "Contrôlé", "svg": "pallof", "cues": ["Pallof 2×10–15/côté · Planche latérale 2×30–45\"/côté · Suitcase carry 2×30–40m/côté."] } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "tabLabel": "Salle C",
+      "type": "strength",
+      "title": "Salle C · Hypertrophie Haut du Corps",
+      "subtitle": "Aucun squat ni soulevé lourd · Focus volume haut du corps",
+      "blocks": [
+        {
+          "id": "GC_MAIN",
+          "name": "Pectoraux & Dos",
+          "location": "Angles différents de Salle A et B",
+          "exercises": [
+            { "id": "GC1", "sets": 3, "base": { "name": "Développé incliné haltères", "target": "3 × 8–12", "tempo": "2-1-1", "svg": "incline_press", "cues": ["Angle complémentaire au développé couché."] } },
+            { "id": "GC2", "sets": 2, "base": { "name": "Pec deck / Écartés poulie", "target": "2 × 10–15", "tempo": "2-1-1", "svg": "incline_press", "cues": ["Étirement maîtrisé et fermeture complète."] } },
+            { "id": "GC3", "sets": 3, "base": { "name": "Tirage vertical poulie (Lat pulldown)", "target": "3 × 8–12", "tempo": "3-0-1", "svg": "lat_pulldown", "cues": ["Tirage vertical complémentaire aux tractions."] } },
+            { "id": "GC4", "sets": 2, "base": { "name": "Rowing poulie unilatéral", "target": "2 × 10–12 / côté", "tempo": "2-1-1", "svg": "row_1arm", "cues": ["Unilatéral, trajectoire différente du rowing poitrine."] } }
+          ]
+        },
+        {
+          "id": "GC_DELTS",
+          "name": "Focus Épaules",
+          "location": "Poulies",
+          "exercises": [
+            { "id": "GC5", "sets": 3, "base": { "name": "Élévations latérales poulie", "target": "3 × 12–20", "tempo": "2-0-1", "svg": "lat_raise", "cues": ["Tension continue pour le galbe et la largeur d'épaules."] } },
+            { "id": "GC6", "sets": 2, "base": { "name": "Oiseau à la poulie", "target": "2 × 12–20", "tempo": "2-1-1", "svg": "face_pull", "cues": ["Tension constante sur les deltoïdes postérieurs."] } }
+          ]
+        },
+        {
+          "id": "GC_ARMS1",
+          "name": "Arms Superset 1",
+          "location": "Banc incliné + Poulie",
+          "format": "superset",
+          "exercises": [
+            { "id": "GC7", "sets": 2, "base": { "name": "Curl incliné haltères", "target": "2 × 8–12", "tempo": "2-0-1", "svg": "curl", "cues": ["En superset avec les extensions triceps au-dessus de la tête."] } },
+            { "id": "GC8", "sets": 2, "base": { "name": "Extensions triceps poulie au-dessus de la tête", "target": "2 × 10–15", "tempo": "2-0-1", "svg": "pushdown", "cues": ["Étirement maximal du chef long du triceps."] } }
+          ]
+        },
+        {
+          "id": "GC_ARMS2",
+          "name": "Arms Superset 2",
+          "location": "Haltères + Poulie",
+          "format": "superset",
+          "exercises": [
+            { "id": "GC9", "sets": 2, "base": { "name": "Curl marteau", "target": "2 × 10–15", "tempo": "2-0-1", "svg": "curl", "cues": ["Prise neutre, en superset avec les extensions poulie."] } },
+            { "id": "GC10", "sets": 2, "base": { "name": "Extensions triceps poulie haute", "target": "2 × 10–15", "tempo": "2-0-1", "svg": "pushdown", "cues": ["Coudes collés au buste, extension complète."] } }
+          ]
+        }
+      ]
+    }
+  ],
+  "rules": [
+    { "title": "1. Règle du Primer (avant A et B)", "body": "Chaque saut doit rester vif et explosif. Si la vitesse baisse, arrête : le but est l'activation neurale, pas la fatigue." },
+    { "title": "2. Gestion de la réserve pour coureurs", "body": "Garde ~2 reps en réserve sur les jambes (Bulgares, RDL) et le développé pour progresser sans gêner la course." },
+    { "title": "3. Salle C = zéro fatigue jambes", "body": "Aucun mouvement lourd du bas du corps en Salle C : 100% dédiée à l'hypertrophie du haut et des bras." },
+    { "title": "4. Gain de temps", "body": "En Salle B, le Pullover (2×10–15) est le premier exercice optionnel à retirer si tu manques de temps." }
+  ]
+}

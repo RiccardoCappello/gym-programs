@@ -1,0 +1,178 @@
+{
+  "id": "armor-building-8w",
+  "title": "Armor Building Formula (ABF)",
+  "subtitle": "8 Semaines · 3 Séances / Semaine · Méthode Dan John (2 Kettlebells)",
+  "weeks": 8,
+  "hasSteps": false,
+  "phases": [
+    { "id": 1, "name": "S1 · ABC/Press/ABC · 10–12 tours · 20–30 press", "weeks": [1], "rir": "Technique", "rest": "Libre", "mode": "base", "schedule": "3 séances/sem. : Lun ABC · Mer Press · Ven ABC" },
+    { "id": 2, "name": "S2 · Press/ABC/Press · 12–15 tours · 30–40 press", "weeks": [2], "rir": "Technique", "rest": "60–90\"", "mode": "base", "schedule": "3 séances/sem. : Lun Press · Mer ABC · Ven Press" },
+    { "id": 3, "name": "S3 · ABC/Press/ABC · 15–18 tours · 40–50 press", "weeks": [3], "rir": "Densité", "rest": "60–75\"", "mode": "base", "schedule": "3 séances/sem. : Lun ABC · Mer Press · Ven ABC" },
+    { "id": 4, "name": "S4 · Press/ABC/Press · 18–20 EMOM · 50–60 press", "weeks": [4], "rir": "EMOM", "rest": "60\"", "mode": "upgrade", "schedule": "3 séances/sem. : Lun Press · Mer ABC · Ven Press" },
+    { "id": 5, "name": "S5 · ABC/Press/ABC · 20–22 EMOM · 60–70 press", "weeks": [5], "rir": "EMOM", "rest": "60\"", "mode": "upgrade", "schedule": "3 séances/sem. : Lun ABC · Mer Press · Ven ABC" },
+    { "id": 6, "name": "S6 · Press/ABC/Press · 24–25 EMOM · 75–80 press", "weeks": [6], "rir": "EMOM", "rest": "60\"", "mode": "upgrade", "schedule": "3 séances/sem. : Lun Press · Mer ABC · Ven Press" },
+    { "id": 7, "name": "S7 · TEST ABC · 30 tours EMOM (30 min)", "weeks": [7], "rir": "TEST", "rest": "60\"", "mode": "upgrade", "schedule": "3 séances/sem. : Lun ABC · Mer Press · Ven TEST 30 tours ABC" },
+    { "id": 8, "name": "S8 · TEST PRESS · 100 Double Press", "weeks": [8], "rir": "TEST", "rest": "30–120\"", "mode": "upgrade", "schedule": "3 séances/sem. : Lun Press · Mer ABC léger · Ven TEST 100 Press" }
+  ],
+  "timer": {
+    "restPresets": [30, 60, 90, 120],
+    "intervals": [
+      { "id": "abc15", "name": "ABC EMOM 15'", "meta": "15 tours × 60\"", "rounds": 15, "work": 60, "rest": 0, "stations": ["2 Clean + 1 Press + 3 Front Squat"] },
+      { "id": "abc20", "name": "ABC EMOM 20'", "meta": "20 tours × 60\"", "rounds": 20, "work": 60, "rest": 0, "stations": ["2 Clean + 1 Press + 3 Front Squat"] },
+      { "id": "abc25", "name": "ABC EMOM 25'", "meta": "25 tours × 60\"", "rounds": 25, "work": 60, "rest": 0, "stations": ["2 Clean + 1 Press + 3 Front Squat"] },
+      { "id": "abc30", "name": "TEST ABC EMOM 30'", "meta": "30 tours × 60\" (Objectif final)", "rounds": 30, "work": 60, "rest": 0, "stations": ["2 Clean + 1 Press + 3 Front Squat"] }
+    ]
+  },
+  "sessions": [
+    {
+      "id": "ABC",
+      "tabLabel": "Jour ABC",
+      "type": "strength",
+      "title": "ABC · Armor Building Complex",
+      "subtitle": "Chaque tour : 2 Double Clean + 1 Double Press + 3 Double Front Squat",
+      "resetTitle": "Préparation (3–5 min)",
+      "reset": [
+        { "text": "Mobilité hanches, chevilles & position rack", "svg": "wgs", "cues": ["Soigne la position rack : coudes collés au buste, poignets droits."] },
+        { "text": "2 tours légers d'échauffement (2 Clean + 1 Press + 3 Front Squat)", "svg": "kb_complex", "cues": ["Trouve ton rythme respiratoire avant de lancer le minuteur EMOM."] }
+      ],
+      "blocks": [
+        {
+          "id": "ABF_ABC",
+          "name": "Armor Building Complex (2 Kettlebells)",
+          "location": "2×16 kg · 2×20 kg · 2×24 kg",
+          "exercises": [
+            {
+              "id": "ABC1",
+              "sets": 3,
+              "base": { "name": "Complexe ABC (blocs / tours totaux)", "target": "10–18 tours · S1–S3", "tempo": "60–90\" repos", "svg": "kb_complex", "cues": ["Chaque tour = 2 Double Clean + 1 Double Press + 3 Double Front Squat.", "Note le poids (par KB ou total) et le nombre de tours réalisés."] },
+              "upgrade": { "name": "Complexe ABC EMOM (1 tour/min)", "target": "18–30 tours · S4–S7", "tempo": "EMOM 60\"", "svg": "kb_complex", "cues": ["S4 : 18–20 · S5 : 20–22 · S6 : 24–25 · S7 Test : 30 tours en 30 min · S8 : 15–20 légers.", "Gère la fatigue des avant-bras sur les Cleans."] }
+            }
+          ]
+        },
+        {
+          "id": "ABF_OPT1",
+          "name": "Complémentaire Optionnel (minimal)",
+          "location": "Uniquement pour équilibrer la poussée",
+          "exercises": [
+            {
+              "id": "OPT1",
+              "sets": 2,
+              "base": { "name": "Tractions faciles / Rowing (optionnel)", "target": "2–3 séries faciles", "tempo": "Contrôlé", "svg": "pullup", "cues": ["Dan John recommande un volume minimal : 2–3 séries faciles sans fatigue."] }
+            },
+            {
+              "id": "OPT2",
+              "sets": 2,
+              "base": { "name": "Ab Wheel (optionnel)", "target": "2 × 5–10", "tempo": "Contrôlé", "svg": "rollout", "cues": ["Gainage propre sans s'épuiser."] }
+            }
+          ]
+        }
+      ],
+      "metabolic": {
+        "title": "Résumé EMOM ABC",
+        "baseTitle": "S1–S3 : 10–18 tours (repos 60–90\")",
+        "upgradeTitle": "S4–S8 : 18–30 tours EMOM (Test 30' en S7)",
+        "stations": [
+          { "label": "Tour", "base": "2 Double Clean + 1 Double Press + 3 Double Front Squat", "upgrade": "2 Double Clean + 1 Double Press + 3 Double Front Squat (EMOM 60\")", "baseSvg": "kb_complex", "upgradeSvg": "kb_complex", "baseCues": ["Pose les KB au sol à la fin de chaque tour et récupère."], "upgradeCues": ["Départ chaque minute : finis en ~20\" et récupère ~40\"."] }
+        ],
+        "fields": [
+          { "key": "rounds", "label": "Tours totaux", "placeholder": "20" },
+          { "key": "load", "label": "KB (kg ×2)", "placeholder": "16" },
+          { "key": "rpe", "label": "RPE", "placeholder": "8" }
+        ]
+      }
+    },
+    {
+      "id": "PRESS",
+      "tabLabel": "Jour Press",
+      "type": "strength",
+      "title": "Jour Press · Échelles Double KB Press",
+      "subtitle": "Échelle 2-3-5 (10 reps) et 2-3-5-10 (20 reps) · Objectif S8 : 100 reps",
+      "resetTitle": "Préparation (3–5 min)",
+      "reset": [
+        { "text": "Mobilité épaules, thorax & position rack", "svg": "wall_angels", "cues": ["Active omoplates et gainage avant les échelles."] },
+        { "text": "2–3 Double Clean & Press légers d'échauffement", "svg": "ohp_stand_1arm", "cues": ["Contracte fort fessiers et abdos sur chaque press."] }
+      ],
+      "blocks": [
+        {
+          "id": "ABF_PRESS",
+          "name": "Échelles Double KB Press",
+          "location": "Repos 30–60\" (2-3-5) · 90–120\" (10)",
+          "exercises": [
+            {
+              "id": "PR1",
+              "sets": 5,
+              "base": { "name": "Échelle 2-3-5 (10 reps / bloc)", "target": "20–50 reps · S1–S3", "tempo": "30–60\" entre barreaux", "svg": "ohp_stand_1arm", "cues": ["S1 : 2–3 blocs (20–30) · S2 : 3–4 (30–40) · S3 : 4–5 (40–50).", "Note le poids (kg) et les reps du bloc (ex. 10)."] },
+              "upgrade": { "name": "Échelle 2-3-5-10 (20 reps / bloc)", "target": "50–100 reps · S4–S8", "tempo": "90–120\" sur la série de 10", "svg": "ohp_stand_1arm", "cues": ["S4 : 50–60 · S5 : 60–70 · S6 : 75–80 · S7 : 60–80 · S8 Test : 100 reps.", "Prends le repos nécessaire pour garder chaque répétition propre."] }
+            }
+          ]
+        },
+        {
+          "id": "ABF_OPT2",
+          "name": "Complémentaire Optionnel (minimal)",
+          "location": "Tirage + Gainage",
+          "exercises": [
+            {
+              "id": "OPT3",
+              "sets": 2,
+              "base": { "name": "Tractions faciles / Rowing (optionnel)", "target": "2–3 séries faciles", "tempo": "Contrôlé", "svg": "pullup", "cues": ["Volume minimal pour équilibrer la poussée verticale."] }
+            }
+          ]
+        }
+      ],
+      "metabolic": {
+        "title": "Total Press de la Séance",
+        "baseTitle": "Cible S1–S3 : 20–50 Double Press",
+        "upgradeTitle": "Cible S4–S8 : 50–100 Double Press (Test 100 en S8)",
+        "stations": [
+          { "label": "Échelle", "base": "2-3-5 = 10 reps par bloc", "upgrade": "2-3-5-10 = 20 reps par bloc", "baseSvg": "ohp_stand_1arm", "upgradeSvg": "ohp_stand_1arm", "baseCues": ["Repos 30–60\" entre 2, 3 et 5."], "upgradeCues": ["Repos 90–120\" avant et après la série de 10."] }
+        ],
+        "fields": [
+          { "key": "rounds", "label": "Reps totales", "placeholder": "60" },
+          { "key": "load", "label": "KB (kg ×2)", "placeholder": "16" },
+          { "key": "rpe", "label": "RPE", "placeholder": "8" }
+        ]
+      }
+    },
+    {
+      "id": "D3",
+      "tabLabel": "Jour 3 (Ven)",
+      "type": "strength",
+      "title": "Jour 3 · ABC (impaires) ou Press (paires)",
+      "subtitle": "Sem. impaires (1,3,5,7) : ABC · Sem. paires (2,4,6,8) : Jour Press (utilise Base / Upgrade)",
+      "blocks": [
+        {
+          "id": "ABF_D3",
+          "name": "Séance Alternée du Vendredi",
+          "location": "Base = ABC (S1,3,5,7) · Upgrade = Press (S2,4,6,8)",
+          "exercises": [
+            {
+              "id": "D3a",
+              "sets": 5,
+              "base": { "name": "Complexe ABC (Sem. impaires · S7 TEST 30 tours)", "target": "10–30 tours EMOM", "tempo": "EMOM 60\"", "svg": "kb_complex", "cues": ["2 Double Clean + 1 Double Press + 3 Double Front Squat.", "En Semaine 7 (Vendredi), vise le test des 30 tours en 30 minutes !"] },
+              "upgrade": { "name": "Échelle Double Press (Sem. paires · S8 TEST 100)", "target": "30–100 reps", "tempo": "2-3-5 / 2-3-5-10", "svg": "ohp_stand_1arm", "cues": ["En Semaine 8 (Vendredi), vise le test final des 100 Double Press !"] }
+            }
+          ]
+        }
+      ],
+      "metabolic": {
+        "title": "Résumé Jour 3 / Test",
+        "baseTitle": "Sem. impaires : ABC (Test 30 tours en S7)",
+        "upgradeTitle": "Sem. paires : Jour Press (Test 100 reps en S8)",
+        "stations": [
+          { "label": "Cible", "base": "ABC : 2 Clean + 1 Press + 3 Front Squat", "upgrade": "Press : Échelle 2-3-5-10 jusqu'à 100 reps", "baseSvg": "kb_complex", "upgradeSvg": "ohp_stand_1arm", "baseCues": ["Gère souffle et poigne."], "upgradeCues": ["Chaque répétition techniquement propre."] }
+        ],
+        "fields": [
+          { "key": "rounds", "label": "Tours / Reps", "placeholder": "30" },
+          { "key": "load", "label": "KB (kg ×2)", "placeholder": "16" },
+          { "key": "rpe", "label": "RPE", "placeholder": "8.5" }
+        ]
+      }
+    }
+  ],
+  "rules": [
+    { "title": "1. Structure hebdomadaire alternée", "body": "Semaines impaires (1, 3, 5, 7) : ABC / Press / ABC. Semaines paires (2, 4, 6, 8) : Press / ABC / Press." },
+    { "title": "2. Objectifs finaux du cycle (S7 et S8)", "body": "Semaine 7 (Vendredi) : 30 tours d'ABC en 30 minutes EMOM. Semaine 8 (Vendredi) : 100 Double KB Press en une séance." },
+    { "title": "3. Repos sur les Press", "body": "30–60\" entre les barreaux 2, 3 et 5 ; 90–120\" avant et après la série de 10 pour garder chaque rep propre." },
+    { "title": "4. Travail complémentaire minimal", "body": "Marche quotidienne et, si besoin d'équilibrer la poussée, seulement 2–3 séries faciles de tractions/rowing et ab wheel." }
+  ]
+}

@@ -1,0 +1,193 @@
+{
+  "id": "marathon-strength-8w",
+  "title": "Force Pré-Marathon · Approche Scientifique",
+  "subtitle": "8 Semaines · 2 Séances / Semaine · Économie de Course, Tendons & Affûtage (Blagrove / Llanos-Lagos / Bosquet)",
+  "weeks": 8,
+  "hasSteps": false,
+  "phases": [
+    { "id": 1, "name": "S1–S2 · Adaptation & Tendons (70–75% 1RM)", "weeks": [1, 2], "rir": "RIR 3", "rest": "120\"", "mode": "base", "sessionIds": ["MA", "MB"], "schedule": "2 séances/sem. (Séance A + B) · ex. Mar et Ven · jamais la veille d'une sortie longue ou fractionné" },
+    { "id": 2, "name": "S3–S5 · Force Maximale & Raideur Tendineuse (80–85% 1RM)", "weeks": [3, 4, 5], "rir": "RIR 2", "rest": "150–180\"", "mode": "upgrade", "sessionIds": ["MA", "MB"], "schedule": "2 séances/sem. (Séance A + B) · ex. Mar et Ven · au moins 3–6h après la course" },
+    { "id": 3, "name": "S6 · Puissance & Réactivité (75% explosif + Plio)", "weeks": [6], "rir": "Rapide", "rest": "150\"", "mode": "upgrade", "sessionIds": ["MA", "MB"], "schedule": "2 séances/sem. (Séance A + B) · exécution rapide et fraîche, zéro fatigue résiduelle" },
+    { "id": 4, "name": "S7–S8 · Affûtage Pré-Course (Taper · −50% volume)", "weeks": [7, 8], "rir": "RIR 3–4", "rest": "120\"", "mode": "base", "sessionIds": ["MTAPER"], "schedule": "Affûtage pré-course : S7 fais 2 séances courtes · S8 (semaine marathon) 1 séance à J−5 ou repos" }
+  ],
+  "timer": {
+    "restPresets": [60, 120, 150, 180],
+    "intervals": [
+      { "id": "iso_soleus", "name": "Isométrie Tendineuse 5×45\"", "meta": "5 tours · 45\" maintien / 90\" repos (Rio 2015)", "rounds": 5, "work": 45, "rest": 90, "stations": ["Isométrie Soléaire / Achille (~70% MVC)"] },
+      { "id": "pogo_set", "name": "Pliométrie Pogo 3×15\"", "meta": "3 tours · 15\" rapides / 75\" repos", "rounds": 3, "work": 15, "rest": 75, "stations": ["Pogo Hops (contact <200ms, chevilles raides)"] }
+    ]
+  },
+  "sessions": [
+    {
+      "id": "MA",
+      "tabLabel": "Séance A · Force Max",
+      "type": "strength",
+      "title": "Séance A · Force Maximale, Soléaire & Raideur",
+      "subtitle": "Jour de qualité (≥3–6h après la course) ou jour facile · 40–45 min · Jamais à l'échec",
+      "resetTitle": "Activation Neurale & Chevilles (5 min)",
+      "reset": [
+        { "text": "Pogo Hops à 2 pieds · 2 × 15 contacts rapides (réveil élastique)", "svg": "plyo_jump", "cues": ["Contact au sol ultra-bref (<200 ms), rebondis uniquement de la cheville sans plier les genoux."] },
+        { "text": "Pont fessier unilatéral · 2 × 8/côté (chaîne postérieure)", "svg": "glute_bridge", "cues": ["Bassin parfaitement horizontal, zéro rotation."] },
+        { "text": "Tibialis Raise au mur · 2 × 15 (protection périostite)", "svg": "tibialis", "cues": ["Montée contrôlée, 1\" de pause en flexion dorsale maximale."] }
+      ],
+      "blocks": [
+        {
+          "id": "MA_PLYO",
+          "name": "Bloc 1 · Pliométrie Bas Volume (Raideur Élastique)",
+          "location": "Llanos-Lagos 2024 · Repos complet 90\"",
+          "exercises": [
+            {
+              "id": "MP1",
+              "sets": 3,
+              "base": { "name": "Pogo Hops Bilatéraux (contacts rapides)", "target": "3 × 15–20 contacts", "tempo": "Réactif <200ms", "svg": "plyo_jump", "cues": ["Objectif : raideur élastique du tendon d'Achille (k_leg), pas la hauteur maximale.", "Pieds en dorsiflexion en l'air, rebond sur l'avant-pied comme un ressort."] },
+              "upgrade": { "name": "Single-Leg Pogo Hops (ou Drop Jump 20 cm)", "target": "3 × 10/côté (ou 3 × 5)", "tempo": "Contact minimal", "svg": "plyo_jump", "cues": ["De S3 à S6 uniquement. En S7–S8 (Affûtage) passe à la séance Affûtage."] }
+            }
+          ]
+        },
+        {
+          "id": "MA_HEAVY",
+          "name": "Bloc 2 · Force Lourde (Économie de Course · ≥80% 1RM)",
+          "location": "Blagrove 2018 · Repos 2'30\"–3' · Jamais à l'échec (RIR 2)",
+          "exercises": [
+            {
+              "id": "MH1",
+              "sets": 4,
+              "base": { "name": "Trap Bar Deadlift (ou Soulevé de terre barre)", "target": "3–4 × 6 (RIR 3)", "tempo": "2-0-X · Explosif", "svg": "rdl_base", "cues": ["S1–S2 : 3×6 technique (70–75% 1RM). Intention de vitesse maximale à la montée (RFD) sans prise de masse."] },
+              "upgrade": { "name": "Trap Bar Deadlift Lourd (80–85% 1RM)", "target": "4 × 4–5 (RIR 2)", "tempo": "2-0-X · Repos 3'", "svg": "rdl_base", "cues": ["S3–S5 : 4×4–5 lourds mais propres (RIR 2). S6 : 3×4 à 75% ultra-explosifs."] }
+            },
+            {
+              "id": "MH2",
+              "sets": 3,
+              "base": { "name": "Fentes Bulgares (haltères / KB)", "target": "3 × 6/côté (RIR 3)", "tempo": "2-1-X", "svg": "bulgarian", "cues": ["Stabilité du bassin en appui unipodal : prévient l'effondrement technique après le 30e km."] },
+              "upgrade": { "name": "Fentes Bulgares Lourdes", "target": "3 × 5/côté (RIR 2)", "tempo": "2-0-X · Repos 2'30\"", "svg": "bulgarian", "cues": ["Buste légèrement incliné vers l'avant (focus fessier/hanche). Jamais jusqu'à la brûlure."] }
+            }
+          ]
+        },
+        {
+          "id": "MA_TENDON",
+          "name": "Bloc 3 · Complexe Soléaire-Achille & Gainage Anti-Rotation",
+          "location": "Dorn 2012 (Soléaire = 6–8× PDC en course) · Kubo / Rio",
+          "exercises": [
+            {
+              "id": "MT1",
+              "sets": 4,
+              "base": { "name": "Mollets assis genou fléchi (Soléaire)", "target": "4 × 8 (RIR 2)", "tempo": "3-1-1 · Lourd", "svg": "calf_seat_base", "cues": ["Le soléaire encaisse la plus grande charge au marathon. Genou à 90°, descente lente 3\" pour renforcer le tendon d'Achille."] },
+              "upgrade": { "name": "Mollets assis lourds (cible ≥1,2–1,5× PDC)", "target": "4 × 6 (RIR 2)", "tempo": "3-1-1 · Repos 2'", "svg": "calf_seat_upg", "cues": ["Monte la charge en S3–S5 sur 6 reps lourdes et propres. Si le tendon est sensible, fais 4×45\" d'isométrie."] }
+            },
+            {
+              "id": "MT2",
+              "sets": 3,
+              "base": { "name": "Pallof Press (ou Ab Wheel · Anti-Rotation)", "target": "3 × 10/côté", "tempo": "Pause 2\"", "svg": "pallof", "cues": ["Transfert de force entre le tronc et le bassin sans perte rotative."] }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MB",
+      "tabLabel": "Séance B · Unilatéral",
+      "type": "strength",
+      "title": "Séance B · Unilatéral, Ischios & Stabilité Hanche",
+      "subtitle": "Prévention blessures (−66% surcharge, Lauersen 2014) & économie de course · 40 min",
+      "resetTitle": "Préparation Hanches & Élasticité (5 min)",
+      "reset": [
+        { "text": "World's Greatest Stretch · 4/côté", "svg": "wgs", "cues": ["Extension de hanche et ouverture thoracique propre."] },
+        { "text": "Sauts verticaux (CMJ) sous-maximaux · 2 × 4", "svg": "plyo_jump", "cues": ["Réception douce et silencieuse, 5\" entre chaque saut."] }
+      ],
+      "blocks": [
+        {
+          "id": "MB_UNI",
+          "name": "Bloc 1 · Force Unilatérale & Poussée de Hanche",
+          "location": "Repos 2'–2'30\" · Intention concentrique rapide",
+          "exercises": [
+            {
+              "id": "MU1",
+              "sets": 3,
+              "base": { "name": "Step-Up lourd sur Box (hauteur genou)", "target": "3 × 6/côté (RIR 2–3)", "tempo": "2-0-X", "svg": "step_up", "cues": ["Reproduit la poussée de la foulée : pousse uniquement avec la jambe sur le box sans élan du pied au sol."] },
+              "upgrade": { "name": "Step-Up Explosif Lourd (haltères / barre)", "target": "4 × 5/côté (RIR 2)", "tempo": "Explosif · Repos 2'30\"", "svg": "step_up", "cues": ["Monte le genou libre en haut du mouvement (drive de hanche)."] }
+            },
+            {
+              "id": "MU2",
+              "sets": 3,
+              "base": { "name": "Soulevé de terre roumain 1 jambe (ou Kickstand)", "target": "3 × 6–8/côté", "tempo": "3-0-1", "svg": "rdl_kickstand", "cues": ["Contrôle excentrique des ischios et stabilité du moyen fessier."] },
+              "upgrade": { "name": "Hip Thrust lourd barre (ou RDL 1 jambe lourd)", "target": "3 × 5–6 (RIR 2)", "tempo": "2-1-X", "svg": "hip_thrust", "cues": ["Extension de hanche lourde pour la tenue sur les 10 derniers kilomètres."] }
+            }
+          ]
+        },
+        {
+          "id": "MB_INJ",
+          "name": "Bloc 2 · Prévention Blessures (Lauersen 2014 / Harøy 2019)",
+          "location": "Excentrique ischios + Adducteurs + Gastrocnémiens",
+          "exercises": [
+            {
+              "id": "MI1",
+              "sets": 3,
+              "base": { "name": "Nordic Hamstring Curl (ou TRX Leg Curl excentrique)", "target": "3 × 5–6 (descente lente)", "tempo": "Excentrique 4\"", "svg": "nordic", "cues": ["Protection maximale des ischio-jambiers. Freine la descente sur 4\", remonte avec les mains."] },
+              "upgrade": { "name": "Nordic Hamstring Curl Contrôlé", "target": "3 × 6 (RIR 2)", "tempo": "4-0-1", "svg": "nordic", "cues": ["Bas volume = zéro courbatures. À arrêter en S7–S8 (Affûtage)."] }
+            },
+            {
+              "id": "MI2",
+              "sets": 3,
+              "base": { "name": "Planche Copenhagen (genou sur banc)", "target": "3 × 20–25\"/côté", "tempo": "Isométrique", "svg": "copenhagen", "cues": ["Réduit de ~41% les blessures aux adducteurs/pubalgie et stabilise le bassin (Harøy 2019)."] },
+              "upgrade": { "name": "Planche Copenhagen (cheville sur banc)", "target": "3 × 25–30\"/côté", "tempo": "Isométrique", "svg": "copenhagen", "cues": ["Corps parfaitement aligné, zéro affaissement du bassin."] }
+            },
+            {
+              "id": "MI3",
+              "sets": 3,
+              "base": { "name": "Mollets debout sur 1 jambe (Gastrocnémien)", "target": "3 × 8/côté (lourd)", "tempo": "3-1-1", "svg": "calf_stand_upg", "cues": ["Genou tendu sur marche, haltère en main : complète le travail du complexe mollet-Achille."] }
+            }
+          ]
+        },
+        {
+          "id": "MB_UP",
+          "name": "Bloc 3 · Posture Haut du Corps Coureur (minimum efficace)",
+          "location": "10 min · Évite l'affaissement des épaules au km 35",
+          "exercises": [
+            {
+              "id": "MUP1",
+              "sets": 2,
+              "base": { "name": "Rowing 1 bras / Tractions faciles + Face Pull", "target": "2 × 8 + 2 × 12", "tempo": "Propre · RIR 3", "svg": "row_1arm", "cues": ["Garde une posture ouverte et une respiration libre en fin de marathon sans fatigue systémique."] }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MTAPER",
+      "tabLabel": "Affûtage Pré-Course",
+      "type": "strength",
+      "title": "Affûtage Pré-Course (Taper) · Maintien Neural",
+      "subtitle": "Volume divisé par 2 avant le marathon (Bosquet 2007) : jambes fraîches et réactives, zéro courbatures · 20 min",
+      "blocks": [
+        {
+          "id": "MT_BLOCK",
+          "name": "Micro-Séance d'Affûtage (S7 : 2×/sem · S8 : 1× à J−5 ou repos)",
+          "location": "Jambes fraîches et toniques · Zéro DOMS",
+          "exercises": [
+            {
+              "id": "MTP1",
+              "sets": 2,
+              "base": { "name": "Pogo Hops Bilatéraux (réveil élastique)", "target": "2 × 10 contacts", "tempo": "Tonique", "svg": "plyo_jump", "cues": ["Réveil élastique uniquement, zéro fatigue."] }
+            },
+            {
+              "id": "MTP2",
+              "sets": 2,
+              "base": { "name": "Trap Bar Deadlift (ou Squat) Explosif", "target": "2 × 3 (75–80% 1RM)", "tempo": "Rapide · RIR 4", "svg": "rdl_base", "cues": ["Maintient le recrutement neural avec moitié moins de volume : tu ressors plus frais qu'en entrant."] }
+            },
+            {
+              "id": "MTP3",
+              "sets": 2,
+              "base": { "name": "Step-Up Rapides + Isométrie Soléaire 2×30\"", "target": "2 × 4/côté + 2 × 30\"", "tempo": "Zéro excentrique lent", "svg": "step_up", "cues": ["Pas de Nordic Curl ni de descentes lentes sur ces 2 semaines : préserve la fraîcheur musculaire pour la course."] }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "rules": [
+    { "title": "1. Pourquoi ça marche (Blagrove 2018 · Llanos-Lagos 2024)", "body": "Les méta-analyses montrent que la force lourde (≥80% 1RM, 4–6 reps, RIR 2) + pliométrie bas volume améliorent l'économie de course de 2–8% sans prise de poids, via une meilleure raideur tendineuse et un meilleur recrutement neural." },
+    { "title": "2. Quand la placer avec la course (Keep Hard Days Hard)", "body": "2 séances/semaine. Place-les les jours de qualité (au moins 3–6h APRÈS la course) ou un jour facile. JAMAIS la veille d'un fractionné ou de la sortie longue." },
+    { "title": "3. Jamais à l'échec · Intention de vitesse maximale", "body": "Garde 2–3 répétitions en réserve et récupère 2'30\"–3'. L'objectif est d'entraîner le système nerveux à produire de la force vite (RFD), pas de faire de l'hypertrophie ni des courbatures." },
+    { "title": "4. Affûtage Marathon (Bosquet 2007 · Beattie 2014)", "body": "En Semaines 7 et 8, l'application bascule sur « Affûtage Pré-Course » : volume divisé par deux, zéro excentrique lourd, 2 séries vives. Semaine de course : 1 micro-séance à J−5/6 ou repos total." }
+  ]
+}

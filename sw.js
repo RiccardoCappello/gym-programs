@@ -1,4 +1,4 @@
-const CACHE = "carlomartello-20f1e10a15";
+const CACHE = "carlomartello-84bb094a9c";
 const ASSETS = [
   "./",
   "./index.html",
@@ -21,7 +21,15 @@ const ASSETS = [
   "./programs/easy-strength-8w.json",
   "./programs/simple-sinister-8w.json",
   "./programs/marathon-strength-8w.json",
-  "./programs/scheda-elena-12w.json"
+  "./programs/scheda-elena-12w.json",
+  "./programs/fr/densita-12w.json",
+  "./programs/fr/home-kb-trx-2d.json",
+  "./programs/fr/gym-running-3d.json",
+  "./programs/fr/armor-building-8w.json",
+  "./programs/fr/easy-strength-8w.json",
+  "./programs/fr/simple-sinister-8w.json",
+  "./programs/fr/marathon-strength-8w.json",
+  "./programs/fr/scheda-elena-12w.json"
 ];
 
 self.addEventListener("install", (e) => {

@@ -5,7 +5,9 @@
       "file": "programs/marathon-strength-8w.json",
       "category": "running",
       "title": "Forza Pre-Maratona · Evidenza Scientifica",
+      "title_fr": "Force Pré-Marathon · Approche Scientifique",
       "subtitle": "8 Settimane · 2 Giorni / Settimana · Running Economy, Tendini & Taper",
+      "subtitle_fr": "8 Semaines · 2 Séances / Semaine · Économie de Course, Tendons & Affûtage",
       "weeks": 8,
       "sessionsPerWeek": 2,
       "tags": ["Maratona", "Running", "Forza Max", "Pliometria"]
@@ -15,7 +17,9 @@
       "file": "programs/gym-running-3d.json",
       "category": "running",
       "title": "Gym Split Runner · 3 Giorni",
+      "title_fr": "Split Salle Coureur · 3 Jours",
       "subtitle": "Lower + Push · Lower + Pull · Upper Hypertrophy",
+      "subtitle_fr": "Bas + Poussée · Bas + Tirage · Haut Hypertrophie",
       "weeks": 12,
       "sessionsPerWeek": 3,
       "tags": ["Running", "Palestra", "3 Giorni", "Upper"]
@@ -25,7 +29,9 @@
       "file": "programs/home-kb-trx-2d.json",
       "category": "running",
       "title": "Home Gym Running · KB & TRX",
+      "title_fr": "Maison Coureur · KB & TRX",
       "subtitle": "2 Giorni / Settimana · Forza, Pliometria & Stabilità Runner",
+      "subtitle_fr": "2 Séances / Semaine · Force, Pliométrie & Stabilité Coureur",
       "weeks": 12,
       "sessionsPerWeek": 2,
       "tags": ["Running", "Home Gym", "Kettlebell", "TRX"]
@@ -35,7 +41,9 @@
       "file": "programs/densita-12w.json",
       "category": "gym",
       "title": "Funzionale · Densità & Ricomposizione",
+      "title_fr": "Fonctionnel · Densité & Recomposition",
       "subtitle": "12 Settimane · 4 Giorni / Settimana (Forza, Metabolico & Cardio)",
+      "subtitle_fr": "12 Semaines · 4 Séances / Semaine (Force, Métabolique & Cardio)",
       "weeks": 12,
       "sessionsPerWeek": 4,
       "tags": ["Funzionale", "Full Body", "Metabolico", "Cardio"]
@@ -45,7 +53,9 @@
       "file": "programs/easy-strength-8w.json",
       "category": "gym",
       "title": "Easy Strength · 40-Workout",
+      "title_fr": "Easy Strength · 40 Séances",
       "subtitle": "8 Settimane · 5 Giorni / Settimana · Forza Neurale (Regola del 10)",
+      "subtitle_fr": "8 Semaines · 5 Séances / Semaine · Force Neurale (Règle des 10)",
       "weeks": 8,
       "sessionsPerWeek": 5,
       "tags": ["Dan John", "Forza", "5 Giorni", "Neurale"]
@@ -55,7 +65,9 @@
       "file": "programs/scheda-elena-12w.json",
       "category": "gym",
       "title": "Scheda Elena",
+      "title_fr": "Programme Elena",
       "subtitle": "12 Settimane · 3 Giorni Forza (A/B/C) + 2 Z2 · Mandibola & Ginocchio Safe",
+      "subtitle_fr": "12 Semaines · 3 Jours Force (A/B/C) + 2 Z2 · Mâchoire & Genou Protégés",
       "weeks": 12,
       "sessionsPerWeek": 3,
       "tags": ["Elena", "Palestra", "3 Giorni", "Superserie"]
@@ -65,7 +77,9 @@
       "file": "programs/armor-building-8w.json",
       "category": "home",
       "title": "Armor Building Formula (ABF)",
+      "title_fr": "Armor Building Formula (ABF)",
       "subtitle": "8 Settimane · 3 Giorni / Settimana · Metodo Dan John (2 KB)",
+      "subtitle_fr": "8 Semaines · 3 Séances / Semaine · Méthode Dan John (2 KB)",
       "weeks": 8,
       "sessionsPerWeek": 3,
       "tags": ["Dan John", "Kettlebell", "EMOM", "Ipertrofia"]
@@ -75,7 +89,9 @@
       "file": "programs/simple-sinister-8w.json",
       "category": "home",
       "title": "Simple & Sinister (S&S)",
+      "title_fr": "Simple & Sinister (S&S)",
       "subtitle": "8 Settimane · 5 Giorni / Settimana · Pavel Tsatsouline (1 KB: 100 Swing + 10 TGU)",
+      "subtitle_fr": "8 Semaines · 5 Séances / Semaine · Pavel Tsatsouline (1 KB : 100 Swings + 10 TGU)",
       "weeks": 8,
       "sessionsPerWeek": 5,
       "tags": ["Pavel", "Kettlebell", "Runner-Friendly", "25 min"]

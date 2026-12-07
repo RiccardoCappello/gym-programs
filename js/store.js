@@ -8,14 +8,16 @@ const GH_FILE = "gymprograms.backup.json";
 export function loadAllData() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { programs: {}, customPrograms: [] };
+    if (!raw) return { activeProgramId: null, settings: { autoTimer: true }, programs: {}, customPrograms: [] };
     const parsed = JSON.parse(raw);
     return {
+      activeProgramId: parsed.activeProgramId || null,
+      settings: { autoTimer: true, ...(parsed.settings || {}) },
       programs: parsed.programs || {},
       customPrograms: Array.isArray(parsed.customPrograms) ? parsed.customPrograms : []
     };
   } catch {
-    return { programs: {}, customPrograms: [] };
+    return { activeProgramId: null, settings: { autoTimer: true }, programs: {}, customPrograms: [] };
   }
 }
 
@@ -174,6 +176,48 @@ export function getPrevWeekRef(pState, weekNum, sessId, exId) {
   const maxKg = Math.max(...valid.map(s => parseFloat(s.kg)));
   const first = valid[0];
   return `Sett. ${weekNum - 1}: ${maxKg} kg (${first.reps || "–"} rip${first.rir !== "" ? `, RIR ${first.rir}` : ""})`;
+}
+
+export function copyExerciseFromPrevWeek(pState, weekNum, sessId, exId) {
+  if (weekNum <= 1) return false;
+  const prev = pState.weeks[weekNum - 1]?.sessions?.[sessId]?.exercises?.[exId];
+  const cur = pState.weeks[weekNum]?.sessions?.[sessId]?.exercises?.[exId];
+  if (!prev || !cur) return false;
+  let copied = false;
+  (cur.sets || []).forEach((s, i) => {
+    const ps = prev.sets[i] || prev.sets[prev.sets.length - 1];
+    if (ps && (ps.kg !== "" || ps.reps !== "")) {
+      s.kg = ps.kg;
+      s.reps = ps.reps;
+      s.rir = ps.rir;
+      copied = true;
+    }
+  });
+  return copied;
+}
+
+export function calcExercisePRs(program, pState) {
+  const out = [];
+  for (const ex of allExercisesFlat(program)) {
+    let bestKg = 0;
+    let bestReps = "";
+    let bestWeek = 0;
+    for (let w = 1; w <= program.weeks; w++) {
+      const sets = pState.weeks[w]?.sessions?.[ex.sessionId]?.exercises?.[ex.id]?.sets || [];
+      for (const s of sets) {
+        const kg = parseFloat(s.kg);
+        if (!isNaN(kg) && kg > bestKg) {
+          bestKg = kg;
+          bestReps = s.reps || "";
+          bestWeek = w;
+        }
+      }
+    }
+    if (bestKg > 0) {
+      out.push({ id: ex.id, name: ex.base.name, kg: bestKg, reps: bestReps, week: bestWeek });
+    }
+  }
+  return out;
 }
 
 // ------------------------------------------------------------------ Export CSV

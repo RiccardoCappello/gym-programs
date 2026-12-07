@@ -6,10 +6,13 @@
   <meta name="theme-color" content="#0B0B0D" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>GymPrograms · Libreria & Tracker</title>
+  <meta name="apple-mobile-web-app-title" content="GymCoach" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>GymCoach</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
@@ -17,103 +20,50 @@
 </head>
 <body>
 
-  <!-- Top Header (rendered dynamically for Library vs Program view) -->
+  <!-- Top Header -->
   <header class="topbar" id="topbar"></header>
 
   <!-- Main Content -->
   <main class="wrap main" id="app-content"></main>
 
-  <!-- Fixed Bottom Gym Timer Dock (hidden on Library home) -->
+  <!-- Compact Floating Timer Bar (visible above bottom tabs in Allenamento) -->
   <div id="timer-dock" class="timer-dock hidden">
     <div id="timer-drawer" class="timer-drawer hidden">
-      <div class="wrap">
-        <div class="timer-drawer-head">
-          <div style="display:flex;gap:6px">
-            <button type="button" id="tab-timer-rest" class="btn btn-sm btn-primary">Recupero</button>
-            <button type="button" id="tab-timer-emom" class="btn btn-sm">EMOM / Intervalli</button>
-          </div>
-          <div style="display:flex;gap:6px">
-            <button type="button" id="btn-toggle-sound" class="btn btn-sm"></button>
-            <button type="button" id="btn-close-timer" class="btn btn-sm">Chiudi</button>
-          </div>
+      <div class="timer-drawer-head">
+        <div style="display:flex;gap:6px">
+          <button type="button" id="tab-timer-rest" class="btn btn-sm btn-primary">Recupero</button>
+          <button type="button" id="tab-timer-emom" class="btn btn-sm">EMOM</button>
         </div>
-        <div id="panel-timer-rest">
-          <div class="preset-grid-4" id="timer-rest-presets"></div>
+        <div style="display:flex;gap:6px">
+          <button type="button" id="btn-toggle-sound" class="btn btn-sm"></button>
+          <button type="button" id="btn-close-timer" class="btn btn-sm">Chiudi</button>
         </div>
-        <div id="panel-timer-emom" class="hidden">
-          <div class="preset-grid-int" id="timer-int-presets"></div>
-        </div>
+      </div>
+      <div id="panel-timer-rest">
+        <div class="preset-grid-4" id="timer-rest-presets"></div>
+      </div>
+      <div id="panel-timer-emom" class="hidden">
+        <div class="preset-grid-int" id="timer-int-presets"></div>
       </div>
     </div>
 
-    <div class="wrap timer-bar">
+    <div class="timer-bar">
       <button type="button" id="btn-expand-timer" class="timer-trigger">
         <span id="timer-badge" class="timer-badge">RECUPERO</span>
         <span style="min-width:0;display:block">
           <span id="timer-display" class="timer-digits" style="display:block">01:00</span>
-          <span id="timer-substatus" class="timer-sub" style="display:block">Tocca per preset recupero / EMOM</span>
+          <span id="timer-substatus" class="timer-sub" style="display:block">Tocca per preset</span>
         </span>
       </button>
       <div class="timer-controls">
-        <button type="button" id="btn-timer-start" class="btn btn-primary">Avvia</button>
-        <button type="button" id="btn-timer-reset" class="btn">Reset</button>
+        <button type="button" id="btn-timer-start" class="btn btn-sm btn-primary">Avvia</button>
+        <button type="button" id="btn-timer-reset" class="btn btn-sm">Reset</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal: Backup & Sync -->
-  <div id="sync-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
-    <div class="modal-box">
-      <div class="modal-head">
-        <div>
-          <h3 class="modal-title" id="sync-modal-title">Backup & Dati</h3>
-          <p class="hint" style="margin-top:2px">I dati restano sul telefono (salvataggio automatico).</p>
-        </div>
-        <button type="button" id="btn-close-sync" class="btn btn-ghost" aria-label="Chiudi"></button>
-      </div>
-
-      <hr class="modal-divider" />
-
-      <div style="display:flex;flex-direction:column;gap:10px">
-        <div class="section-label" style="margin:0"><span>Backup automatico GitHub (repo privata)</span></div>
-        <p class="hint">
-          Salva automaticamente una copia JSON nella tua repository privata GitHub (stesso sistema di RunningCoach). Usa un Fine-grained Token con permesso <code>Contents: Read and write</code> solo su quella repo.
-        </p>
-        <div>
-          <label class="field-label" for="input-gh-repo">Repository privata (owner/repo)</label>
-          <input id="input-gh-repo" type="text" class="field-input text-mode" placeholder="RiccardoCappello/gym-backup" autocomplete="off" />
-        </div>
-        <div>
-          <label class="field-label" for="input-gh-token">GitHub Personal Access Token</label>
-          <input id="input-gh-token" type="password" class="field-input text-mode" placeholder="github_pat_..." autocomplete="off" />
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px">
-          <button type="button" id="btn-gh-backup" class="btn btn-primary" style="flex:1">Salva su GitHub</button>
-          <button type="button" id="btn-gh-restore" class="btn">Ripristina</button>
-          <button type="button" id="btn-gh-disconnect" class="btn hidden">Disconnetti</button>
-        </div>
-        <div id="gh-status-msg" class="hint mono" style="font-size:11px"></div>
-      </div>
-
-      <hr class="modal-divider" />
-
-      <div style="display:flex;flex-direction:column;gap:10px">
-        <div class="section-label" style="margin:0"><span>File locali</span></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-          <button type="button" id="btn-export-json" class="btn">Esporta JSON</button>
-          <button type="button" id="btn-export-csv" class="btn">Esporta CSV</button>
-        </div>
-        <label class="btn" style="border-style:dashed;cursor:pointer">
-          <span>Importa Backup JSON</span>
-          <input id="input-import-json" type="file" accept=".json" class="hidden" />
-        </label>
-        <label class="btn" style="border-style:dashed;cursor:pointer">
-          <span>Aggiungi Scheda JSON alla Libreria</span>
-          <input id="input-import-program" type="file" accept=".json" class="hidden" />
-        </label>
-      </div>
-    </div>
-  </div>
+  <!-- RunningCoach-style Floating Bottom Navigation (4 tabs) -->
+  <nav id="bottom-tabs" class="bottom-tabs" aria-label="Navigazione principale"></nav>
 
   <!-- Modal: Enlarged Exercise SVG & Technical Cues -->
   <div id="svg-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="svg-modal-title">

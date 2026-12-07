@@ -1,20 +1,22 @@
-// GymPrograms SPA — Program Library + Data-Driven Workout Tracker
+// GymCoach SPA — 4-Tab RunningCoach-style PWA (Allenamento · Libreria · Progressi · Impostazioni)
 import { getExerciseSvg, ICONS } from "./svgs.js";
 import {
   loadAllData, saveAllData, ensureProgramState, getPhaseForWeek,
   allExercisesFlat, calcSessionTonnage, calcWeekTonnage, calcWeekAvgSteps,
-  calcProgramProgress, getPrevWeekRef, buildCsv,
-  loadCloudConfig, saveCloudConfig, verifyPrivateRepo,
+  calcProgramProgress, getPrevWeekRef, copyExerciseFromPrevWeek, calcExercisePRs,
+  buildCsv, loadCloudConfig, saveCloudConfig, verifyPrivateRepo,
   backupToGitHub, restoreFromGitHub, isDailyBackupDue
 } from "./store.js";
 import { GymTimer } from "./timer.js";
 
 const DAYS_LABELS = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
 
-let catalog = [];          // metadata list from programs/index.json
-let programCache = {};     // id -> full program JSON
+let catalog = [];
+let programCache = {};
 let allData = loadAllData();
-let currentProgram = null; // null = Library Home
+let currentProgram = null;
+let currentView = "workout"; // "workout" | "library" | "progress" | "settings"
+let weekStripOpen = false;
 let timer = null;
 
 // ------------------------------------------------------------------ Helpers
@@ -32,7 +34,7 @@ function showToast(msg) {
   el.textContent = msg;
   el.classList.remove("hidden");
   clearTimeout(el._t);
-  el._t = setTimeout(() => el.classList.add("hidden"), 2600);
+  el._t = setTimeout(() => el.classList.add("hidden"), 2500);
 }
 
 function persist() {
@@ -49,7 +51,7 @@ function renderThumb(svgKey, title, badge, cues = [], planB = "") {
   `;
 }
 
-// ------------------------------------------------------------------ Routing
+// ------------------------------------------------------------------ Data & Routing
 async function loadCatalog() {
   try {
     const res = await fetch("programs/index.json", { cache: "no-cache" });
@@ -58,7 +60,6 @@ async function loadCatalog() {
   } catch {
     catalog = [];
   }
-  // Merge custom user-imported programs
   for (const cp of allData.customPrograms || []) {
     programCache[cp.id] = cp;
     if (!catalog.some(c => c.id === cp.id)) {
@@ -74,208 +75,164 @@ async function loadCatalog() {
   }
 }
 
-async function openProgram(id) {
+async function selectProgram(id, switchToWorkout = false) {
   let prog = programCache[id];
   if (!prog) {
     const meta = catalog.find(c => c.id === id);
-    if (!meta || !meta.file) {
-      showToast("Programma non trovato.");
-      goHome();
-      return;
-    }
+    if (!meta || !meta.file) return false;
     try {
       const res = await fetch(meta.file, { cache: "no-cache" });
       prog = await res.json();
       programCache[id] = prog;
     } catch {
       showToast("Impossibile caricare la scheda.");
-      goHome();
-      return;
+      return false;
     }
   }
   currentProgram = prog;
+  allData.activeProgramId = prog.id;
   ensureProgramState(allData, prog);
   persist();
   timer.setProgramPresets(prog.timer);
-  document.getElementById("timer-dock").classList.remove("hidden");
-  if (location.hash !== `#/program/${id}`) {
-    history.replaceState(null, "", `#/program/${id}`);
-  }
+  if (switchToWorkout) currentView = "workout";
   render();
+  return true;
 }
 
-function goHome() {
-  currentProgram = null;
-  document.getElementById("timer-dock").classList.add("hidden");
-  if (location.hash !== "#/") {
-    history.replaceState(null, "", "#/");
+function setView(view) {
+  currentView = view;
+  weekStripOpen = false;
+  if (location.hash !== `#/${view}`) {
+    history.replaceState(null, "", `#/${view}`);
   }
   render();
+  window.scrollTo({ top: 0, behavior: "instant" });
 }
 
-// ------------------------------------------------------------------ Renderers
+// ------------------------------------------------------------------ Shell Render
 function render() {
-  if (!currentProgram) {
-    renderLibraryHeader();
-    renderLibraryHome();
+  renderTopbar();
+  renderBottomTabs();
+
+  const timerDock = document.getElementById("timer-dock");
+  if (timerDock) {
+    const showTimer = currentView === "workout" && !!currentProgram;
+    timerDock.classList.toggle("hidden", !showTimer);
+  }
+
+  const container = document.getElementById("app-content");
+  if (currentView === "library") {
+    container.innerHTML = renderLibraryView();
+  } else if (currentView === "progress") {
+    container.innerHTML = currentProgram ? renderProgressView(currentProgram, ensureProgramState(allData, currentProgram)) : renderLibraryView();
+  } else if (currentView === "settings") {
+    container.innerHTML = renderSettingsView();
   } else {
-    renderProgramHeader();
-    renderProgramContent();
+    container.innerHTML = currentProgram ? renderWorkoutView(currentProgram, ensureProgramState(allData, currentProgram)) : renderLibraryView();
   }
 }
 
-function cloudStatusDot() {
-  const cfg = loadCloudConfig();
-  if (!cfg || !cfg.repo) return { cls: "", label: "Locale" };
-  return { cls: "ok", label: "Cloud" };
-}
+function renderTopbar() {
+  let rightHtml = "";
+  if (currentProgram && (currentView === "workout" || currentView === "progress")) {
+    const pState = ensureProgramState(allData, currentProgram);
+    const prog = calcProgramProgress(currentProgram, pState);
+    rightHtml = `<span class="top-meta">S<strong>${pState.currentWeek}</strong>/${currentProgram.weeks} · <strong>${prog.pct}%</strong></span>`;
+  } else if (currentView === "library") {
+    rightHtml = `<span class="top-meta"><strong>${catalog.length}</strong> schede</span>`;
+  } else {
+    const cfg = loadCloudConfig();
+    rightHtml = `<span class="top-meta">${cfg?.repo ? "Cloud attivo" : "Solo locale"}</span>`;
+  }
 
-function renderLibraryHeader() {
-  const st = cloudStatusDot();
   document.getElementById("topbar").innerHTML = `
     <div class="wrap topbar-inner">
       <div class="topbar-row">
-        <div class="brand">
-          <span class="brand-dot"></span>
-          <div style="min-width:0">
-            <h1 class="brand-title">GYM PROGRAMS</h1>
-            <p class="brand-sub">Libreria schede & tracker allenamenti</p>
-          </div>
-        </div>
-        <div class="top-actions">
-          <button type="button" class="btn" data-action="open-sync">
-            <span class="status-dot ${st.cls}"></span>
-            <span>${st.label}</span>
-          </button>
-        </div>
+        <a class="brand" href="#/workout" data-nav="workout">
+          <img src="icon.svg" alt="" class="brand-icon" />
+          <span class="brand-title">GymCoach</span>
+        </a>
+        ${rightHtml}
       </div>
     </div>
   `;
 }
 
-function renderLibraryHome() {
-  const container = document.getElementById("app-content");
-  if (!catalog.length) {
-    container.innerHTML = `<div class="surface"><p class="hint">Nessun programma disponibile.</p></div>`;
-    return;
-  }
-  const cards = catalog.map(meta => {
-    const pState = allData.programs[meta.id];
-    const progStub = programCache[meta.id] || {
-      id: meta.id,
-      weeks: meta.weeks || 12,
-      sessions: Array.from({ length: meta.sessionsPerWeek || 4 }, (_, i) => ({ id: i }))
-    };
-    let completed = 0;
-    const total = (meta.weeks || 12) * (meta.sessionsPerWeek || 4);
-    if (pState && pState.weeks) {
-      for (const wk of Object.values(pState.weeks)) {
-        for (const sObj of Object.values(wk.sessions || {})) {
-          if (sObj.completed) completed++;
-        }
-      }
-    }
-    const pct = total ? Math.round((completed / total) * 100) : 0;
-    const curW = pState?.currentWeek || 1;
-
-    return `
-      <article class="prog-card">
-        <div class="prog-card-head">
-          <div>
-            <h2 class="prog-card-title">${esc(meta.title)}</h2>
-            <p class="prog-card-sub">${esc(meta.subtitle || "")}</p>
-          </div>
-          <span class="mono" style="font-size:12px;color:var(--text-secondary)">S${curW}/${meta.weeks}</span>
-        </div>
-        <div class="prog-bar"><div class="prog-bar-fill" style="width:${pct}%"></div></div>
-        <div class="prog-card-foot">
-          <div class="prog-stats">
-            <span>Sedute <strong>${completed}/${total}</strong></span>
-            <span>Avanzamento <strong>${pct}%</strong></span>
-          </div>
-          <button type="button" class="btn btn-primary" data-open-program="${esc(meta.id)}">
-            <span>${completed > 0 ? `Continua S${curW}` : "Apri scheda"}</span>
-            ${ICONS.chevronRight}
-          </button>
-        </div>
-      </article>
-    `;
-  }).join("");
-
-  container.innerHTML = `
-    <section>
-      <div class="section-label">
-        <span>I tuoi programmi (${catalog.length})</span>
-      </div>
-      <div class="lib-grid">${cards}</div>
-    </section>
-    <section class="surface" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
-      <div>
-        <div style="font-weight:600;font-size:14px">Vuoi aggiungere una nuova scheda?</div>
-        <p class="hint" style="margin-top:2px">Importa un file JSON di programma da Backup & Dati oppure aggiungi un JSON in <code>programs/</code>.</p>
-      </div>
-      <button type="button" class="btn" data-action="open-sync">${ICONS.upload}<span>Importa / Backup</span></button>
-    </section>
-  `;
+function renderBottomTabs() {
+  const nav = document.getElementById("bottom-tabs");
+  if (!nav) return;
+  const items = [
+    { id: "workout", label: "Allenamento", icon: ICONS.dumbbell },
+    { id: "library", label: "Libreria", icon: ICONS.library },
+    { id: "progress", label: "Progressi", icon: ICONS.progress },
+    { id: "settings", label: "Impostazioni", icon: ICONS.settings }
+  ];
+  nav.innerHTML = items.map(it => `
+    <button type="button" class="bottom-tab ${currentView === it.id ? "on" : ""}" data-nav="${it.id}">
+      ${it.icon}
+      <span>${it.label}</span>
+    </button>
+  `).join("");
 }
 
-function renderProgramHeader() {
-  const prog = currentProgram;
-  const pState = ensureProgramState(allData, prog);
-  const st = cloudStatusDot();
-  const phase = getPhaseForWeek(prog, pState.currentWeek);
-  const wk = pState.weeks[pState.currentWeek];
+// ------------------------------------------------------------------ Workout View
+function renderWorkoutView(prog, pState) {
+  const w = pState.currentWeek;
+  const wk = pState.weeks[w];
+  const phase = getPhaseForWeek(prog, w);
   const sessions = prog.sessions || [];
 
-  const weeksHtml = Array.from({ length: prog.weeks }, (_, i) => {
-    const w = i + 1;
-    const wObj = pState.weeks[w];
-    const doneCount = sessions.filter(s => wObj?.sessions?.[s.id]?.completed).length;
-    const active = w === pState.currentWeek;
-    return `
-      <button type="button" class="week-btn ${active ? "active" : ""}" data-week="${w}">
-        <span>S${w}</span>
-        <span class="week-dots">
-          ${sessions.map((_, idx) => `<span class="${idx < doneCount ? "done" : ""}"></span>`).join("")}
-        </span>
-      </button>
-    `;
-  }).join("");
+  // Ensure activeTab is valid for workout view (sessions, STEPS, GUIDE)
+  const validTabs = [
+    ...sessions.map(s => s.id),
+    ...(prog.hasSteps ? ["STEPS"] : []),
+    "GUIDE"
+  ];
+  if (!validTabs.includes(pState.activeTab)) {
+    pState.activeTab = validTabs[0] || "GUIDE";
+  }
 
-  const tabs = [
+  const subTabs = [
     ...sessions.map(s => ({ id: s.id, label: s.tabLabel || s.id, done: !!wk.sessions[s.id]?.completed })),
     ...(prog.hasSteps ? [{ id: "STEPS", label: "Passi" }] : []),
-    { id: "PROGRESS", label: "Progressi" },
     { id: "GUIDE", label: "Guida" }
   ];
 
-  document.getElementById("topbar").innerHTML = `
-    <div class="wrap topbar-inner">
-      <div class="topbar-row">
-        <div class="brand">
-          <button type="button" class="btn btn-ghost" data-action="go-home" title="Torna alla libreria" aria-label="Libreria">
-            ${ICONS.back}
+  const weekStripHtml = weekStripOpen ? `
+    <div class="week-strip no-scrollbar" style="margin-top:4px">
+      ${Array.from({ length: prog.weeks }, (_, i) => {
+        const wn = i + 1;
+        const wObj = pState.weeks[wn];
+        const doneCount = sessions.filter(s => wObj?.sessions?.[s.id]?.completed).length;
+        return `
+          <button type="button" class="week-btn ${wn === w ? "active" : ""}" data-week="${wn}">
+            <span>S${wn}</span>
+            <span class="week-dots">
+              ${sessions.map((_, idx) => `<span class="${idx < doneCount ? "done" : ""}"></span>`).join("")}
+            </span>
           </button>
-          <div style="min-width:0">
-            <h1 class="brand-title">${esc(prog.title)}</h1>
-            <p class="brand-sub">${esc(prog.subtitle || "")}</p>
-          </div>
+        `;
+      }).join("")}
+    </div>
+  ` : "";
+
+  const headerHtml = `
+    <section class="wk-head">
+      <div class="wk-pager">
+        <button type="button" class="wk-nav-btn" data-week-step="-1" ${w <= 1 ? "disabled" : ""} aria-label="Settimana precedente">${ICONS.chevLeft}</button>
+        <div class="wk-pager-center">
+          <span class="wk-prog-label">${esc(prog.title)}</span>
+          <button type="button" class="wk-week-btn" data-action="toggle-week-strip" title="Scegli settimana">
+            <span class="mono">Settimana ${w}</span>
+            <span style="font-size:11px;color:var(--accent-fg);font-weight:500">${esc(phase.name.split("·")[0].trim())}</span>
+          </button>
         </div>
-        <div class="top-actions">
-          <button type="button" class="btn btn-sm" data-action="open-sync">
-            <span class="status-dot ${st.cls}"></span>
-            <span>${st.label}</span>
-          </button>
-          <button type="button" class="btn btn-sm" data-action="share-whatsapp" title="Copia riepilogo WhatsApp">
-            ${ICONS.share}
-            <span>Condividi</span>
-          </button>
-        </div>
+        <button type="button" class="wk-nav-btn" data-week-step="1" ${w >= prog.weeks ? "disabled" : ""} aria-label="Settimana successiva">${ICONS.chevronRight}</button>
       </div>
 
-      <div class="week-strip no-scrollbar">${weeksHtml}</div>
+      ${weekStripHtml}
 
-      <div class="phase-line">
+      <div class="phase-line" style="margin-top:0">
         <span class="phase-name">${esc(phase.name)}</span>
         <div class="phase-meta">
           ${phase.rir ? `<span>RIR <strong>${esc(phase.rir)}</strong></span>` : ""}
@@ -284,36 +241,34 @@ function renderProgramHeader() {
         </div>
       </div>
 
-      <nav class="nav-tabs no-scrollbar" aria-label="Sezioni scheda">
-        ${tabs.map(t => `
-          <button type="button" class="nav-tab ${pState.activeTab === t.id ? "active" : ""}" data-tab="${esc(t.id)}">
-            <span>${esc(t.label)}</span>
-            ${t.done ? `<span class="tab-done"></span>` : ""}
-          </button>
-        `).join("")}
-      </nav>
-    </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="subpills no-scrollbar" style="flex:1">
+          ${subTabs.map(t => `
+            <button type="button" class="subpill ${pState.activeTab === t.id ? "active" : ""}" data-tab="${esc(t.id)}">
+              <span>${esc(t.label)}</span>
+              ${t.done ? `<span class="tab-done"></span>` : ""}
+            </button>
+          `).join("")}
+        </div>
+        <button type="button" class="btn btn-sm" data-action="share-whatsapp" title="Copia riepilogo WhatsApp" aria-label="Condividi">${ICONS.share}</button>
+      </div>
+    </section>
   `;
-}
 
-function renderProgramContent() {
-  const prog = currentProgram;
-  const pState = ensureProgramState(allData, prog);
-  const container = document.getElementById("app-content");
   const tab = pState.activeTab;
-
-  const sess = (prog.sessions || []).find(s => s.id === tab);
+  const sess = sessions.find(s => s.id === tab);
+  let bodyHtml = "";
   if (sess) {
-    container.innerHTML = sess.type === "strength"
+    bodyHtml = sess.type === "strength"
       ? renderStrengthSession(prog, pState, sess)
       : renderCardioSession(prog, pState, sess);
   } else if (tab === "STEPS") {
-    container.innerHTML = renderStepsView(prog, pState);
-  } else if (tab === "PROGRESS") {
-    container.innerHTML = renderProgressView(prog, pState);
+    bodyHtml = renderStepsView(prog, pState);
   } else {
-    container.innerHTML = renderGuideView(prog);
+    bodyHtml = renderGuideView(prog);
   }
+
+  return headerHtml + bodyHtml;
 }
 
 function renderStrengthSession(prog, pState, sess) {
@@ -340,7 +295,6 @@ function renderStrengthSession(prog, pState, sess) {
     </section>
   `;
 
-  // 1. Reset / Warmup
   if (sess.reset && sess.reset.length) {
     const doneR = data.reset.filter(Boolean).length;
     html += `
@@ -364,7 +318,6 @@ function renderStrengthSession(prog, pState, sess) {
     `;
   }
 
-  // 2. Strength Blocks
   if (sess.blocks && sess.blocks.length) {
     html += `<div class="section-label" style="margin:0 4px -10px"><span class="accent">${stepNum++}. Blocchi Forza</span></div>`;
     for (const block of sess.blocks) {
@@ -397,7 +350,11 @@ function renderStrengthSession(prog, pState, sess) {
                           ${info.tempo ? `<span class="tempo">Tempo ${esc(info.tempo)}</span>` : ""}
                         </div>
                         ${ex.planB ? `<div class="ex-planb">Piano B: ${esc(ex.planB)}</div>` : ""}
-                        ${prevRef ? `<div class="ex-prev">↳ ${esc(prevRef)}</div>` : ""}
+                        ${prevRef ? `
+                          <button type="button" class="copy-prev-btn" data-copy-prev="1" data-sess="${esc(sess.id)}" data-ex="${esc(ex.id)}" title="Copia pesi e ripetizioni dalla settimana scorsa">
+                            ${ICONS.copy}<span>${esc(prevRef)}</span>
+                          </button>
+                        ` : ""}
                       </div>
                     </div>
                     ${hasUpgrade ? `
@@ -435,7 +392,6 @@ function renderStrengthSession(prog, pState, sess) {
     }
   }
 
-  // 3. Metabolic block
   if (sess.metabolic) {
     const m = sess.metabolic;
     const mState = data.metabolic || { mode: "base" };
@@ -486,7 +442,6 @@ function renderStrengthSession(prog, pState, sess) {
     `;
   }
 
-  // 4. Finisher Cardio
   if (sess.finisher) {
     const fin = sess.finisher;
     const fState = data.finisher || { mode: "base" };
@@ -523,7 +478,6 @@ function renderStrengthSession(prog, pState, sess) {
     `;
   }
 
-  // 5. Cooldown
   if (sess.cooldown && sess.cooldown.length) {
     const doneC = data.cooldown.filter(Boolean).length;
     html += `
@@ -611,11 +565,11 @@ function renderStepsView(prog, pState) {
   return `
     <section class="surface session-head">
       <div>
-        <h2 class="page-title">Passi Giornalieri · Settimana ${pState.currentWeek}</h2>
+        <h2 class="page-title">Passi Giornalieri · S${pState.currentWeek}</h2>
         <p class="page-sub">Target fase: <span class="mono">${target.toLocaleString("it-IT")}</span> passi / giorno</p>
       </div>
       <div style="text-align:right">
-        <div class="kpi-mini-label">Media settimanale (${daysLogged}/7 gg)</div>
+        <div class="kpi-mini-label">Media (${daysLogged}/7 gg)</div>
         <div class="kpi-mini-val" id="live-steps-avg" style="color:${hitTarget ? "var(--status-done)" : "var(--text-primary)"}">${avg ? avg.toLocaleString("it-IT") : "–"}</div>
       </div>
     </section>
@@ -637,124 +591,6 @@ function renderStepsView(prog, pState) {
         }).join("")}
       </div>
     </section>
-  `;
-}
-
-function renderProgressView(prog, pState) {
-  const progress = calcProgramProgress(prog, pState);
-  const curWk = pState.weeks[pState.currentWeek];
-  const curTonnage = calcWeekTonnage(prog, curWk);
-  const curSteps = calcWeekAvgSteps(curWk);
-  const exercises = allExercisesFlat(prog);
-  if (!exercises.some(e => e.id === pState.selectedChartEx) && exercises.length) {
-    pState.selectedChartEx = exercises[0].id;
-  }
-  const selEx = exercises.find(e => e.id === pState.selectedChartEx);
-
-  // Max load per week for selected exercise
-  const exPoints = Array.from({ length: prog.weeks }, (_, i) => {
-    const wObj = pState.weeks[i + 1];
-    if (!selEx || !wObj) return 0;
-    const sets = wObj.sessions?.[selEx.sessionId]?.exercises?.[selEx.id]?.sets || [];
-    const kgs = sets.map(s => parseFloat(s.kg)).filter(v => !isNaN(v) && v > 0);
-    return kgs.length ? Math.max(...kgs) : 0;
-  });
-  const maxExKg = Math.max(...exPoints, 1);
-
-  // Weekly tonnage S1..Sn
-  const tonPoints = Array.from({ length: prog.weeks }, (_, i) => calcWeekTonnage(prog, pState.weeks[i + 1]));
-  const maxTon = Math.max(...tonPoints, 1);
-
-  // Weekly avg steps S1..Sn
-  const stepPoints = Array.from({ length: prog.weeks }, (_, i) => calcWeekAvgSteps(pState.weeks[i + 1]));
-  const maxStep = Math.max(...stepPoints, ...(prog.phases || []).map(p => p.steps || 0), 10000);
-
-  return `
-    <section class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-label">Sedute fatte</div>
-        <div class="kpi-value">${progress.completed}<span class="kpi-unit">/ ${progress.total}</span></div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Aderenza</div>
-        <div class="kpi-value" style="color:var(--status-done)">${progress.pct}<span class="kpi-unit">%</span></div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Tonnellaggio S${pState.currentWeek}</div>
-        <div class="kpi-value">${curTonnage.toLocaleString("it-IT")}<span class="kpi-unit">kg</span></div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Media Passi S${pState.currentWeek}</div>
-        <div class="kpi-value">${curSteps ? curSteps.toLocaleString("it-IT") : "–"}</div>
-      </div>
-    </section>
-
-    ${exercises.length ? `
-      <section class="surface">
-        <div class="session-head" style="gap:10px">
-          <div class="section-label" style="margin:0"><span class="accent">Carico Max (kg · S1–S${prog.weeks})</span></div>
-          <select id="select-chart-ex" class="field-select" style="width:auto;max-width:260px">
-            ${exercises.map(e => `<option value="${esc(e.id)}" ${e.id === pState.selectedChartEx ? "selected" : ""}>${esc(e.id)} · ${esc(e.base.name)}</option>`).join("")}
-          </select>
-        </div>
-        <div class="chart-wrap">
-          ${exPoints.map((val, idx) => {
-            const h = val > 0 ? Math.max(8, Math.round((val / maxExKg) * 100)) : 3;
-            const isCur = (idx + 1) === pState.currentWeek;
-            return `
-              <div class="chart-col">
-                <span class="chart-val">${val > 0 ? val : ""}</span>
-                <div class="chart-bar ${val > 0 ? (isCur ? "accent" : "") : "empty"}" style="height:${h}%"></div>
-                <span class="chart-lbl">S${idx + 1}</span>
-              </div>
-            `;
-          }).join("")}
-        </div>
-      </section>
-    ` : ""}
-
-    <section class="surface">
-      <div class="section-label" style="margin:0">
-        <span>Tonnellaggio Settimanale (kg)</span>
-        <span class="mono">S1–S${prog.weeks}</span>
-      </div>
-      <div class="chart-wrap">
-        ${tonPoints.map((val, idx) => {
-          const h = val > 0 ? Math.max(8, Math.round((val / maxTon) * 100)) : 3;
-          const isCur = (idx + 1) === pState.currentWeek;
-          return `
-            <div class="chart-col">
-              <span class="chart-val">${val > 0 ? (val >= 1000 ? (val / 1000).toFixed(1) + "t" : val) : ""}</span>
-              <div class="chart-bar ${val > 0 ? (isCur ? "accent" : "") : "empty"}" style="height:${h}%"></div>
-              <span class="chart-lbl">S${idx + 1}</span>
-            </div>
-          `;
-        }).join("")}
-      </div>
-    </section>
-
-    ${prog.hasSteps ? `
-      <section class="surface">
-        <div class="section-label" style="margin:0">
-          <span>Media Passi vs Target Fase</span>
-          <span class="mono">S1–S${prog.weeks}</span>
-        </div>
-        <div class="chart-wrap">
-          ${stepPoints.map((val, idx) => {
-            const target = getPhaseForWeek(prog, idx + 1).steps || 8000;
-            const hit = val >= target;
-            const h = val > 0 ? Math.max(8, Math.round((val / maxStep) * 100)) : 3;
-            return `
-              <div class="chart-col">
-                <span class="chart-val">${val > 0 ? (val / 1000).toFixed(1) + "k" : ""}</span>
-                <div class="chart-bar ${val > 0 ? (hit ? "done" : "caution") : "empty"}" style="height:${h}%"></div>
-                <span class="chart-lbl">S${idx + 1}</span>
-              </div>
-            `;
-          }).join("")}
-        </div>
-      </section>
-    ` : ""}
   `;
 }
 
@@ -798,7 +634,278 @@ function renderGuideView(prog) {
   `;
 }
 
-// ------------------------------------------------------------------ WhatsApp Summary
+// ------------------------------------------------------------------ Library View
+function renderLibraryView() {
+  if (!catalog.length) {
+    return `<div class="surface"><p class="hint">Nessun programma disponibile.</p></div>`;
+  }
+  const cards = catalog.map(meta => {
+    const pState = allData.programs[meta.id];
+    const isActive = currentProgram && currentProgram.id === meta.id;
+    let completed = 0;
+    const total = (meta.weeks || 12) * (meta.sessionsPerWeek || 4);
+    if (pState && pState.weeks) {
+      for (const wk of Object.values(pState.weeks)) {
+        for (const sObj of Object.values(wk.sessions || {})) {
+          if (sObj.completed) completed++;
+        }
+      }
+    }
+    const pct = total ? Math.round((completed / total) * 100) : 0;
+    const curW = pState?.currentWeek || 1;
+
+    return `
+      <article class="prog-card" style="${isActive ? "border-color:var(--accent-fg)" : ""}">
+        <div class="prog-card-head">
+          <div>
+            <h2 class="prog-card-title">${esc(meta.title)}</h2>
+            <p class="prog-card-sub">${esc(meta.subtitle || "")}</p>
+          </div>
+          <span class="mono" style="font-size:12px;color:${isActive ? "var(--accent-fg)" : "var(--text-secondary)"}">${isActive ? "ATTIVA" : `S${curW}/${meta.weeks}`}</span>
+        </div>
+        <div class="prog-bar"><div class="prog-bar-fill" style="width:${pct}%"></div></div>
+        <div class="prog-card-foot">
+          <div class="prog-stats">
+            <span>Sedute <strong>${completed}/${total}</strong></span>
+            <span>Avanzamento <strong>${pct}%</strong></span>
+          </div>
+          <button type="button" class="btn ${isActive ? "btn-primary" : ""}" data-open-program="${esc(meta.id)}">
+            <span>${completed > 0 ? `Continua S${curW}` : "Apri scheda"}</span>
+            ${ICONS.chevronRight}
+          </button>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  return `
+    <section>
+      <div style="margin-bottom:14px">
+        <h1 class="page-title">Libreria Schede</h1>
+        <p class="page-sub">Ogni programma mantiene il proprio storico indipendente.</p>
+      </div>
+      <div class="lib-grid">${cards}</div>
+    </section>
+  `;
+}
+
+// ------------------------------------------------------------------ Progress View
+function renderProgressView(prog, pState) {
+  const progress = calcProgramProgress(prog, pState);
+  const curWk = pState.weeks[pState.currentWeek];
+  const curTonnage = calcWeekTonnage(prog, curWk);
+  const curSteps = calcWeekAvgSteps(curWk);
+  const exercises = allExercisesFlat(prog);
+  if (!exercises.some(e => e.id === pState.selectedChartEx) && exercises.length) {
+    pState.selectedChartEx = exercises[0].id;
+  }
+  const selEx = exercises.find(e => e.id === pState.selectedChartEx);
+  const prs = calcExercisePRs(prog, pState);
+
+  const exPoints = Array.from({ length: prog.weeks }, (_, i) => {
+    const wObj = pState.weeks[i + 1];
+    if (!selEx || !wObj) return 0;
+    const sets = wObj.sessions?.[selEx.sessionId]?.exercises?.[selEx.id]?.sets || [];
+    const kgs = sets.map(s => parseFloat(s.kg)).filter(v => !isNaN(v) && v > 0);
+    return kgs.length ? Math.max(...kgs) : 0;
+  });
+  const maxExKg = Math.max(...exPoints, 1);
+
+  const tonPoints = Array.from({ length: prog.weeks }, (_, i) => calcWeekTonnage(prog, pState.weeks[i + 1]));
+  const maxTon = Math.max(...tonPoints, 1);
+
+  const stepPoints = Array.from({ length: prog.weeks }, (_, i) => calcWeekAvgSteps(pState.weeks[i + 1]));
+  const maxStep = Math.max(...stepPoints, ...(prog.phases || []).map(p => p.steps || 0), 10000);
+
+  return `
+    <section class="session-head">
+      <div>
+        <h1 class="page-title">Progressi</h1>
+        <p class="page-sub">${esc(prog.title)}</p>
+      </div>
+      ${catalog.length > 1 ? `
+        <select id="select-progress-prog" class="field-select" style="width:auto;max-width:220px">
+          ${catalog.map(m => `<option value="${esc(m.id)}" ${m.id === prog.id ? "selected" : ""}>${esc(m.title)}</option>`).join("")}
+        </select>
+      ` : ""}
+    </section>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Sedute fatte</div>
+        <div class="kpi-value">${progress.completed}<span class="kpi-unit">/ ${progress.total}</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Aderenza</div>
+        <div class="kpi-value" style="color:var(--status-done)">${progress.pct}<span class="kpi-unit">%</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Tonnellaggio S${pState.currentWeek}</div>
+        <div class="kpi-value">${curTonnage.toLocaleString("it-IT")}<span class="kpi-unit">kg</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">${prog.hasSteps ? `Passi S${pState.currentWeek}` : "Record (PR)"}</div>
+        <div class="kpi-value">${prog.hasSteps ? (curSteps ? curSteps.toLocaleString("it-IT") : "–") : prs.length}</div>
+      </div>
+    </section>
+
+    ${exercises.length ? `
+      <section class="surface">
+        <div class="session-head" style="gap:10px">
+          <div class="section-label" style="margin:0"><span class="accent">Carico Max (kg · S1–S${prog.weeks})</span></div>
+          <select id="select-chart-ex" class="field-select" style="width:auto;max-width:250px">
+            ${exercises.map(e => `<option value="${esc(e.id)}" ${e.id === pState.selectedChartEx ? "selected" : ""}>${esc(e.id)} · ${esc(e.base.name)}</option>`).join("")}
+          </select>
+        </div>
+        <div class="chart-wrap">
+          ${exPoints.map((val, idx) => {
+            const h = val > 0 ? Math.max(8, Math.round((val / maxExKg) * 100)) : 3;
+            const isCur = (idx + 1) === pState.currentWeek;
+            return `
+              <div class="chart-col">
+                <span class="chart-val">${val > 0 ? val : ""}</span>
+                <div class="chart-bar ${val > 0 ? (isCur ? "accent" : "") : "empty"}" style="height:${h}%"></div>
+                <span class="chart-lbl">S${idx + 1}</span>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </section>
+    ` : ""}
+
+    <section class="surface">
+      <div class="section-label" style="margin:0">
+        <span>Tonnellaggio Settimanale (kg)</span>
+        <span class="mono">S1–S${prog.weeks}</span>
+      </div>
+      <div class="chart-wrap">
+        ${tonPoints.map((val, idx) => {
+          const h = val > 0 ? Math.max(8, Math.round((val / maxTon) * 100)) : 3;
+          const isCur = (idx + 1) === pState.currentWeek;
+          return `
+            <div class="chart-col">
+              <span class="chart-val">${val > 0 ? (val >= 1000 ? (val / 1000).toFixed(1) + "t" : val) : ""}</span>
+              <div class="chart-bar ${val > 0 ? (isCur ? "accent" : "") : "empty"}" style="height:${h}%"></div>
+              <span class="chart-lbl">S${idx + 1}</span>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    </section>
+
+    <section class="surface">
+      <div class="section-label"><span class="accent">Record Personali (PR)</span><span class="mono">${prs.length} esercizi</span></div>
+      ${prs.length ? `
+        <div style="overflow-x:auto">
+          <table class="data-table">
+            <thead>
+              <tr><th>Esercizio</th><th>Max kg</th><th>Rip</th><th>Sett.</th></tr>
+            </thead>
+            <tbody>
+              ${prs.map(r => `
+                <tr>
+                  <td><span class="ex-code">${esc(r.id)}</span>${esc(r.name)}</td>
+                  <td class="num" style="font-weight:600;color:var(--text-primary)">${r.kg} kg</td>
+                  <td class="num">${esc(r.reps || "–")}</td>
+                  <td class="num">S${r.week}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      ` : `<p class="hint">Inserisci i carichi nelle serie per vedere i tuoi record personali qui.</p>`}
+    </section>
+
+    ${prog.hasSteps ? `
+      <section class="surface">
+        <div class="section-label" style="margin:0">
+          <span>Media Passi vs Target Fase</span>
+          <span class="mono">S1–S${prog.weeks}</span>
+        </div>
+        <div class="chart-wrap">
+          ${stepPoints.map((val, idx) => {
+            const target = getPhaseForWeek(prog, idx + 1).steps || 8000;
+            const hit = val >= target;
+            const h = val > 0 ? Math.max(8, Math.round((val / maxStep) * 100)) : 3;
+            return `
+              <div class="chart-col">
+                <span class="chart-val">${val > 0 ? (val / 1000).toFixed(1) + "k" : ""}</span>
+                <div class="chart-bar ${val > 0 ? (hit ? "done" : "caution") : "empty"}" style="height:${h}%"></div>
+                <span class="chart-lbl">S${idx + 1}</span>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </section>
+    ` : ""}
+  `;
+}
+
+// ------------------------------------------------------------------ Settings View
+function renderSettingsView() {
+  const cfg = loadCloudConfig();
+  const autoTimer = allData.settings?.autoTimer !== false;
+  const ghStatus = cfg?.repo
+    ? (cfg.lastBackup ? `Connesso a ${cfg.repo} · ultimo backup ${cfg.lastBackup.slice(0, 16).replace("T", " ")}` : `Connesso a ${cfg.repo}`)
+    : "Non connesso. I dati restano solo su questo dispositivo.";
+
+  return `
+    <section>
+      <h1 class="page-title">Impostazioni</h1>
+      <p class="page-sub">Preferenze allenamento, backup GitHub e gestione dati.</p>
+    </section>
+
+    <section class="surface">
+      <div class="section-label"><span class="accent">Allenamento</span></div>
+      <div class="setting-row">
+        <div>
+          <div style="font-weight:500">Auto-avvio timer recupero</div>
+          <p class="hint">Avvia automaticamente il countdown quando spunti una serie (✓).</p>
+        </div>
+        <button type="button" class="toggle-switch ${autoTimer ? "on" : ""}" data-action="toggle-auto-timer" aria-pressed="${autoTimer}"></button>
+      </div>
+    </section>
+
+    <section class="surface" style="display:flex;flex-direction:column;gap:12px">
+      <div class="section-label" style="margin:0"><span class="accent">Backup automatico GitHub (repo privata)</span></div>
+      <p class="hint">
+        Salva i tuoi allenamenti in una repository privata GitHub (stesso sistema di RunningCoach). Usa un Fine-grained Token con permesso <code>Contents: Read and write</code> solo su quella repo.
+      </p>
+      <div>
+        <label class="field-label" for="input-gh-repo">Repository privata (owner/repo)</label>
+        <input id="input-gh-repo" type="text" class="field-input text-mode" value="${esc(cfg?.repo || "")}" placeholder="RiccardoCappello/gym-backup" autocomplete="off" />
+      </div>
+      <div>
+        <label class="field-label" for="input-gh-token">GitHub Personal Access Token</label>
+        <input id="input-gh-token" type="password" class="field-input text-mode" value="${esc(cfg?.token || "")}" placeholder="github_pat_..." autocomplete="off" />
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <button type="button" class="btn btn-primary" data-action="gh-backup" style="flex:1">Salva su GitHub</button>
+        <button type="button" class="btn" data-action="gh-restore">Ripristina</button>
+        ${cfg?.repo ? `<button type="button" class="btn" data-action="gh-disconnect">Disconnetti</button>` : ""}
+      </div>
+      <div id="gh-status-msg" class="hint mono" style="font-size:11px">${esc(ghStatus)}</div>
+    </section>
+
+    <section class="surface" style="display:flex;flex-direction:column;gap:10px">
+      <div class="section-label" style="margin:0"><span>File locali & Schede</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button type="button" class="btn" data-action="export-json">${ICONS.download}<span>Esporta JSON</span></button>
+        <button type="button" class="btn" data-action="export-csv" ${!currentProgram ? "disabled" : ""}>${ICONS.download}<span>Esporta CSV</span></button>
+      </div>
+      <label class="btn" style="border-style:dashed;cursor:pointer">
+        ${ICONS.upload}<span>Importa Backup JSON</span>
+        <input id="input-import-json" type="file" accept=".json" class="hidden" />
+      </label>
+      <label class="btn" style="border-style:dashed;cursor:pointer">
+        ${ICONS.upload}<span>Aggiungi Scheda JSON alla Libreria</span>
+        <input id="input-import-program" type="file" accept=".json" class="hidden" />
+      </label>
+    </section>
+  `;
+}
+
+// ------------------------------------------------------------------ WhatsApp & Modals
 function buildWhatsAppSummary() {
   const prog = currentProgram;
   const pState = ensureProgramState(allData, prog);
@@ -844,26 +951,6 @@ async function copyText(text) {
   }
 }
 
-// ------------------------------------------------------------------ Modals
-function openSyncModal() {
-  const cfg = loadCloudConfig();
-  document.getElementById("input-gh-repo").value = cfg?.repo || "";
-  document.getElementById("input-gh-token").value = cfg?.token || "";
-  const msg = document.getElementById("gh-status-msg");
-  const disc = document.getElementById("btn-gh-disconnect");
-  if (cfg?.repo) {
-    msg.textContent = cfg.lastBackup
-      ? `Connesso a ${cfg.repo} · ultimo backup ${cfg.lastBackup.slice(0, 16).replace("T", " ")}`
-      : `Connesso a ${cfg.repo}`;
-    disc.classList.remove("hidden");
-  } else {
-    msg.textContent = "Non connesso. I dati sono salvati solo su questo dispositivo.";
-    disc.classList.add("hidden");
-  }
-  document.getElementById("btn-export-csv").disabled = !currentProgram;
-  document.getElementById("sync-modal").classList.remove("hidden");
-}
-
 function openSvgModal(info) {
   document.getElementById("svg-modal-title").textContent = info.title;
   document.getElementById("svg-modal-badge").textContent = info.badge || "BASE";
@@ -881,26 +968,34 @@ function openSvgModal(info) {
 
 // ------------------------------------------------------------------ Events
 function bindEvents() {
-  document.getElementById("btn-close-sync").innerHTML = ICONS.close;
   document.getElementById("btn-close-svg").innerHTML = ICONS.close;
+  document.getElementById("btn-close-svg").addEventListener("click", () => {
+    document.getElementById("svg-modal").classList.add("hidden");
+  });
+  document.getElementById("svg-modal").addEventListener("click", (e) => {
+    if (e.target.id === "svg-modal") document.getElementById("svg-modal").classList.add("hidden");
+  });
 
-  document.addEventListener("click", (e) => {
-    const openProgBtn = e.target.closest("[data-open-program]");
-    if (openProgBtn) {
-      openProgram(openProgBtn.dataset.openProgram);
+  document.addEventListener("click", async (e) => {
+    const navBtn = e.target.closest("[data-nav]");
+    if (navBtn) {
+      e.preventDefault();
+      setView(navBtn.dataset.nav);
       return;
     }
 
-    const actionBtn = e.target.closest("[data-action]");
-    if (actionBtn) {
-      const act = actionBtn.dataset.action;
-      if (act === "go-home") goHome();
-      else if (act === "open-sync") openSyncModal();
-      else if (act === "share-whatsapp" && currentProgram) copyText(buildWhatsAppSummary());
-      else if (act === "toggle-session-done" && currentProgram) {
-        const pState = ensureProgramState(allData, currentProgram);
-        const sObj = pState.weeks[pState.currentWeek].sessions[actionBtn.dataset.sess];
-        sObj.completed = !sObj.completed;
+    const openProgBtn = e.target.closest("[data-open-program]");
+    if (openProgBtn) {
+      await selectProgram(openProgBtn.dataset.openProgram, true);
+      return;
+    }
+
+    const weekStepBtn = e.target.closest("[data-week-step]");
+    if (weekStepBtn && currentProgram) {
+      const pState = ensureProgramState(allData, currentProgram);
+      const next = pState.currentWeek + parseInt(weekStepBtn.dataset.weekStep, 10);
+      if (next >= 1 && next <= currentProgram.weeks) {
+        pState.currentWeek = next;
         persist();
         render();
       }
@@ -911,6 +1006,7 @@ function bindEvents() {
     if (weekBtn && currentProgram) {
       const pState = ensureProgramState(allData, currentProgram);
       pState.currentWeek = parseInt(weekBtn.dataset.week, 10);
+      weekStripOpen = false;
       persist();
       render();
       return;
@@ -925,13 +1021,25 @@ function bindEvents() {
       return;
     }
 
+    const copyBtn = e.target.closest("[data-copy-prev]");
+    if (copyBtn && currentProgram) {
+      const pState = ensureProgramState(allData, currentProgram);
+      const ok = copyExerciseFromPrevWeek(pState, pState.currentWeek, copyBtn.dataset.sess, copyBtn.dataset.ex);
+      if (ok) {
+        persist();
+        render();
+        showToast(`Copiati pesi da S${pState.currentWeek - 1}.`);
+      }
+      return;
+    }
+
     const exModeBtn = e.target.closest("[data-ex-mode]");
     if (exModeBtn && currentProgram) {
       const pState = ensureProgramState(allData, currentProgram);
       const { sess, ex, exMode } = exModeBtn.dataset;
       pState.weeks[pState.currentWeek].sessions[sess].exercises[ex].mode = exMode;
       persist();
-      renderProgramContent();
+      render();
       return;
     }
 
@@ -942,7 +1050,10 @@ function bindEvents() {
       const s = pState.weeks[pState.currentWeek].sessions[sess].exercises[ex].sets[parseInt(sidx, 10)];
       s.done = !s.done;
       persist();
-      renderProgramContent();
+      render();
+      if (s.done && allData.settings?.autoTimer !== false) {
+        timer.startRest();
+      }
       return;
     }
 
@@ -951,7 +1062,7 @@ function bindEvents() {
       const pState = ensureProgramState(allData, currentProgram);
       pState.weeks[pState.currentWeek].sessions[metaModeBtn.dataset.sess].metabolic.mode = metaModeBtn.dataset.metaMode;
       persist();
-      renderProgramContent();
+      render();
       return;
     }
 
@@ -960,7 +1071,7 @@ function bindEvents() {
       const pState = ensureProgramState(allData, currentProgram);
       pState.weeks[pState.currentWeek].sessions[finModeBtn.dataset.sess].finisher.mode = finModeBtn.dataset.finMode;
       persist();
-      renderProgramContent();
+      render();
       return;
     }
 
@@ -969,19 +1080,97 @@ function bindEvents() {
       const pState = ensureProgramState(allData, currentProgram);
       pState.weeks[pState.currentWeek].sessions[cardioModeBtn.dataset.sess].mode = cardioModeBtn.dataset.cardioMode;
       persist();
-      renderProgramContent();
+      render();
       return;
     }
 
     const svgBtn = e.target.closest("[data-svg-modal]");
     if (svgBtn) {
+      try { openSvgModal(JSON.parse(decodeURIComponent(svgBtn.dataset.svgModal))); } catch {}
+      return;
+    }
+
+    const actionBtn = e.target.closest("[data-action]");
+    if (!actionBtn) return;
+    const act = actionBtn.dataset.action;
+
+    if (act === "toggle-week-strip") {
+      weekStripOpen = !weekStripOpen;
+      render();
+    } else if (act === "share-whatsapp" && currentProgram) {
+      copyText(buildWhatsAppSummary());
+    } else if (act === "toggle-session-done" && currentProgram) {
+      const pState = ensureProgramState(allData, currentProgram);
+      const sObj = pState.weeks[pState.currentWeek].sessions[actionBtn.dataset.sess];
+      sObj.completed = !sObj.completed;
+      persist();
+      render();
+    } else if (act === "toggle-auto-timer") {
+      allData.settings = allData.settings || {};
+      allData.settings.autoTimer = allData.settings.autoTimer === false;
+      persist();
+      render();
+    } else if (act === "gh-backup") {
+      const repo = document.getElementById("input-gh-repo").value;
+      const token = document.getElementById("input-gh-token").value;
+      const msg = document.getElementById("gh-status-msg");
+      actionBtn.disabled = true;
+      msg.textContent = "Verifica e salvataggio su GitHub...";
       try {
-        openSvgModal(JSON.parse(decodeURIComponent(svgBtn.dataset.svgModal)));
-      } catch {}
+        await verifyPrivateRepo(repo, token);
+        const when = await backupToGitHub(repo, token, allData);
+        msg.textContent = `Salvato su ${repo.trim()} (${when.slice(0, 16).replace("T", " ")})`;
+        render();
+        showToast("Backup GitHub completato.");
+      } catch (err) {
+        msg.textContent = err.message || "Errore durante il backup.";
+      }
+      actionBtn.disabled = false;
+    } else if (act === "gh-restore") {
+      const repo = document.getElementById("input-gh-repo").value;
+      const token = document.getElementById("input-gh-token").value;
+      const msg = document.getElementById("gh-status-msg");
+      if (!confirm("Sostituire i dati locali con il backup presente su GitHub?")) return;
+      actionBtn.disabled = true;
+      msg.textContent = "Ripristino da GitHub...";
+      try {
+        await verifyPrivateRepo(repo, token);
+        allData = await restoreFromGitHub(repo, token);
+        await loadCatalog();
+        if (allData.activeProgramId) await selectProgram(allData.activeProgramId, false);
+        render();
+        showToast("Dati ripristinati da GitHub.");
+      } catch (err) {
+        msg.textContent = err.message || "Errore durante il ripristino.";
+      }
+      actionBtn.disabled = false;
+    } else if (act === "gh-disconnect") {
+      saveCloudConfig(null);
+      render();
+      showToast("Backup GitHub disconnesso.");
+    } else if (act === "export-json") {
+      const blob = new Blob([JSON.stringify(allData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `gymcoach-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup JSON scaricato.");
+    } else if (act === "export-csv" && currentProgram) {
+      const pState = ensureProgramState(allData, currentProgram);
+      const blob = new Blob([buildCsv(currentProgram, pState)], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${currentProgram.id}-log.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("CSV esportato.");
     }
   });
 
-  // Live input persistence (without re-rendering DOM while typing)
+  // Live inputs
   document.addEventListener("input", (e) => {
     if (!currentProgram) return;
     const t = e.target;
@@ -994,28 +1183,16 @@ function bindEvents() {
       persist();
       const tonEl = document.getElementById("live-tonnage");
       if (tonEl) tonEl.textContent = `${calcSessionTonnage(wk, sess).toLocaleString("it-IT")} kg`;
-      return;
-    }
-
-    if (t.dataset.metaInput) {
+    } else if (t.dataset.metaInput) {
       wk.sessions[t.dataset.sess].metabolic[t.dataset.metaInput] = t.value;
       persist();
-      return;
-    }
-
-    if (t.dataset.finInput) {
+    } else if (t.dataset.finInput) {
       wk.sessions[t.dataset.sess].finisher[t.dataset.finInput] = t.value;
       persist();
-      return;
-    }
-
-    if (t.dataset.cardioInput) {
+    } else if (t.dataset.cardioInput) {
       wk.sessions[t.dataset.sess][t.dataset.cardioInput] = t.value;
       persist();
-      return;
-    }
-
-    if (t.dataset.stepIdx !== undefined) {
+    } else if (t.dataset.stepIdx !== undefined) {
       wk.steps[parseInt(t.dataset.stepIdx, 10)] = t.value;
       persist();
       const avgEl = document.getElementById("live-steps-avg");
@@ -1026,171 +1203,83 @@ function bindEvents() {
     }
   });
 
-  document.addEventListener("change", (e) => {
-    if (!currentProgram) return;
+  // Change events (checkboxes, dropdowns, file imports)
+  document.addEventListener("change", async (e) => {
     const t = e.target;
+
+    if (t.id === "input-import-json") {
+      const file = t.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const imported = parsed.data && parsed.data.programs ? parsed.data : parsed;
+          if (!imported.programs) throw new Error("invalid");
+          allData = {
+            activeProgramId: imported.activeProgramId || allData.activeProgramId,
+            settings: { autoTimer: true, ...(imported.settings || {}) },
+            programs: imported.programs,
+            customPrograms: Array.isArray(imported.customPrograms) ? imported.customPrograms : []
+          };
+          persist();
+          await loadCatalog();
+          if (allData.activeProgramId) await selectProgram(allData.activeProgramId, false);
+          render();
+          showToast("Backup JSON importato.");
+        } catch {
+          showToast("File backup JSON non valido.");
+        }
+      };
+      reader.readAsText(file);
+      t.value = "";
+      return;
+    }
+
+    if (t.id === "input-import-program") {
+      const file = t.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const prog = JSON.parse(ev.target.result);
+          if (!prog.id || !prog.title || !Array.isArray(prog.sessions)) throw new Error("invalid");
+          prog.weeks = prog.weeks || 12;
+          allData.customPrograms = (allData.customPrograms || []).filter(p => p.id !== prog.id);
+          allData.customPrograms.push(prog);
+          persist();
+          await loadCatalog();
+          await selectProgram(prog.id, true);
+          showToast(`Scheda "${prog.title}" aggiunta alla libreria.`);
+        } catch {
+          showToast("JSON scheda non valido (servono id, title, sessions).");
+        }
+      };
+      reader.readAsText(file);
+      t.value = "";
+      return;
+    }
+
+    if (t.id === "select-progress-prog") {
+      await selectProgram(t.value, false);
+      return;
+    }
+
+    if (!currentProgram) return;
     const pState = ensureProgramState(allData, currentProgram);
     const wk = pState.weeks[pState.currentWeek];
 
     if (t.dataset.check) {
       wk.sessions[t.dataset.sess][t.dataset.check][parseInt(t.dataset.idx, 10)] = t.checked;
       persist();
-      renderProgramContent();
-      return;
-    }
-
-    if (t.id === "select-chart-ex") {
+      render();
+    } else if (t.id === "select-chart-ex") {
       pState.selectedChartEx = t.value;
       persist();
-      renderProgramContent();
-      return;
-    }
-
-    if (t.dataset.stepIdx !== undefined) {
-      renderProgramContent();
-    }
-  });
-
-  // Modal close handlers
-  document.getElementById("btn-close-sync").addEventListener("click", () => {
-    document.getElementById("sync-modal").classList.add("hidden");
-  });
-  document.getElementById("sync-modal").addEventListener("click", (e) => {
-    if (e.target.id === "sync-modal") document.getElementById("sync-modal").classList.add("hidden");
-  });
-  document.getElementById("btn-close-svg").addEventListener("click", () => {
-    document.getElementById("svg-modal").classList.add("hidden");
-  });
-  document.getElementById("svg-modal").addEventListener("click", (e) => {
-    if (e.target.id === "svg-modal") document.getElementById("svg-modal").classList.add("hidden");
-  });
-
-  // GitHub Backup / Restore
-  document.getElementById("btn-gh-backup").addEventListener("click", async (e) => {
-    const repo = document.getElementById("input-gh-repo").value;
-    const token = document.getElementById("input-gh-token").value;
-    const msg = document.getElementById("gh-status-msg");
-    e.target.disabled = true;
-    msg.textContent = "Verifica e salvataggio su GitHub...";
-    try {
-      await verifyPrivateRepo(repo, token);
-      const when = await backupToGitHub(repo, token, allData);
-      msg.textContent = `Salvato su ${repo.trim()} (${when.slice(0, 16).replace("T", " ")})`;
-      document.getElementById("btn-gh-disconnect").classList.remove("hidden");
       render();
-      showToast("Backup GitHub completato.");
-    } catch (err) {
-      msg.textContent = err.message || "Errore durante il backup.";
-    }
-    e.target.disabled = false;
-  });
-
-  document.getElementById("btn-gh-restore").addEventListener("click", async (e) => {
-    const repo = document.getElementById("input-gh-repo").value;
-    const token = document.getElementById("input-gh-token").value;
-    const msg = document.getElementById("gh-status-msg");
-    if (!confirm("Sostituire i dati locali con il backup presente su GitHub?")) return;
-    e.target.disabled = true;
-    msg.textContent = "Ripristino da GitHub...";
-    try {
-      await verifyPrivateRepo(repo, token);
-      allData = await restoreFromGitHub(repo, token);
-      await loadCatalog();
+    } else if (t.dataset.stepIdx !== undefined) {
       render();
-      msg.textContent = "Ripristino completato.";
-      showToast("Dati ripristinati da GitHub.");
-    } catch (err) {
-      msg.textContent = err.message || "Errore durante il ripristino.";
     }
-    e.target.disabled = false;
-  });
-
-  document.getElementById("btn-gh-disconnect").addEventListener("click", () => {
-    saveCloudConfig(null);
-    document.getElementById("sync-modal").classList.add("hidden");
-    render();
-    showToast("Backup GitHub disconnesso.");
-  });
-
-  // Local Export / Import JSON & CSV
-  document.getElementById("btn-export-json").addEventListener("click", () => {
-    const blob = new Blob([JSON.stringify(allData, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `gymprograms-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    showToast("Backup JSON scaricato.");
-  });
-
-  document.getElementById("btn-export-csv").addEventListener("click", () => {
-    if (!currentProgram) return;
-    const pState = ensureProgramState(allData, currentProgram);
-    const blob = new Blob([buildCsv(currentProgram, pState)], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${currentProgram.id}-log.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-    showToast("CSV esportato.");
-  });
-
-  document.getElementById("input-import-json").addEventListener("change", (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async (ev) => {
-      try {
-        const parsed = JSON.parse(ev.target.result);
-        const imported = parsed.data && parsed.data.programs ? parsed.data : parsed;
-        if (!imported.programs) throw new Error("invalid");
-        allData = {
-          programs: imported.programs,
-          customPrograms: Array.isArray(imported.customPrograms) ? imported.customPrograms : []
-        };
-        persist();
-        await loadCatalog();
-        render();
-        document.getElementById("sync-modal").classList.add("hidden");
-        showToast("Backup JSON importato.");
-      } catch {
-        showToast("File backup JSON non valido.");
-      }
-    };
-    reader.readAsText(file);
-    e.target.value = "";
-  });
-
-  document.getElementById("input-import-program").addEventListener("change", (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async (ev) => {
-      try {
-        const prog = JSON.parse(ev.target.result);
-        if (!prog.id || !prog.title || !Array.isArray(prog.sessions)) throw new Error("invalid");
-        prog.weeks = prog.weeks || 12;
-        allData.customPrograms = (allData.customPrograms || []).filter(p => p.id !== prog.id);
-        allData.customPrograms.push(prog);
-        persist();
-        await loadCatalog();
-        document.getElementById("sync-modal").classList.add("hidden");
-        openProgram(prog.id);
-        showToast(`Scheda "${prog.title}" aggiunta alla libreria.`);
-      } catch {
-        showToast("JSON scheda non valido (servono id, title, sessions).");
-      }
-    };
-    reader.readAsText(file);
-    e.target.value = "";
-  });
-
-  window.addEventListener("hashchange", () => {
-    const m = location.hash.match(/^#\/program\/([^/?#]+)/);
-    if (m) openProgram(decodeURIComponent(m[1]));
-    else goHome();
   });
 }
 
@@ -1200,19 +1289,27 @@ async function boot() {
   bindEvents();
   await loadCatalog();
 
+  const initialId = allData.activeProgramId || catalog[0]?.id;
+  if (initialId) {
+    await selectProgram(initialId, false);
+  }
+
+  const h = location.hash;
+  if (h.startsWith("#/library")) currentView = "library";
+  else if (h.startsWith("#/progress")) currentView = "progress";
+  else if (h.startsWith("#/settings")) currentView = "settings";
+  else currentView = "workout";
+
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }
 
-  // Daily silent GitHub backup if configured
   const cfg = loadCloudConfig();
   if (isDailyBackupDue(cfg)) {
     backupToGitHub(cfg.repo, cfg.token, allData).catch(() => {});
   }
 
-  const m = location.hash.match(/^#\/program\/([^/?#]+)/);
-  if (m) await openProgram(decodeURIComponent(m[1]));
-  else render();
+  render();
 }
 
 boot();

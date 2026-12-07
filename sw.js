@@ -1,10 +1,13 @@
-const CACHE = "gymprograms-v2";
+const CACHE = "gymcoach-v3";
 const ASSETS = [
   "./",
   "./index.html",
   "./style.css",
   "./manifest.webmanifest",
   "./icon.svg",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./apple-touch-icon.png",
   "./js/app.js",
   "./js/store.js",
   "./js/svgs.js",
@@ -31,7 +34,6 @@ self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return;
-  // Network-first so updates to programs & app arrive immediately when online, offline fallback to cache
   e.respondWith(
     fetch(e.request)
       .then((res) => {

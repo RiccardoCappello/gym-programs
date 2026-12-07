@@ -1,6 +1,6 @@
 {
-  "name": "GymPrograms · Libreria & Tracker",
-  "short_name": "GymPrograms",
+  "name": "GymCoach",
+  "short_name": "GymCoach",
   "description": "Libreria personale di schede palestra con tracker serie, timer recupero/EMOM, progressi e backup.",
   "start_url": "./",
   "display": "standalone",
@@ -8,10 +8,21 @@
   "theme_color": "#0B0B0D",
   "icons": [
     {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
       "src": "icon.svg",
       "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/svg+xml"
     }
   ]
 }

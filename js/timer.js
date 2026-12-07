@@ -144,6 +144,17 @@ export class GymTimer {
     this.state.running = false;
   }
 
+  startRest(seconds = null) {
+    this.stop();
+    this.state.mode = "rest";
+    if (seconds) this.state.initialRest = seconds;
+    this.state.remaining = this.state.initialRest;
+    playBeep(880, 0.08);
+    this.state.running = true;
+    this.state.intervalId = setInterval(() => this.tick(), 1000);
+    this.updateUI();
+  }
+
   bindControls() {
     const drawer = document.getElementById("timer-drawer");
     const tabRest = document.getElementById("tab-timer-rest");

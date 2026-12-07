@@ -1,0 +1,318 @@
+{
+  "id": "scheda-elena-12w",
+  "title": "Scheda Elena",
+  "subtitle": "12 Settimane · 3 Giorni Forza (A/B/C) + 2 Z2 · Mandibola, Trapezio & Ginocchio Safe",
+  "weeks": 12,
+  "schedule": "Lun Z2 · Mar A (Lower) · Mer passi + posturale 10' · Gio B (Upper) · Ven Z2 · Sab C (Total) · Dom riposo (~70'/seduta)",
+  "hasSteps": false,
+  "phases": [
+    { "id": 1, "name": "Fase 1 (S1–S4) · Base & Controllo (eccentrica 3\")", "weeks": [1, 2, 3, 4], "rir": "3–4", "rest": "60\"", "mode": "base" },
+    { "id": 2, "name": "Fase 2 (S5–S8) · Densità & Unilaterale", "weeks": [5, 6, 7, 8], "rir": "2–3", "rest": "45–60\"", "mode": "upgrade" },
+    { "id": 3, "name": "Fase 3 (S9–S12) · Complessità & Densità Alta", "weeks": [9, 10, 11, 12], "rir": "2–3", "rest": "30–45\"", "mode": "upgrade" }
+  ],
+  "timer": {
+    "restPresets": [30, 45, 60, 90],
+    "intervals": [
+      { "id": "elena_emom12", "name": "EMOM A · 12' (F1)", "meta": "12 round × 60\" (3 giri × 4 stazioni)", "rounds": 12, "work": 60, "rest": 0, "stations": ["KB Swing 12–16 kg × 12", "Goblet Squat al box × 10", "Calf Raise palla × 15", "Bike 40\""] },
+      { "id": "elena_emom16", "name": "EMOM A · 16' (F2–3)", "meta": "16 round × 60\" (4 giri × 4 stazioni)", "rounds": 16, "work": 60, "rest": 0, "stations": ["KB Swing (+ Goblet S9–12)", "Goblet Squat al box × 10", "Calf Raise palla × 15", "Bike 40\""] },
+      { "id": "elena_cardioA", "name": "Cardio A · 5 × 60\"/60\"", "meta": "10 min · 60\" RPE 7 / 60\" RPE 4", "rounds": 5, "work": 60, "rest": 60, "stations": ["Bike o Ellittica (RPE 7)"] },
+      { "id": "elena_dens15", "name": "Densità C · 40\"/20\"", "meta": "15 min · 3 giri × 5 stazioni", "rounds": 15, "work": 40, "rest": 20, "stations": ["Sled push / Step-up basso", "Suitcase carry KB 12–16 kg", "Lancio rotazionale med ball", "Copenhagen plank 20\"/lato", "Bike"] },
+      { "id": "elena_dens45", "name": "Densità C · 45\"/15\" (F3)", "meta": "20 min · 4 giri × 5 stazioni", "rounds": 20, "work": 45, "rest": 15, "stations": ["Sled push / Step-up basso", "Suitcase carry KB 12–16 kg", "Lanci scoop med ball", "Copenhagen plank 20\"/lato", "Bike"] }
+    ]
+  },
+  "sessions": [
+    {
+      "id": "A",
+      "tabLabel": "Mar · A (Lower)",
+      "type": "strength",
+      "title": "Seduta A · Martedì · Lower Body",
+      "subtitle": "Circa 70' · Reset 10' · Forza 30' (superserie) · EMOM 12' · Cardio 10' · Defaticamento 6'",
+      "resetTitle": "Reset (10' · 2 giri senza pause)",
+      "reset": [
+        { "text": "Respirazione 90/90 con piedi al muro · 5 respiri (4\" in, 8\" out)", "svg": "breath_9090", "cues": ["Lingua al palato, denti separati, soffio 'sss' continuo."] },
+        { "text": "Clamshell con elastico · 15 per lato", "svg": "glute_bridge", "cues": ["Bacino fermo, apri il ginocchio senza ruotare indietro la schiena."] },
+        { "text": "Ponte glutei con elastico sopra le ginocchia · 12 (tenuta 2\")", "svg": "glute_bridge", "cues": ["Spingi fuori le ginocchia contro l'elastico, mandibola rilassata."] },
+        { "text": "Equilibrio su una gamba con piede corto · 30\" per lato", "svg": "tibialis", "cues": ["Attiva l'arco plantare senza arricciare le dita."] },
+        { "text": "Dead bug · 8 per lato", "svg": "dead_bug", "cues": ["Lombare aderente a terra, espira lentamente estendendo gamba e braccio."] }
+      ],
+      "blocks": [
+        {
+          "id": "EA1",
+          "name": "Superset A1 · Glutei & Core",
+          "location": "Recupero 60\" (F2: 45–60\" · F3: 30–45\")",
+          "format": "superset",
+          "exercises": [
+            {
+              "id": "EA1a",
+              "sets": 4,
+              "base": { "name": "Hip Thrust", "target": "4 × 10 · RIR 3–4", "tempo": "2-1-1", "svg": "hip_thrust", "cues": ["Scapole sulla panca, sguardo avanti, espira 'sss' in spinta. Stop al primo segnale di mandibola serrata."] },
+              "upgrade": { "name": "Hip Thrust 1¼ (Fase 2–3)", "target": "4 × 8 · RIR 2–3", "tempo": "2-1-1 + ¼", "svg": "hip_thrust", "cues": ["In alto scendi di un quarto, risali e stringi 1\", poi scendi controllato."] }
+            },
+            {
+              "id": "EA1b",
+              "sets": 4,
+              "base": { "name": "Pallof Press", "target": "4 × 10 / lato", "tempo": "Controllato", "svg": "pallof", "cues": ["Spalle basse lontane dalle orecchie, zero rotazione del busto."] }
+            }
+          ]
+        },
+        {
+          "id": "EA2",
+          "name": "Superset A2 · Quadricipiti & Stabilità Anca",
+          "location": "Ginocchio destro protetto (dolore ≤ 2/10)",
+          "format": "superset",
+          "exercises": [
+            {
+              "id": "EA2a",
+              "sets": 4,
+              "base": { "name": "Leg Press (piedi alti e larghi · fino a 90°)", "target": "4 × 12 · RIR 3–4", "tempo": "3-1-1", "svg": "goblet_base", "cues": ["Piedi alti e larghi sulla pedana per scaricare il ginocchio destro, non superare i 90° di flessione."] },
+              "upgrade": { "name": "Leg Press a una gamba (F2) / Step-Up 30 cm (F3)", "target": "3 × 10 / lato · RIR 2–3", "tempo": "3-1-1", "svg": "step_up", "cues": ["Fase 2: Leg Press 1 gamba 3×10/lato. Fase 3: Step-up su box da 30 cm con discesa lenta in 3\"."] }
+            },
+            {
+              "id": "EA2b",
+              "sets": 4,
+              "base": { "name": "Side Plank con abduzione", "target": "4 × 8 / lato", "tempo": "Controllato", "svg": "copenhagen", "cues": ["Spalla lontana dall'orecchio, bacino in linea, alza la gamba superiore senza slanci."] }
+            }
+          ]
+        },
+        {
+          "id": "EA3",
+          "name": "Superset A3 · Catena Posteriore & Controllo Ginocchio",
+          "location": "Niente leg curl seduto · Usa cinghie se serve",
+          "format": "superset",
+          "exercises": [
+            {
+              "id": "EA3a",
+              "sets": 3,
+              "base": { "name": "Stacco Rumeno con manubri", "target": "3 × 10 · RIR 3–4", "tempo": "3-0-1", "svg": "rdl_base", "cues": ["Usa le cinghie se la presa limita per tenere il trapezio superiore rilassato. Bacino indietro, schiena neutra."] },
+              "upgrade": { "name": "Stacco Rumeno Kickstand (F2) / Leg Curl Fitball (F3)", "target": "3 × 10 / lato · RIR 2–3", "tempo": "3-0-1", "svg": "rdl_kickstand", "cues": ["Fase 2: RDL a una gamba con appoggio (kickstand). Fase 3: Leg curl su fitball solo se zero dolore al ginocchio."] }
+            },
+            {
+              "id": "EA3b",
+              "sets": 3,
+              "base": { "name": "Step-Down laterale eccentrico (step 15 cm)", "target": "3 × 8 / lato", "tempo": "3\" discesa", "svg": "step_up", "cues": ["Ginocchio allineato col 2° dito del piede, sfiora il tallone a terra senza appoggiare il peso."] },
+              "upgrade": { "name": "Step-Down laterale eccentrico (step 20 cm)", "target": "3 × 8 / lato", "tempo": "3\" discesa", "svg": "step_up", "cues": ["Aumenta l'altezza solo se il ginocchio destro resta ≤ 2/10 anche il giorno dopo."] }
+            }
+          ]
+        }
+      ],
+      "metabolic": {
+        "title": "3. EMOM 12' (3 giri, RPE 6–7) + 4. Cardio 10'",
+        "baseTitle": "F1: EMOM 12' + Cardio 5 × (60\" RPE 7 / 60\" RPE 4)",
+        "upgradeTitle": "F2: EMOM 16' + 8×(40\"/40\") · F3: Min 1 Swing+Goblet + 10×(30\"/30\")",
+        "stations": [
+          { "label": "Min 1", "base": "KB Swing 12–16 kg × 12", "upgrade": "KB Swing + Goblet Squat (F3)", "baseSvg": "kb_swing", "upgradeSvg": "kb_swing", "baseCues": ["Soffio 'sss' ad ogni spinta d'anca, spalle basse."], "upgradeCues": ["In Fase 3 combina swing e goblet nel minuto 1."] },
+          { "label": "Min 2", "base": "Goblet Squat al box × 10", "upgrade": "Goblet Squat al box × 10", "baseSvg": "goblet_base", "upgradeSvg": "goblet_base", "baseCues": ["Sfiora il box e risali fluido."], "upgradeCues": ["Mantieni controllo sul ginocchio destro."] },
+          { "label": "Min 3", "base": "Calf Raise con palla tra i talloni × 15", "upgrade": "Calf Raise con palla tra i talloni × 15", "baseSvg": "calf_stand_base", "upgradeSvg": "calf_stand_base", "baseCues": ["Stringi la palla tra i talloni per attivare il tibiale posteriore."], "upgradeCues": ["Salita completa e discesa controllata."] },
+          { "label": "Min 4", "base": "Bike 40\" (+ a seguire Cardio 10' intervalli)", "upgrade": "Bike 40\" (+ a seguire Cardio 10' intervalli)", "baseSvg": "cardio_int", "upgradeSvg": "cardio_int", "baseCues": ["Dopo l'EMOM fai 10' su bike o ellittica: 5 × (60\" RPE 7 + 60\" RPE 4)."], "upgradeCues": ["F2: 8 × (40\"+40\") · F3: 10 × (30\"+30\"). In semaforo giallo: solo Z2!"] }
+        ],
+        "fields": [
+          { "key": "rounds", "label": "Min EMOM", "placeholder": "12" },
+          { "key": "cardio", "label": "Cardio 10'", "placeholder": "5×60/60" },
+          { "key": "knee", "label": "Ginocchio /10", "placeholder": "1" }
+        ]
+      },
+      "cooldown": [
+        { "text": "Stretching flessori dell'anca · 45\" per lato", "svg": "stretch_hip", "cues": ["Retroversione del bacino, zero arco lombare."] },
+        { "text": "Gluteo a figura 4 · 45\" per lato", "svg": "stretch_fig4", "cues": ["Respira lentamente lasciando sciogliere l'anca."] },
+        { "text": "Respirazione 90/90 con rilascio della mandibola", "svg": "breath_9090", "cues": ["Denti separati, lingua al palato, spalle pesanti a terra."] }
+      ]
+    },
+    {
+      "id": "B",
+      "tabLabel": "Gio · B (Upper)",
+      "type": "strength",
+      "title": "Seduta B · Giovedì · Upper Body",
+      "subtitle": "Circa 70' · Reset 10' · Forza 32' · Circuito 3 giri · Cardio 10' Z2 · Defaticamento 6'",
+      "resetTitle": "Reset (10' · 2 giri)",
+      "reset": [
+        { "text": "Respirazione 90/90 con chin tuck · 5 respiri + 6 × 5\"", "svg": "breath_9090", "cues": ["Allunga la nuca senza irrigidire la gola o serrare i denti."] },
+        { "text": "Foam roller sul dorso: estensioni + open book · 8 + 6 per lato", "svg": "wgs", "cues": ["Mobilizza la colonna toracica proteggendo la zona lombare."] },
+        { "text": "Wall slide con lift-off · 10", "svg": "wall_angels", "cues": ["Trapezio superiore rilassato, costole chiuse."] },
+        { "text": "Band pull-apart con presa supina · 15", "svg": "face_pull", "cues": ["Palmi in alto, apri portando le scapole indietro e in basso."] },
+        { "text": "Scapular push-up su rialzo · 10", "svg": "scap_pushup", "cues": ["Braccia tese, muovi solo le scapole."] }
+      ],
+      "blocks": [
+        {
+          "id": "EB1",
+          "name": "Superset B1 · Tirata Verticale & Spinta",
+          "location": "Recupero 60\" · Spalle basse, zero trapezio",
+          "format": "superset",
+          "exercises": [
+            {
+              "id": "EB1a",
+              "sets": 4,
+              "base": { "name": "Lat Machine presa neutra", "target": "4 × 10 · RIR 3–4", "tempo": "3-0-1", "svg": "lat_pulldown", "cues": ["Inizia deprimendo le scapole, tira i gomiti verso i fianchi, usa cinghie se serve."] },
+              "upgrade": { "name": "Trazioni assistite (Fase 2–3)", "target": "4 × 6–8 · RIR 2–3", "tempo": "3-0-1", "svg": "pullup", "cues": ["Petto verso la sbarra, mandibola morbida, zero slanci."] }
+            },
+            {
+              "id": "EB1b",
+              "sets": 4,
+              "base": { "name": "Push-Up su rialzo", "target": "4 × 8–10 · RIR 3–4", "tempo": "Controllato", "svg": "pushup_elev", "cues": ["Gomiti a 45°, corpo in linea, espira 'sss' in risalita."] },
+              "upgrade": { "name": "Push-Up con rialzo più basso (Fase 2–3)", "target": "4 × 8–10 · RIR 2–3", "tempo": "Controllato", "svg": "pushup_floor", "cues": ["Abbassa il rialzo solo se le spalle restano lontane dalle orecchie."] }
+            }
+          ]
+        },
+        {
+          "id": "EB2",
+          "name": "Superset B2 · Dorso & Spinta Obliqua",
+          "location": "Recupero 60\" · Niente lento avanti pesante",
+          "format": "superset",
+          "exercises": [
+            {
+              "id": "EB2a",
+              "sets": 4,
+              "base": { "name": "Rematore con manubri (petto su panca inclinata)", "target": "4 × 12 · RIR 3–4", "tempo": "2-1-2", "svg": "row_1arm", "cues": ["Petto appoggiato elimina compensi lombari e cervicali. Pausa 1\" in chiusura."] },
+              "upgrade": { "name": "Rematore al cavo a un braccio (Fase 2–3)", "target": "4 × 12 / lato · RIR 2–3", "tempo": "2-1-2", "svg": "row_1arm", "cues": ["Tira verso l'anca tenendo il trapezio superiore completamente rilassato."] }
+            },
+            {
+              "id": "EB2b",
+              "sets": 4,
+              "base": { "name": "Landmine Press in mezzo inginocchio", "target": "4 × 10 / lato", "tempo": "Controllato", "svg": "ohp_kneel", "cues": ["Traiettoria obliqua amica di spalle e collo: spingi allungando il braccio senza alzare la spalla."] },
+              "upgrade": { "name": "Landmine Press in piedi con rotazione (Fase 3)", "target": "4 × 10 / lato", "tempo": "Fluido", "svg": "ohp_stand_1arm", "cues": ["Ruota il piede posteriore e spingi con tutto il corpo senza irrigidire il collo."] }
+            }
+          ]
+        },
+        {
+          "id": "EB3",
+          "name": "Triset B3 · Postura Scapole & Core",
+          "location": "Recupero 60\" dopo il 3° esercizio",
+          "format": "triset",
+          "exercises": [
+            {
+              "id": "EB3a",
+              "sets": 3,
+              "base": { "name": "Face Pull", "target": "3 × 15", "tempo": "Controllato", "svg": "face_pull", "cues": ["Tira verso la fronte con extrarotazione, spalle basse."] }
+            },
+            {
+              "id": "EB3b",
+              "sets": 3,
+              "base": { "name": "Y-Raise prono (1–3 kg)", "target": "3 × 10", "tempo": "Lento", "svg": "lat_raise", "cues": ["Carico leggerissimo (1–3 kg) per lavorare il trapezio inferiore senza attivare il superiore."] },
+              "upgrade": { "name": "Y-T-W prono (Fase 2–3)", "target": "3 × (6+6+6)", "tempo": "Lento", "svg": "lat_raise", "cues": ["Mantieni il collo lungo e la mandibola morbida."] }
+            },
+            {
+              "id": "EB3c",
+              "sets": 3,
+              "base": { "name": "Roll-Out su fitball", "target": "3 × 8", "tempo": "Controllato", "svg": "rollout", "cues": ["Bacino in retroversione, ferma l'estensione prima di sentire la lombare."] },
+              "upgrade": { "name": "Roll-Out con ruota (Fase 3)", "target": "3 × 8", "tempo": "Controllato", "svg": "rollout", "cues": ["Espira 'sss' mentre rientri, zero tensione sul collo."] }
+            }
+          ]
+        }
+      ],
+      "metabolic": {
+        "title": "3. Circuito (3 giri, 60\" pausa) + 4. Cardio 10' Z2",
+        "baseTitle": "F1: 3 giri (60\" rec) + 10' Z2 (camminata pendenza 8–10% o ellittica)",
+        "upgradeTitle": "F2: 4 giri · F3: 5 giri (45\" rec) + lancio rotazionale",
+        "stations": [
+          { "label": "Staz 1", "base": "Rowing machine · 12 colpi", "upgrade": "Rowing machine · 12 colpi", "baseSvg": "rower", "upgradeSvg": "rower", "baseCues": ["Spinta di gambe fluida, spalle rilassate."], "upgradeCues": ["Potenza pulita senza irrigidire la presa."] },
+          { "label": "Staz 2", "base": "Lancio med ball al petto al muro (3–4 kg) × 10", "upgrade": "Lancio rotazionale med ball al muro × 10 (F3)", "baseSvg": "pushup_elev", "upgradeSvg": "pallof", "baseCues": ["Soffio 'sss' ad ogni lancio."], "upgradeCues": ["Ruota dai fianchi, collo libero."] },
+          { "label": "Staz 3", "base": "Bear plank con tocco spalla × 8/lato", "upgrade": "Bear plank con tocco spalla × 8/lato", "baseSvg": "bear_plank", "upgradeSvg": "bear_plank", "baseCues": ["Ginocchia a 2 cm da terra, bacino immobile."], "upgradeCues": ["Ritmo controllato."] },
+          { "label": "Staz 4", "base": "Remoergometro 250 m (o ellittica 60\") + Cardio 10' Z2", "upgrade": "Remoergometro 250 m (o ellittica 60\") + Cardio 10' Z2", "baseSvg": "cardio_z2", "upgradeSvg": "cardio_z2", "baseCues": ["Dopo il circuito: 10' camminata pendenza 8–10% a 5–5,5 km/h o ellittica in Z2 (115–130 bpm)."], "upgradeCues": ["Mantieni Z2 pulita (115–130 bpm)."] }
+        ],
+        "fields": [
+          { "key": "rounds", "label": "Giri fatti", "placeholder": "3" },
+          { "key": "hr", "label": "FC Z2 (bpm)", "placeholder": "122" },
+          { "key": "jaw", "label": "Mandibola /10", "placeholder": "1" }
+        ]
+      },
+      "cooldown": [
+        { "text": "Piccolo pettorale allo stipite · 45\" per lato", "svg": "stretch_pec", "cues": ["Avambraccio allo stipite, apri il petto senza spingere la spalla avanti."] },
+        { "text": "Trapezio superiore ed elevatore della scapola · 30\" per lato", "svg": "wall_angels", "cues": ["Trazione dolcissima, mai forzare."] },
+        { "text": "Respirazione 90/90", "svg": "breath_9090", "cues": ["4\" in, 8\" out con rilascio completo di spalle e mandibola."] }
+      ]
+    },
+    {
+      "id": "C",
+      "tabLabel": "Sab · C (Total)",
+      "type": "strength",
+      "title": "Seduta C · Sabato · Total Body",
+      "subtitle": "Circa 70' · Reset 10' · Forza 30' (triset) · Densità 15' · Cardio 10' Z2 · Defaticamento 6'",
+      "resetTitle": "Reset (10' · 2 giri)",
+      "reset": [
+        { "text": "Respirazione 90/90 · 5 respiri", "svg": "breath_9090", "cues": ["4\" in, 8\" out, lingua al palato."] },
+        { "text": "World's Greatest Stretch · 4 per lato", "svg": "wgs", "cues": ["Apertura toracica fluida, sguardo segue la mano."] },
+        { "text": "Monster walk laterale · 10 passi per lato", "svg": "lunge_mob", "cues": ["Elastico sopra le ginocchia o caviglie, passi controllati."] },
+        { "text": "Bird dog · 8 per lato", "svg": "bird_dog", "cues": ["Allunga in orizzontale senza inarcare la schiena."] },
+        { "text": "Band pull-apart · 15", "svg": "face_pull", "cues": ["Spalle basse, scapole attive."] }
+      ],
+      "blocks": [
+        {
+          "id": "EC1",
+          "name": "Triset C1 · Squat, Tirata & Core",
+          "location": "Recupero 60\" dopo il 3° esercizio",
+          "format": "triset",
+          "exercises": [
+            {
+              "id": "EC1a",
+              "sets": 4,
+              "base": { "name": "Goblet Squat al box", "target": "4 × 10 · RIR 3–4", "tempo": "3-1-1", "svg": "goblet_base", "cues": ["Gomiti vicini al busto, siedi controllato sul box e risali espirando 'sss'."] },
+              "upgrade": { "name": "Goblet Squat 1¼ (F2) / Complesso KB 6+6+6 (F3)", "target": "4 × 8–10 · RIR 2–3", "tempo": "3-1-1", "svg": "goblet_upg", "cues": ["Fase 2: Goblet 1¼. Fase 3: Complesso KB (6 stacchi + 6 rematori + 6 goblet squat)."] }
+            },
+            {
+              "id": "EC1b",
+              "sets": 4,
+              "base": { "name": "Rematore al cavo a un braccio (mezzo inginocchio)", "target": "4 × 10 / lato", "tempo": "2-1-2", "svg": "row_1arm", "cues": ["Tira verso il fianco tenendo il trapezio superiore completamente spento."] }
+            },
+            {
+              "id": "EC1c",
+              "sets": 4,
+              "base": { "name": "Dead Bug con manubrio", "target": "4 × 8 / lato", "tempo": "Lento", "svg": "dead_bug", "cues": ["Tieni il manubrio verso il soffitto con braccia tese, lombare incollata a terra."] }
+            }
+          ]
+        },
+        {
+          "id": "EC2",
+          "name": "Triset C2 · Catena Posteriore, Unilaterale & Spinta",
+          "location": "Recupero 60\" dopo il 3° esercizio",
+          "format": "triset",
+          "exercises": [
+            {
+              "id": "EC2a",
+              "sets": 3,
+              "base": { "name": "Pull-Through al cavo", "target": "3 × 12 · RIR 3–4", "tempo": "2-1-1", "svg": "rdl_base", "cues": ["Cardine d'anca puro: carica i glutei indietro, braccia come corde tese, zero tensione su collo e spalle."] },
+              "upgrade": { "name": "Pull-Through al cavo (tenuta 2\" · F2–3)", "target": "3 × 12 · RIR 2–3", "tempo": "2-2-1", "svg": "rdl_base", "cues": ["Fermo isometrico di 2\" in massima contrazione glutei."] }
+            },
+            {
+              "id": "EC2b",
+              "sets": 3,
+              "planB": "Se il dolore al ginocchio destro supera 2/10, passa al ponte glutei su una gamba.",
+              "base": { "name": "Affondi Bulgari con 2 manubri", "target": "3 × 8 / lato · RIR 3–4", "tempo": "3-0-1", "svg": "bulgarian", "cues": ["Busto leggermente inclinato avanti (focus gluteo, scarica il ginocchio). Usa cinghie se la presa stanca."] }
+            },
+            {
+              "id": "EC2c",
+              "sets": 3,
+              "base": { "name": "Distensioni con manubri su panca a 30°", "target": "3 × 10 · RIR 3–4", "tempo": "3-0-1", "svg": "incline_press", "cues": ["Gomiti a 45°, scapole basse e stabili sulla panca, mandibola rilassata."] }
+            }
+          ]
+        }
+      ],
+      "metabolic": {
+        "title": "3. Densità 15' (3 giri × 5 stazioni, 40\"/20\") + 4. Cardio 10' Z2",
+        "baseTitle": "F1: 3 giri (40\"/20\") + 10' Z2 (camminata pendenza o bike)",
+        "upgradeTitle": "F2: 4 giri (40\"/20\") · F3: 4 giri (45\"/15\") + lanci scoop",
+        "stations": [
+          { "label": "Staz 1", "base": "Sled push, oppure Step-up basso", "upgrade": "Sled push, oppure Step-up basso", "baseSvg": "step_up", "upgradeSvg": "step_up", "baseCues": ["Spinta fluida, zero dolore ginocchio."], "upgradeCues": ["Ritmo costante."] },
+          { "label": "Staz 2", "base": "Suitcase carry con KB 12–16 kg", "upgrade": "Suitcase carry con KB 12–16 kg", "baseSvg": "carry", "upgradeSvg": "carry", "baseCues": ["Spalle in bolla, non inclinare il busto, cambia mano a metà tempo."], "upgradeCues": ["Usa carico moderato (niente carry pesanti)."] },
+          { "label": "Staz 3", "base": "Lancio rotazionale med ball al muro", "upgrade": "Lanci 'scoop' med ball al muro (F3)", "baseSvg": "pallof", "upgradeSvg": "kb_swing", "baseCues": ["Potenza dalle anche, collo libero."], "upgradeCues": ["Lancio dal basso verso il muro usando le anche."] },
+          { "label": "Staz 4", "base": "Copenhagen plank corto · 20\" per lato", "upgrade": "Copenhagen plank corto · 20\" per lato", "baseSvg": "copenhagen", "upgradeSvg": "copenhagen", "baseCues": ["Ginocchio su panca, bacino alto e fermo."], "upgradeCues": ["Respira continuo senza serrare i denti."] },
+          { "label": "Staz 5", "base": "Bike (+ a seguire Cardio 10' Z2)", "upgrade": "Bike (+ a seguire Cardio 10' Z2)", "baseSvg": "cardio_z2", "upgradeSvg": "cardio_z2", "baseCues": ["Al termine dei giri: 10' camminata in pendenza o bike in Z2 (115–130 bpm)."], "upgradeCues": ["Z2 pulita per chiudere la seduta."] }
+        ],
+        "fields": [
+          { "key": "rounds", "label": "Giri fatti", "placeholder": "3" },
+          { "key": "knee", "label": "Ginocchio /10", "placeholder": "1" },
+          { "key": "jaw", "label": "Mandibola /10", "placeholder": "1" }
+        ]
+      },
+      "cooldown": [
+        { "text": "Open book · 6 per lato", "svg": "wgs", "cues": ["Lascia aprire il torace espirando."] },
+        { "text": "Flessori dell'anca · 45\" per lato", "svg": "stretch_hip", "cues": ["Allungamento dolce senza inarcare."] },
+        { "text": "Respirazione 90/90", "svg": "breath_9090", "cues": ["Chiudi la seduta scaricando mandibola e trapezio."] }
+      ]
+    }
+  ],
+  "rules": [
+    { "title": "1. Regole d'oro (Mandibola, Respiro, RIR)", "body": "Mai a cedimento (RIR 3–4 in S1–S4, poi RIR 2–3). Niente drop set o rest-pause. La serie finisce al primo segnale di denti serrati, viso contratto o spalle che salgono. Espira nello sforzo con un soffio 'sss', lingua al palato, denti separati." },
+    { "title": "2. Protezione Trapezio & Ginocchio Destro", "body": "Trapezio superiore a riposo: niente scrollate, tirate al mento, lento avanti pesante, stacchi da terra pesanti, bilanciere sul trapezio o carry pesanti (usa le cinghie se serve). Ginocchio destro: niente affondi in camminata né leg curl seduto; dolore sempre ≤ 2/10 durante e il giorno dopo." },
+    { "title": "3. Semaforo Pre-Seduta", "body": "VERDE (sonno ok, tensione 0–2/10, ginocchio 0–1/10): seduta completa. GIALLO (tensione 3–4, ginocchio 2–3, notte pesante): −1 serie per esercizio, +1 RIR, cardio solo Z2. ROSSO (tensione ≥5, ginocchio ≥4 o gonfio): solo reset, mobilità, core leggero e 25' in Z2." },
+    { "title": "4. Progressioni, Retest & Diario", "body": "Carichi al 60–70% 1RM: la difficoltà viene da superserie, tempo sotto tensione e densità. Retest a fine S4, S8 e S12: aumenta il carico del 2–5% solo se completi le rip al RIR previsto con mandibola rilassata. Ogni sera e la mattina dopo dai un voto 0–10 a mandibola/trapezio e ginocchio destro." }
+  ]
+}

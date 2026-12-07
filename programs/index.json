@@ -51,6 +51,16 @@
       "tags": ["Dan John", "Forza", "5 Giorni", "Neurale"]
     },
     {
+      "id": "scheda-elena-12w",
+      "file": "programs/scheda-elena-12w.json",
+      "category": "gym",
+      "title": "Scheda Elena",
+      "subtitle": "12 Settimane · 3 Giorni Forza (A/B/C) + 2 Z2 · Mandibola & Ginocchio Safe",
+      "weeks": 12,
+      "sessionsPerWeek": 3,
+      "tags": ["Elena", "Palestra", "3 Giorni", "Superserie"]
+    },
+    {
       "id": "armor-building-8w",
       "file": "programs/armor-building-8w.json",
       "category": "home",

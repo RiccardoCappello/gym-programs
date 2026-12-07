@@ -182,21 +182,17 @@ function renderWorkoutView(prog, pState) {
   const phase = getPhaseForWeek(prog, w);
   const sessions = prog.sessions || [];
 
-  // Ensure activeTab is valid for workout view (sessions, STEPS, GUIDE)
-  const validTabs = [
-    ...sessions.map(s => s.id),
-    ...(prog.hasSteps ? ["STEPS"] : []),
-    "GUIDE"
-  ];
+  // Ensure activeTab is a valid workout session
+  const validTabs = sessions.map(s => s.id);
   if (!validTabs.includes(pState.activeTab)) {
-    pState.activeTab = validTabs[0] || "GUIDE";
+    pState.activeTab = validTabs[0] || "";
   }
 
-  const subTabs = [
-    ...sessions.map(s => ({ id: s.id, label: s.tabLabel || s.id, done: !!wk.sessions[s.id]?.completed })),
-    ...(prog.hasSteps ? [{ id: "STEPS", label: "Passi" }] : []),
-    { id: "GUIDE", label: "Guida" }
-  ];
+  const subTabs = sessions.map(s => ({
+    id: s.id,
+    label: s.tabLabel || s.id,
+    done: !!wk.sessions[s.id]?.completed
+  }));
 
   const weekStripHtml = weekStripOpen ? `
     <div class="week-strip no-scrollbar" style="margin-top:4px">
@@ -237,11 +233,10 @@ function renderWorkoutView(prog, pState) {
         <div class="phase-meta">
           ${phase.rir ? `<span>RIR <strong>${esc(phase.rir)}</strong></span>` : ""}
           ${phase.rest ? `<span>Rec <strong>${esc(phase.rest)}</strong></span>` : ""}
-          ${prog.hasSteps && phase.steps ? `<span>Passi <strong>${phase.steps.toLocaleString("it-IT")}</strong></span>` : ""}
         </div>
       </div>
 
-      <div style="display:flex;align-items:center;gap:8px">
+      <div style="display:flex;align-items:center;gap:6px">
         <div class="subpills no-scrollbar" style="flex:1">
           ${subTabs.map(t => `
             <button type="button" class="subpill ${pState.activeTab === t.id ? "active" : ""}" data-tab="${esc(t.id)}">
@@ -250,6 +245,7 @@ function renderWorkoutView(prog, pState) {
             </button>
           `).join("")}
         </div>
+        <button type="button" class="btn btn-sm" data-action="open-guide" title="Guida e regole del programma" aria-label="Guida">${ICONS.info}</button>
         <button type="button" class="btn btn-sm" data-action="share-whatsapp" title="Copia riepilogo WhatsApp" aria-label="Condividi">${ICONS.share}</button>
       </div>
     </section>
@@ -262,10 +258,6 @@ function renderWorkoutView(prog, pState) {
     bodyHtml = sess.type === "strength"
       ? renderStrengthSession(prog, pState, sess)
       : renderCardioSession(prog, pState, sess);
-  } else if (tab === "STEPS") {
-    bodyHtml = renderStepsView(prog, pState);
-  } else {
-    bodyHtml = renderGuideView(prog);
   }
 
   return headerHtml + bodyHtml;
@@ -597,12 +589,12 @@ function renderStepsView(prog, pState) {
 function renderGuideView(prog) {
   return `
     ${prog.phases && prog.phases.length ? `
-      <section class="surface">
+      <div>
         <div class="section-label"><span class="accent">Progressione Fasi</span></div>
         <div style="overflow-x:auto">
           <table class="data-table">
             <thead>
-              <tr><th>Fase</th><th>Settimane</th><th>RIR</th><th>Recupero</th>${prog.hasSteps ? "<th>Passi</th>" : ""}</tr>
+              <tr><th>Fase</th><th>Sett.</th><th>RIR</th><th>Rec</th></tr>
             </thead>
             <tbody>
               ${prog.phases.map(p => `
@@ -611,17 +603,16 @@ function renderGuideView(prog) {
                   <td class="num">S${p.weeks[0]}–S${p.weeks[p.weeks.length - 1]}</td>
                   <td class="num">${esc(p.rir || "–")}</td>
                   <td class="num">${esc(p.rest || "–")}</td>
-                  ${prog.hasSteps ? `<td class="num">${p.steps ? p.steps.toLocaleString("it-IT") : "–"}</td>` : ""}
                 </tr>
               `).join("")}
             </tbody>
           </table>
         </div>
-      </section>
+      </div>
     ` : ""}
 
-    <section class="surface">
-      <div class="section-label"><span class="accent">Regole del Programma</span></div>
+    <div style="padding-top:4px;border-top:1px solid var(--border-subtle)">
+      <div class="section-label" style="margin-top:12px"><span class="accent">Regole del Programma</span></div>
       <div>
         ${(prog.rules || []).map(r => `
           <div class="rule-row">
@@ -630,7 +621,7 @@ function renderGuideView(prog) {
           </div>
         `).join("")}
       </div>
-    </section>
+    </div>
   `;
 }
 
@@ -966,6 +957,13 @@ function openSvgModal(info) {
   document.getElementById("svg-modal").classList.remove("hidden");
 }
 
+function openGuideModal() {
+  if (!currentProgram) return;
+  document.getElementById("guide-modal-title").textContent = currentProgram.title;
+  document.getElementById("guide-modal-body").innerHTML = renderGuideView(currentProgram);
+  document.getElementById("guide-modal").classList.remove("hidden");
+}
+
 // ------------------------------------------------------------------ Events
 function bindEvents() {
   document.getElementById("btn-close-svg").innerHTML = ICONS.close;
@@ -974,6 +972,13 @@ function bindEvents() {
   });
   document.getElementById("svg-modal").addEventListener("click", (e) => {
     if (e.target.id === "svg-modal") document.getElementById("svg-modal").classList.add("hidden");
+  });
+  document.getElementById("btn-close-guide").innerHTML = ICONS.close;
+  document.getElementById("btn-close-guide").addEventListener("click", () => {
+    document.getElementById("guide-modal").classList.add("hidden");
+  });
+  document.getElementById("guide-modal").addEventListener("click", (e) => {
+    if (e.target.id === "guide-modal") document.getElementById("guide-modal").classList.add("hidden");
   });
 
   document.addEventListener("click", async (e) => {
@@ -1097,6 +1102,8 @@ function bindEvents() {
     if (act === "toggle-week-strip") {
       weekStripOpen = !weekStripOpen;
       render();
+    } else if (act === "open-guide") {
+      openGuideModal();
     } else if (act === "share-whatsapp" && currentProgram) {
       copyText(buildWhatsAppSummary());
     } else if (act === "toggle-session-done" && currentProgram) {
